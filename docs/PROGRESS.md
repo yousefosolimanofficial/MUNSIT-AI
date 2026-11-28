@@ -3,7 +3,8 @@
 Single resume point. A new session starts by reading this file, the latest phase report, and
 [docs/references/MUNSIT_AI_Development_Roadmap_v1.0.md](references/MUNSIT_AI_Development_Roadmap_v1.0.md).
 
-- **Current phase:** 08 — Authentication UI — **IN PROGRESS** (plan approved 2026-11-23,
+- **Current phase:** 08 — Authentication UI — **UI IMPLEMENTATION COMPLETE — PRODUCTION RELEASE
+  BLOCKED** (owner sign-off 2026-11-28; "UI-complete, not functional"; plan approved 2026-11-23,
   decisions D-08-1 to D-08-10). **Increment 1 (Foundation): COMPLETE** (PR #75), under its approved
   contract ([phases/phase-08-increment-1-contract.md](phases/phase-08-increment-1-contract.md)).
   All Increment 1 scope is implemented on PR #75 and **owner-approved** (2026-11-23, contract
@@ -26,10 +27,9 @@ Single resume point. A new session starts by reading this file, the latest phase
   integrated by Yousef. "UI-complete, not functional": both forms always end with "unavailable".
   Owner visual approval on 2026-11-28
   ([phases/phase-08-increment-4-closure.md](phases/phase-08-increment-4-closure.md) §3).
-  **Increment 5 (Verification): IMPLEMENTED — in owner review** (draft PR #89; plan PR #88,
-  `46257fa`). Tests and docs only. Closure report:
-  [phases/phase-08-closure-report.md](phases/phase-08-closure-report.md). Phase 08 closes only
-  after the owner approves and #89 is merged.
+  **Increment 5 (Verification): COMPLETE** (PR #89, merged as `a228acf` from the approved head
+  `6380c51`; post-merge CI run 46183222153 `check` and `e2e` green; plan PR #88, `46257fa`).
+  Closure report: [phases/phase-08-closure-report.md](phases/phase-08-closure-report.md).
   Production is unchanged (`AUTHENTICATION_AVAILABLE = false`).
 - **DevOps handoff v1** (owner request 2026-11-23): initial testing package, not a release —
   [devops/HANDOFF.md](devops/HANDOFF.md), with `Dockerfile`, `.dockerignore` and `compose.yaml`.
@@ -394,6 +394,14 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-11-28 (sign-off):** Phase 08 is **UI IMPLEMENTATION COMPLETE — PRODUCTION RELEASE BLOCKED**
+(PR #89, `a228acf`; closure report §7).
+
+- **Release limitations:** real Safari and physical devices; `/verify-email` and OTP design gap;
+  backend integration and sessions (D-02, Phase 21; PR #84 draft); production Authentication
+  disabled.
+- **Next:** Phase 09 is not started; it starts only on the owner's instruction.
 
 **2026-11-28:** Phase 08 Increment 5 (Verification) is implemented on draft PR #89.
 

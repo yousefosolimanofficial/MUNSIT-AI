@@ -1,7 +1,9 @@
 # Phase 08 — Authentication UI — Closure report
 
-- **Status:** **IMPLEMENTATION COMPLETE — "UI-complete, not functional" — CLOSURE PENDING OWNER
-  APPROVAL** of the Increment 5 PR (#89). Phase 08 is closed only after that approval and the merge.
+- **Status:** **UI IMPLEMENTATION COMPLETE — PRODUCTION RELEASE BLOCKED** (owner sign-off
+  2026-11-28, §7). The UI is complete ("UI-complete, not functional"); Authentication itself is
+  **not functional**: no provider, session, token, endpoint or guard exists, and production keeps
+  every Auth route disabled.
 - **Plan:** [phase-08-plan.md](phase-08-plan.md) (approved 2026-11-23, D-08-1 to D-08-10).
 - **Increment 5 plan:** [phase-08-increment-5-plan.md](phase-08-increment-5-plan.md) (PR #88,
   `46257fa`).
@@ -22,13 +24,13 @@ Phase 08 is reported as **"UI-complete, not functional"** (plan §12).
 
 ## 2. Increments and merged pull requests
 
-| #   | Increment                 | Pull requests                                                    | Merge on `main`        |
-| --- | ------------------------- | ---------------------------------------------------------------- | ---------------------- |
-| 1   | Auth foundation           | #74 contract, #75 implementation                                 | `581fc19`              |
-| 2   | Login                     | #77 contract, #78 implementation, #79 closure                    | `d3e7c76`              |
-| 3   | Register                  | #80 contract, #81 shared states, #82 implementation, #85 closure | `c5a0290`, `9c803de`   |
-| 4   | Forgot and Reset password | #86 implementation (Eng. Mariam's delivery v1), #87 closure      | `3ea0122`              |
-| 5   | Verification              | #88 plan, #89 tests and this report                              | pending owner approval |
+| #   | Increment                 | Pull requests                                                    | Merge on `main`      |
+| --- | ------------------------- | ---------------------------------------------------------------- | -------------------- |
+| 1   | Auth foundation           | #74 contract, #75 implementation                                 | `581fc19`            |
+| 2   | Login                     | #77 contract, #78 implementation, #79 closure                    | `d3e7c76`            |
+| 3   | Register                  | #80 contract, #81 shared states, #82 implementation, #85 closure | `c5a0290`, `9c803de` |
+| 4   | Forgot and Reset password | #86 implementation (Eng. Mariam's delivery v1), #87 closure      | `3ea0122`            |
+| 5   | Verification              | #88 plan, #89 tests and this report                              | `46257fa`, `a228acf` |
 
 **Owner visual approvals:**
 
@@ -155,12 +157,12 @@ indexable and show no Auth UI, and the Landing shows no Login entry point.
 
 ## 5. Unresolved dependencies (not Phase 08)
 
-| Item                             | Status                                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------------------------ |
-| `/verify-email` and OTP          | **No design** (Figma `2472:22`, I-03). Needs Figma designs, then the verification contract |
-| Provider, session, tokens, guard | Gate D-02; functional integration in Phase 21. Backend contract PR #84 stays a draft       |
-| Physical Safari (macOS, iOS)     | Release readiness                                                                          |
-| Production release               | Blocked (P07-D26); Auth stays disabled                                                     |
+| Item                             | Status                                                                                                    |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `/verify-email` and OTP          | **No design** (Figma `2472:22`, I-03). Needs Figma designs, then the verification contract                |
+| Provider, session, tokens, guard | Gate D-02; functional integration in Phase 21. Backend contract PR #84 stays a draft                      |
+| Real Safari and physical devices | Release readiness: Safari on macOS and iOS, physical phones and tablets (Playwright WebKit is not Safari) |
+| Production release               | Blocked (P07-D26); Auth stays disabled                                                                    |
 
 ## 6. Definition of Done (plan §12)
 
@@ -178,10 +180,20 @@ indexable and show no Auth UI, and the Landing shows no Login entry point.
 
 ## 7. Owner sign-off
 
-Pending:
+**Approved by the owner on 2026-11-28:** Increment 5 and this closure evidence.
 
-- owner approval of PR #89;
-- review of the `-chromium-linux` baselines;
-- the merge.
+| Item          | Value                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Reviewed head | `6380c51` (PR #89); CI run 46180377353: `check` and `e2e` green (E2E 1333 passed, 1 skipped; production smoke 29/29) |
+| Merge         | Squash, pinned to the reviewed head: `main` at `a228acf`                                                             |
+| Post-merge CI | Run 46183222153 on `a228acf`: `check` and `e2e` green                                                                |
+| Phase 08      | **UI IMPLEMENTATION COMPLETE — PRODUCTION RELEASE BLOCKED**                                                          |
 
-Phase 09 does not start before this sign-off.
+**Release limitations carried forward:**
+
+1. Real Safari and physical-device testing.
+2. The Email Verification and OTP design gap (`/verify-email`, I-03).
+3. Backend integration and session management (D-02, Phase 21; PR #84 stays a draft).
+4. Production Authentication stays disabled (`AUTHENTICATION_AVAILABLE = false`).
+
+Phase 09 has not started.
