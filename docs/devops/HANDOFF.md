@@ -141,6 +141,7 @@ same Node.js and pnpm versions.
 The Frontend Lead updates this table, and notifies DevOps, whenever a dependency, the Node.js or
 pnpm version, a port, an environment variable or the runtime configuration changes.
 
-| Version | Date       | Source commit | Change                                                                       |
-| ------- | ---------- | ------------- | ---------------------------------------------------------------------------- |
-| v1      | 2026-11-23 | `581fc19`     | Initial testing package: Node 24.22.3, pnpm 12.18.0, port 3000, one variable |
+| Version | Date       | Source commit | Change                                                                                                                    |
+| ------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| v1      | 2026-11-23 | `581fc19`     | Initial testing package: Node 24.22.3, pnpm 12.18.0, port 3000, one variable                                              |
+| v1.1    | 2026-11-30 | (this PR)     | Optional server-only `MUNSIT_API_BASE_URL`, `MUNSIT_API_TIMEOUT_MS` (backend client, not used in production; leave unset) |
