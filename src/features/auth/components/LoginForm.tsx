@@ -53,13 +53,23 @@ export interface LoginFormProps {
   headingId?: string;
   /** Defaults to the fail-closed placeholder. Only the development preview passes a fixture. */
   adapter?: AuthAdapter;
+  /**
+   * Called once after a successful sign-in (Phase 21 development BFF wiring only). The placeholder
+   * never succeeds, so the route without the BFF never calls it.
+   */
+  onSignedIn?: () => void;
 }
 
 function isValidationKey(key: string | undefined, copy: LoginFormCopy): key is LoginValidationKey {
   return key !== undefined && Object.hasOwn(copy.validation, key);
 }
 
-export function LoginForm({ copy, headingId, adapter = placeholderAuthAdapter }: LoginFormProps) {
+export function LoginForm({
+  copy,
+  headingId,
+  adapter = placeholderAuthAdapter,
+  onSignedIn,
+}: LoginFormProps) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [failure, setFailure] = useState<AuthFailure | null>(null);
   const inFlight = useRef(false);
@@ -93,7 +103,8 @@ export function LoginForm({ copy, headingId, adapter = placeholderAuthAdapter }:
     setFailure(null);
     try {
       const result = await adapter.signIn({ email, password });
-      if (!result.ok) setFailure(result.failure);
+      if (result.ok) onSignedIn?.();
+      else setFailure(result.failure);
     } catch {
       // Fail closed: an unexpected adapter error is shown as "unavailable", never as success.
       setFailure("unavailable");
