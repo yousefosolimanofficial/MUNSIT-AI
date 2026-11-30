@@ -40,6 +40,19 @@ the backend, and they keep the tokens in one encrypted `HttpOnly` cookie.
 - **Unverified accounts get 403 on login.** There is no designed UI for that state or for OTP
   entry (I-03).
 
+## Independent security review (2026-11-30)
+
+The review was read-only and found no Critical or High issues. Its findings and how each was
+handled:
+
+| Finding                                                                                                                   | Status                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Medium: the request body was buffered before the 4 KB check (chunked bodies have no Content-Length)                       | **Fixed:** the body is read from the stream and reading stops past 4 KB                                    |
+| Plausible: a build that forgot `NEXT_PUBLIC_APP_ENV` defaults to development and could enable the BFF                     | **Fixed:** the BFF also requires `NEXT_PUBLIC_APP_ENV` to be set explicitly to `development` or `test`     |
+| Medium: the backend's per-IP limit (5/min) is shared by every BFF user, so one client can lock out login                  | **Open, production blocker:** needs backend B-5, or a per-client limiter in the BFF behind a trusted proxy |
+| Low: a copied sealed cookie can still be used after logout; its refresh token can bring the session back for up to 7 days | **Open, production blocker:** needs backend B-3, or a server-side list of revoked sessions                 |
+| Plausible: during a backend outage, `/session` may report `authenticated` with an expired access token                    | Accepted for now. A future route guard must not treat that view as proof of a valid token                  |
+
 ## Alternatives considered
 
 - **`jose` JWE (PR #84 proposal):** the same security, but it adds a new dependency. Rejected for

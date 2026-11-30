@@ -31,8 +31,16 @@ const MIN_SECRET_BYTES = 32;
  * `null` when the BFF is disabled (`MUNSIT_AUTH_BFF` is not `enabled`, or the app env is
  * `production`). Throws when it is enabled but misconfigured, so a half-configured BFF never runs.
  */
-export function parseSessionEnv(raw: RawSessionEnv, appEnv: AppEnv): SessionConfig | null {
+export function parseSessionEnv(
+  raw: RawSessionEnv,
+  appEnv: AppEnv,
+  /** The raw `NEXT_PUBLIC_APP_ENV`. It must be set explicitly: the app defaults to development. */
+  declaredAppEnv?: string,
+): SessionConfig | null {
   if (appEnv === "production") return null;
+  // Defence in depth: a build that forgot NEXT_PUBLIC_APP_ENV must not enable the BFF.
+  const declared = declaredAppEnv?.trim();
+  if (declared !== "development" && declared !== "test") return null;
   if (raw.MUNSIT_AUTH_BFF?.trim() !== "enabled") return null;
 
   const secret = raw.MUNSIT_SESSION_SECRET ?? "";
@@ -67,5 +75,6 @@ export function getSessionConfig(appEnv: AppEnv): SessionConfig | null {
       MUNSIT_PUBLIC_ORIGIN: process.env.MUNSIT_PUBLIC_ORIGIN,
     },
     appEnv,
+    process.env.NEXT_PUBLIC_APP_ENV,
   );
 }

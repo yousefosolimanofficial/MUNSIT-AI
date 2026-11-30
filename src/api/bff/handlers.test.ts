@@ -188,6 +188,30 @@ describe("POST /api/auth/login", () => {
   });
 });
 
+describe("request body limit", () => {
+  it("stops reading a chunked body past 4 KB, without a Content-Length", async () => {
+    const client = fakeClient();
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        if (pulled > 1000) controller.close();
+        else controller.enqueue(new Uint8Array(1024).fill(32));
+      },
+    });
+    const request = new Request(`${ORIGIN}/api/auth/login`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+    const response = await handleLogin(request, deps(client));
+    expect(response.status).toBe(400);
+    expect(pulled).toBeLessThan(10);
+    expect(client.login).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /api/auth/register", () => {
   const BODY = { name: "Fixture User", email: USER.email, password: "Fixture1a" };
 
