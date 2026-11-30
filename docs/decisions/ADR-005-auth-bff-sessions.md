@@ -1,0 +1,61 @@
+# ADR-005 — Authentication BFF and server-side sessions
+
+- **Status:** **Proposed** — for owner approval with the BFF PR. Development-only until approved;
+  production is unchanged (`AUTHENTICATION_AVAILABLE = false`).
+- **Date:** 2026-11-30
+- **Source:** backend Auth v1 at commit `abb0713`
+  ([CONTRACT.md](../api/backend/v1-auth-2026-11-30/CONTRACT.md)); PR #84's proposal
+  (`AUTH-BFF-ARCHITECTURE.md`, not merged); Next.js 16 docs (`cookies`, route handlers).
+
+## Decision
+
+The browser never holds a backend token. Next.js route handlers under `/api/auth/*` (the BFF) call
+the backend, and they keep the tokens in one encrypted `HttpOnly` cookie.
+
+| Topic           | Decision                                                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoints       | `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout`, `GET /api/auth/session`                                                                                                                         |
+| Availability    | 404 unless every condition holds: app env is not `production`; `MUNSIT_AUTH_BFF=enabled`; backend URL set; session secret set                                                                                               |
+| Cookie          | `__Host-munsit_session`; `HttpOnly`; `Secure`; `SameSite=Lax`; `Path=/`; no `Domain`; `Max-Age` = time left in the session                                                                                                  |
+| Contents        | Access and refresh tokens, access expiry, absolute session expiry, `role`, user `id`. Never readable by scripts                                                                                                             |
+| Encryption      | AES-256-GCM (`node:crypto`). Key = HKDF-SHA256 of `MUNSIT_SESSION_SECRET` (32 bytes or more). Random 96-bit IV; the version and cookie name are authenticated data. Tampered or old-format cookies are rejected and cleared |
+| CSRF            | `SameSite=Lax`. Every POST also requires an `Origin` header equal to `MUNSIT_PUBLIC_ORIGIN` (a missing `Origin` is rejected), `Sec-Fetch-Site` of `same-origin` when present, and `Content-Type: application/json`          |
+| Login           | Validate the body → backend `login` → backend `me` → write a **new** cookie, replacing any old one (no fixation). The response holds no token                                                                               |
+| Refresh         | When the access token has less than 60 s left, `GET /api/auth/session` calls backend `refresh` and re-seals the cookie. A failed refresh clears the session                                                                 |
+| Expiry          | Absolute: 7 days from login (the refresh lifetime), **never extended by refresh**. Access: `expires_in` from the backend                                                                                                    |
+| Logout          | Same-origin check → backend `logout` with the access token (best effort; it never blocks) → the cookie is always cleared                                                                                                    |
+| Roles           | `student` or `admin` from the backend. An unknown role gets no admin rights. `authorize()` maps a role and a route access level (D-08-6) to allow, sign-in or forbidden                                                     |
+| Browser storage | None. No token in `localStorage`, `sessionStorage`, readable cookies or JavaScript                                                                                                                                          |
+| Logging         | No token, credential, email or backend message is logged                                                                                                                                                                    |
+
+## What the backend does NOT guarantee (verified in source, `abb0713`)
+
+- **Logout revokes the access token only.** The refresh token in the cookie is discarded by the
+  BFF, but if it was copied it stays valid for up to 7 days. A backend fix is needed: revoke the
+  refresh token on logout.
+- **Refresh does not revoke the previous refresh token.** Rotation is therefore not enforced, and
+  replay of an old refresh token is not detected.
+- **Rate limits are per client IP (5/minute)** on login and register. Behind the BFF every user
+  shares the server's IP, so the backend must trust a forwarded client IP from the BFF or exempt it.
+- **Unverified accounts get 403 on login.** There is no designed UI for that state or for OTP
+  entry (I-03).
+
+## Alternatives considered
+
+- **`jose` JWE (PR #84 proposal):** the same security, but it adds a new dependency. Rejected for
+  now: `node:crypto` AES-GCM needs no dependency approval.
+- **Server Actions:** they fit the adapter shape, but Next's built-in check lets a request with no
+  `Origin` through. Route handlers make the Origin and Content-Type checks explicit and testable,
+  and they return 404 when disabled.
+- **Server-side session store (Redis or a database):** it would allow instant revocation, but it
+  needs infrastructure the project does not have. Reconsider before production.
+
+## Consequences
+
+- **Safari on `http://localhost`:** `Secure` cookies are not stored there, so development testing
+  of the BFF uses Chromium or Firefox. Real Safari is a release-readiness item.
+- **Production prerequisites:**
+  - owner approval of this ADR;
+  - the backend fixes above;
+  - a stable HTTPS backend URL;
+  - a security review.
