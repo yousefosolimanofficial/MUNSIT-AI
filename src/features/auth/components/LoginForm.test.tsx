@@ -50,12 +50,12 @@ const COPY: LoginFormCopy = {
   },
 };
 
-function renderForm(adapter?: AuthAdapter) {
+function renderForm(adapter?: AuthAdapter, onSignedIn?: () => void) {
   const user = userEvent.setup();
   const view = render(
     <NextIntlClientProvider locale="ar" messages={null}>
       <h1 id="login-heading">{arAuth.login.heading}</h1>
-      <LoginForm copy={COPY} headingId="login-heading" adapter={adapter} />
+      <LoginForm copy={COPY} headingId="login-heading" adapter={adapter} onSignedIn={onSignedIn} />
     </NextIntlClientProvider>,
   );
   const email = screen.getByLabelText(COPY.email);
@@ -244,6 +244,30 @@ describe("LoginForm", () => {
     await user.click(submit);
     expect(await screen.findByRole("button", { name: COPY.submit })).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("onSignedIn (Phase 21 BFF wiring): called once on success, never on a failure", async () => {
+    const onSignedIn = vi.fn();
+    const ok = renderForm(
+      adapterWith(() => Promise.resolve({ ok: true })),
+      onSignedIn,
+    );
+    await ok.user.type(ok.email, "ahmed@example.com");
+    await ok.user.type(ok.password, "x");
+    await ok.user.click(ok.submit);
+    await vi.waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
+    cleanup();
+
+    const onFailed = vi.fn();
+    const bad = renderForm(
+      adapterWith(() => Promise.resolve({ ok: false, failure: "invalid-credentials" })),
+      onFailed,
+    );
+    await bad.user.type(bad.email, "ahmed@example.com");
+    await bad.user.type(bad.password, "x");
+    await bad.user.click(bad.submit);
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(onFailed).not.toHaveBeenCalled();
   });
 
   it("has no axe violations in Default and with errors", async () => {
