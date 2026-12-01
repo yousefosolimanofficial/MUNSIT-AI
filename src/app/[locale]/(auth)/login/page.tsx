@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 
 import { placeholderMetadata } from "@/app/[locale]/_components/RoutePlaceholder";
+import { localize, safeNextPath } from "@/api/bff/guard";
 import { LoginScreen } from "@/features/auth";
+import { ROUTES } from "@/i18n/routes";
 
 import { assertAuthRouteAvailable } from "../_lib/availability";
 import { isAuthBffEnabled } from "../_lib/bff";
@@ -18,12 +21,26 @@ export function generateMetadata(): Promise<Metadata> {
   return placeholderMetadata("auth.login");
 }
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   assertAuthRouteAvailable();
+  const bff = isAuthBffEnabled();
+  let destination = "";
+  if (bff) {
+    // Post-login destination: a validated internal protected path (no open redirect), localized.
+    const raw = (await searchParams).next;
+    const next = safeNextPath(typeof raw === "string" ? raw : null, ROUTES) ?? ROUTES.dashboard;
+    destination = localize((await getLocale()) === "en" ? "en" : "ar", next);
+  }
   return (
     <main>
       <LoginScreen
-        renderForm={isAuthBffEnabled() ? (props) => <BffLoginForm {...props} /> : undefined}
+        renderForm={
+          bff ? (props) => <BffLoginForm {...props} destination={destination} /> : undefined
+        }
       />
     </main>
   );

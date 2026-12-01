@@ -78,3 +78,34 @@ export function getSessionConfig(appEnv: AppEnv): SessionConfig | null {
     process.env.NEXT_PUBLIC_APP_ENV,
   );
 }
+
+export type GuardMode<B> =
+  | { readonly mode: "disabled" }
+  | { readonly mode: "enabled"; readonly session: SessionConfig; readonly backend: B }
+  | { readonly mode: "misconfigured" };
+
+/**
+ * Route-protection mode (ADR-005):
+ * - `disabled`: the BFF is not enabled (or this is production) — existing behaviour, no guard;
+ * - `enabled`: fully configured — the guard runs;
+ * - `misconfigured`: explicitly enabled but invalid or incomplete (bad secret or origin, missing or
+ *   invalid backend URL) — protected routes must fail closed, never open.
+ */
+export function resolveGuardMode<B>(
+  readSession: () => SessionConfig | null,
+  readBackend: () => B | null,
+): GuardMode<B> {
+  let session: SessionConfig | null;
+  try {
+    session = readSession();
+  } catch {
+    return { mode: "misconfigured" };
+  }
+  if (!session) return { mode: "disabled" };
+  try {
+    const backend = readBackend();
+    return backend ? { mode: "enabled", session, backend } : { mode: "misconfigured" };
+  } catch {
+    return { mode: "misconfigured" };
+  }
+}
