@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { BackendClient } from "../backend/client";
 import { BackendError } from "../backend/client";
 import {
+  guardFailClosed,
   guardRequest,
+  isStaticAsset,
   matchRoute,
   safeNextPath,
   splitLocale,
@@ -249,4 +251,59 @@ describe("safeNextPath", () => {
   ])("rejects %s", (raw) => {
     expect(safeNextPath(raw, ROUTES)).toBeNull();
   });
+});
+
+describe("static assets vs dotted route parameters (regression)", () => {
+  it.each([
+    "/flashcards/my.deck",
+    "/en/flashcards/my.deck",
+    "/ar/flashcards/my.deck",
+    "/flashcards/v1.2.3",
+  ])("%s is a route, not a static file", (path) => {
+    expect(isStaticAsset(path, ROUTES)).toBe(false);
+  });
+
+  it.each(["/brand/Munsit_Logo_Full.png", "/favicon.ico", "/landing/hero.webp", "/en/robots.txt"])(
+    "%s is a static asset",
+    (path) => {
+      expect(isStaticAsset(path, ROUTES)).toBe(true);
+    },
+  );
+
+  it.each(["/dashboard", "/flashcards/abc", "/"])(
+    "%s (no extension) is not a static asset",
+    (path) => {
+      expect(isStaticAsset(path, ROUTES)).toBe(false);
+    },
+  );
+
+  it("an anonymous request to a dotted protected route is redirected to Login", async () => {
+    expect(await run("/flashcards/my.deck")).toEqual({
+      type: "redirect",
+      location: `/login?next=${encodeURIComponent("/flashcards/my.deck")}`,
+    });
+    expect(await run("/en/flashcards/my.deck")).toEqual({
+      type: "redirect",
+      location: `/en/login?next=${encodeURIComponent("/flashcards/my.deck")}`,
+    });
+  });
+});
+
+describe("misconfigured BFF: fail closed", () => {
+  const closed = (path: string) => guardFailClosed(new URL(path, "http://localhost:3000"), CONFIG);
+
+  it("protected routes go to Login even with a cookie (no session is trusted)", async () => {
+    expect(await closed("/dashboard")).toEqual({
+      type: "redirect",
+      location: `/login?next=${encodeURIComponent("/dashboard")}`,
+    });
+    expect(await closed("/en/admin-fixture")).toMatchObject({ type: "redirect" });
+  });
+
+  it.each(["/", "/login", "/en/register", "/dev/tokens", "/no-such-page"])(
+    "%s is not blocked",
+    async (path) => {
+      expect((await closed(path)).type).toBe("pass");
+    },
+  );
 });

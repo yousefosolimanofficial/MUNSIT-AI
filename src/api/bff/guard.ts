@@ -208,3 +208,33 @@ export async function guardRequest(
   // forbidden: the user is signed in but lacks the role.
   return { type: "redirect", location: localize(split.locale, config.homePath), ...withCookie };
 }
+
+const FILE_EXTENSION = /\.[^/]+$/;
+
+/**
+ * A genuine static asset: the path has a file extension AND is not a registered route (in any
+ * locale). Route parameters may contain dots (`/flashcards/my.deck`): those stay guarded.
+ */
+export function isStaticAsset(pathname: string, routes: RouteTable): boolean {
+  if (!FILE_EXTENSION.test(pathname)) return false;
+  const split = splitLocale(pathname);
+  const path = split ? split.path : pathname.replace(/^\/ar(?=\/|$)/, "") || "/";
+  return matchRoute(path, routes) === null;
+}
+
+const UNREACHABLE: BackendClient = new Proxy({} as BackendClient, {
+  get: () => () => Promise.reject(new Error("The backend is not used when failing closed.")),
+});
+
+/**
+ * The BFF is explicitly enabled but misconfigured: no session can be trusted, so every request is
+ * treated as signed out. Protected routes go to Login (with a validated `next`); public, guest-only,
+ * development and unknown paths behave as with no session. No backend call is made.
+ */
+export function guardFailClosed(url: URL, config: GuardConfig): Promise<GuardResult> {
+  return guardRequest(url, undefined, config, {
+    client: UNREACHABLE,
+    key: Buffer.alloc(32),
+    now: Date.now(),
+  });
+}

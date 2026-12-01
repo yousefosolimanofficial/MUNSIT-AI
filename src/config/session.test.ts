@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseSessionEnv } from "./session";
+import { parseSessionEnv, resolveGuardMode } from "./session";
 
 const SECRET = "fixture-secret-that-is-at-least-32-bytes-long";
 const ENABLED = {
@@ -56,5 +56,57 @@ describe("parseSessionEnv (ADR-005)", () => {
     } catch (error) {
       expect(String(error)).not.toContain("short-secret-value");
     }
+  });
+});
+
+describe("resolveGuardMode (route protection)", () => {
+  const SESSION = { secret: SECRET, publicOrigin: "http://localhost:3000" };
+  const BACKEND = { baseUrl: "https://backend.example.test", timeoutMs: 10_000 };
+  const boom = () => {
+    throw new Error("invalid");
+  };
+
+  it("disabled BFF → disabled (existing behaviour)", () => {
+    expect(
+      resolveGuardMode(
+        () => null,
+        () => BACKEND,
+      ),
+    ).toEqual({ mode: "disabled" });
+  });
+
+  it("fully configured → enabled", () => {
+    expect(
+      resolveGuardMode(
+        () => SESSION,
+        () => BACKEND,
+      ),
+    ).toEqual({
+      mode: "enabled",
+      session: SESSION,
+      backend: BACKEND,
+    });
+  });
+
+  it.each([
+    ["an invalid session secret or origin", boom, () => BACKEND],
+    ["a missing backend URL", () => SESSION, () => null],
+    ["an invalid backend URL", () => SESSION, boom],
+  ])("enabled with %s → misconfigured (fail closed)", (_name, session, backend) => {
+    expect(resolveGuardMode(session, backend)).toEqual({ mode: "misconfigured" });
+  });
+
+  it("production with the BFF flag set is still disabled (parseSessionEnv returns null)", () => {
+    const read = () =>
+      parseSessionEnv(
+        {
+          MUNSIT_AUTH_BFF: "enabled",
+          MUNSIT_SESSION_SECRET: "short",
+          MUNSIT_PUBLIC_ORIGIN: "nope",
+        },
+        "production",
+        "production",
+      );
+    expect(resolveGuardMode(read, () => null)).toEqual({ mode: "disabled" });
   });
 });
