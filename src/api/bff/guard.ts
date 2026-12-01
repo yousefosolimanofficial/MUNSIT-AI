@@ -213,7 +213,7 @@ const FILE_EXTENSION = /\.[^/]+$/;
 
 /**
  * A genuine static asset: the path has a file extension AND is not a registered route (in any
- * locale). Route parameters may contain dots (`/flashcards/my.deck`): those stay guarded.
+ * locale). Route parameters may contain dots (a deck id such as my.deck): those stay guarded.
  */
 export function isStaticAsset(pathname: string, routes: RouteTable): boolean {
   if (!FILE_EXTENSION.test(pathname)) return false;
