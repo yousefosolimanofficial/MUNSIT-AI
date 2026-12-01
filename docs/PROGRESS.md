@@ -3,7 +3,17 @@
 Single resume point. A new session starts by reading this file, the latest phase report, and
 [docs/references/MUNSIT_AI_Development_Roadmap_v1.0.md](references/MUNSIT_AI_Development_Roadmap_v1.0.md).
 
-- **Current phase:** 08 — Authentication UI — **UI IMPLEMENTATION COMPLETE — PRODUCTION RELEASE
+- **Phase 21 — Authentication integration: IN PROGRESS — DEVELOPMENT ONLY** (owner decision
+  2026-11-30; ADR-005 approved for development only, 2026-12-01).
+  - **Merged:**
+    - PR #91, API client (`a3b0f39`): Auth v1, source-verified against backend `abb0713`, not live-verified.
+    - PR #92, BFF and encrypted sessions (`68ef02c`).
+    - PR #93, Login and Register wiring (`aaf710d`).
+  - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619 and 46622268567).
+  - **Production stays blocked:** `AUTHENTICATION_AVAILABLE = false` and the BFF is disabled.
+    Blockers: [ADR-005](decisions/ADR-005-auth-bff-sessions.md);
+    backend list: [BACKEND-HANDOFF.md](api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md).
+- **Phase 08** — Authentication UI — **UI IMPLEMENTATION COMPLETE — PRODUCTION RELEASE
   BLOCKED** (owner sign-off 2026-11-28; "UI-complete, not functional"; plan approved 2026-11-23,
   decisions D-08-1 to D-08-10). **Increment 1 (Foundation): COMPLETE** (PR #75), under its approved
   contract ([phases/phase-08-increment-1-contract.md](phases/phase-08-increment-1-contract.md)).
@@ -394,6 +404,15 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-01:** Phase 21 Authentication integration stack merged (#91, #92, #93); development only.
+
+- **Next:** the route guard. Apply `authorize()` to the `(app)` routes once the owner decides the
+  signed-out destination. Then a live smoke test through the BFF, once the backend provides a stable
+  HTTPS URL and test accounts.
+- **Open:** backend fixes B-1 to B-13; no OTP screen without a Figma design (I-03); PR #84 is
+  superseded for code (closure needs owner confirmation).
+- **Unchanged:** `AUTHENTICATION_AVAILABLE = false`; the BFF is disabled in production.
 
 **2026-11-28 (sign-off):** Phase 08 is **UI IMPLEMENTATION COMPLETE — PRODUCTION RELEASE BLOCKED**
 (PR #89, `a228acf`; closure report §7).
