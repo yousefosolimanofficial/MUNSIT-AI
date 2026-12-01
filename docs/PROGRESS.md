@@ -9,7 +9,11 @@ Single resume point. A new session starts by reading this file, the latest phase
     - PR #91, API client (`a3b0f39`): Auth v1, source-verified against backend `abb0713`, not live-verified.
     - PR #92, BFF and encrypted sessions (`68ef02c`).
     - PR #93, Login and Register wiring (`aaf710d`).
-  - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619 and 46622268567).
+    - PR #95, development-only route protection in the proxy (`e14b9ee`, from the verified head
+      `3cf6e43`). Fails closed when the BFF is enabled but misconfigured; dotted route parameters
+      stay guarded. `ADMIN_ONLY_ROUTES` is empty (owner decision pending).
+  - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619,
+    46622268567 and 46764933219).
   - **Production stays blocked:** `AUTHENTICATION_AVAILABLE = false` and the BFF is disabled.
     Blockers: [ADR-005](decisions/ADR-005-auth-bff-sessions.md);
     backend list: [BACKEND-HANDOFF.md](api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md).
@@ -404,6 +408,16 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-02:** Phase 21 route guard merged (PR #95, `e14b9ee`); development only. Phase 21 stays
+IN PROGRESS.
+
+- **Next (proposed, not started):** development-only Sign out from the existing User menu through
+  the BFF logout route. Needs an owner decision on D-02 ("no logout") and a Figma check.
+- **Waiting on the backend:** a stable HTTPS URL and test accounts (live smoke test); B-1 to B-13,
+  including B-3 (refresh token revoked on logout) and B-8 (password-reset model).
+- **Open:** admin-only routes (list stays empty); no OTP screen without a Figma design (I-03).
+- **Unchanged:** `AUTHENTICATION_AVAILABLE = false`; the BFF is disabled in production.
 
 **2026-12-01:** Phase 21 Authentication integration stack merged (#91, #92, #93); development only.
 
