@@ -55,7 +55,11 @@ function writeCookie(response: NextResponse, cookie: CookieWrite | undefined) {
   });
 }
 
+/** Files with an extension (e.g. `/brand/*.png`) are static assets: neither guarded nor localized. */
+const STATIC_FILE = /\.[^/]+$/;
+
 export default async function proxy(request: NextRequest) {
+  if (STATIC_FILE.test(request.nextUrl.pathname)) return NextResponse.next();
   const enabled = guardEnabled();
   let result: GuardResult = { type: "pass" };
   if (enabled) {
@@ -83,6 +87,8 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // All pathnames except API/internal routes and files with an extension (e.g. /brand/*.png).
-  matcher: "/((?!api|trpc|_next|_vercel|.*\..*).*)",
+  // All pathnames except API and internal routes. Files with an extension are passed through in
+  // `proxy()` (a `.*\..*` clause here breaks Next's static matcher analysis for function exports:
+  // only `/` would match).
+  matcher: "/((?!api|trpc|_next|_vercel).*)",
 };
