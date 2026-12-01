@@ -1,11 +1,21 @@
 # ADR-005 — Authentication BFF and server-side sessions
 
-- **Status:** **Proposed** — for owner approval with the BFF PR. Development-only until approved;
-  production is unchanged (`AUTHENTICATION_AVAILABLE = false`).
+- **Status:** **Approved for DEVELOPMENT ONLY** (owner, 2026-12-01). Production Authentication
+  stays **blocked** (`AUTHENTICATION_AVAILABLE = false`; the BFF is disabled in production) until
+  every blocker below is resolved and verified.
+- **Implemented:** PR #91 (`a3b0f39`), PR #92 (`68ef02c`), PR #93 (`aaf710d`).
 - **Date:** 2026-11-30
 - **Source:** backend Auth v1 at commit `abb0713`
   ([CONTRACT.md](../api/backend/v1-auth-2026-11-30/CONTRACT.md)); PR #84's proposal
   (`AUTH-BFF-ARCHITECTURE.md`, not merged); Next.js 16 docs (`cookies`, route handlers).
+
+## Production blockers (open)
+
+1. Refresh-token revocation on logout, and rotation (old refresh token revoked on refresh): backend B-3 and B-4.
+2. Shared-IP rate limiting behind the BFF: backend B-5, or a per-client limiter behind a trusted proxy.
+3. Session replay after logout (a copied cookie): it depends on 1, or on a server-side revocation list.
+4. Stable HTTPS hosting and live integration tests against it: backend B-1, B-2 and B-12.
+5. An independent security review before any production release.
 
 ## Decision
 
