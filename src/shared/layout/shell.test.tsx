@@ -954,14 +954,28 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
       expect(routerState.push).not.toHaveBeenCalledWith(login);
     });
 
-    it("still goes to Login when the logout request fails", async () => {
-      fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError("offline")));
+    it.each<[string, () => Promise<Response>]>([
+      ["unreachable", () => Promise.reject(new TypeError("offline"))],
+      ["rejected (403)", () => Promise.resolve(new Response('{"ok":false}', { status: 403 }))],
+      ["failing (500)", () => Promise.resolve(new Response("{}", { status: 500 }))],
+    ])("BFF %s: stays on the page signed in; no redirect to Login", async (_name, answer) => {
+      fetchMock.mockImplementationOnce(answer);
       const t = renderWithSignOut("en");
-      await userEvent.click(screen.getByRole("button", { name: t.accountMenu }));
+      const trigger = screen.getByRole("button", { name: t.accountMenu });
+      await userEvent.click(trigger);
       const items = within(screen.getByRole("menu", { name: t.accountMenu })).getAllByRole(
         "menuitem",
       );
       await userEvent.click(items[2] as HTMLElement);
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+      await Promise.resolve();
+      expect(replace).not.toHaveBeenCalled();
+      // The item is still there, so the user can try again.
+      await userEvent.click(trigger);
+      const again = within(screen.getByRole("menu", { name: t.accountMenu })).getAllByRole(
+        "menuitem",
+      );
+      await userEvent.click(again[2] as HTMLElement);
       await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/en/login"));
     });
   });

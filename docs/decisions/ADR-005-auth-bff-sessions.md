@@ -25,8 +25,13 @@
 - **Behaviour:**
   - The item appears only while the BFF is enabled and fully configured. It never appears in
     production, and never while the BFF is misconfigured.
-  - Selecting it posts to `POST /api/auth/logout` and then fully reloads the localized Login page.
-  - The BFF clears the cookie even when the backend logout fails.
+  - Selecting it posts to `POST /api/auth/logout`. The BFF clears the cookie even when the
+    backend logout fails.
+  - The browser fully reloads the localized Login page only when the BFF confirms with
+    `200 { ok: true }`. If the BFF is unreachable, rejects the request or fails, the cookie may
+    still be valid: the user stays on the page, still signed in, and can try again. No sign-out is
+    reported, and no client-side cookie clearing is attempted, since the cookie is `HttpOnly`.
+    Failure copy for a toast is not approved yet.
 - **Not included:** the Figma prototype does not link the menu item to
   `Account / Logout Confirmation` (`2462:1490`), so no confirmation dialog is added.
 - **Still open:** Sign out does not revoke the refresh token on the server, so blockers 1 and 3

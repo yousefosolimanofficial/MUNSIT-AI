@@ -25,7 +25,8 @@ import { SETTINGS_HREF } from "./shell-model";
  *   (D-S9) through the locale-aware router.
  * - Sign out (Figma: divider, then "تسجيل الخروج" in Coral Pulse): shown only when `signOut` is
  *   given, i.e. while the development-only BFF is enabled (ADR-005, D-02 amendment). It posts to
- *   the BFF logout route, then fully reloads the localized Login page so no signed-in state stays.
+ *   the BFF logout route; only when the BFF confirms the cookie was cleared does it fully reload
+ *   the localized Login page. If the BFF is unreachable or rejects the request, nothing changes.
  */
 
 export interface UserMenuProps {
@@ -48,8 +49,11 @@ export function UserMenu({ labels }: UserMenuProps) {
   const openSettings = () => router.push(SETTINGS_HREF);
   const locale = useLocale();
   const handleSignOut = async () => {
-    await signOut();
-    window.location.replace(getPathname({ href: ROUTES["auth.login"], locale }));
+    // Only a confirmed sign-out leaves the page. Otherwise the session may still be valid: the
+    // user stays signed in where they are and can try again (no failure copy is approved yet).
+    if (await signOut()) {
+      window.location.replace(getPathname({ href: ROUTES["auth.login"], locale }));
+    }
   };
 
   return (

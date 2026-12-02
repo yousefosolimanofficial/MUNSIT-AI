@@ -60,11 +60,15 @@ async function post(path: string, body: unknown, doFetch: typeof fetch): Promise
 /**
  * Sign out (ADR-005, D-02 amendment): same-origin JSON POST to `/api/auth/logout`. The BFF clears
  * the `HttpOnly` session cookie whatever the backend answers; the browser never sees a token.
- * Never throws: the caller always continues to Login.
+ *
+ * Resolves `true` only when the BFF confirms (`200 { ok: true }`), i.e. the cookie was cleared.
+ * A network error, a rejection (403: the cookie is kept), a disabled BFF (404) or anything else
+ * resolves `false`: the session may still be valid, so the caller must not report a sign-out.
+ * Never throws.
  */
-export async function signOut(doFetch: typeof fetch = (...a) => fetch(...a)): Promise<void> {
+export async function signOut(doFetch: typeof fetch = (...a) => fetch(...a)): Promise<boolean> {
   try {
-    await doFetch("/api/auth/logout", {
+    const response = await doFetch("/api/auth/logout", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       credentials: "same-origin",
@@ -72,8 +76,11 @@ export async function signOut(doFetch: typeof fetch = (...a) => fetch(...a)): Pr
       redirect: "error",
       body: "{}",
     });
+    if (response.status !== 200) return false;
+    return toResult(await response.json()).ok;
   } catch {
-    // The BFF was not reached, so the cookie may remain; the caller still continues to Login.
+    // The BFF was not reached: the cookie may remain, so this is not a sign-out.
+    return false;
   }
 }
 
