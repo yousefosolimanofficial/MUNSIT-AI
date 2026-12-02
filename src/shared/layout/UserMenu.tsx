@@ -1,9 +1,14 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { signOut } from "@/api/adapters/bff";
+import { getPathname } from "@/i18n/navigation";
+import { ROUTES } from "@/i18n/routes";
 import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
 import { Avatar } from "@/shared/ui/Avatar";
 import { Icon } from "@/shared/ui/Icon";
-import { Menu, MenuItem } from "@/shared/ui/Menu";
+import { Menu, MenuItem, MenuSeparator } from "@/shared/ui/Menu";
 
 import { SETTINGS_HREF } from "./shell-model";
 
@@ -17,11 +22,14 @@ import { SETTINGS_HREF } from "./shell-model";
  * - Trigger: radius 14, padding 6 / 10, gap 10, White 4% fill, 1px Sky 12%; Avatar 40;
  *   `chevDown` 16. No hover or pressed state is designed, so none is added (focus ring only).
  * - Menu (Phase 03 `account` variant): "الملف الشخصي" and "الإعدادات" both open the Settings root
- *   (D-S9) through the locale-aware router. **No logout** (D-02).
+ *   (D-S9) through the locale-aware router.
+ * - Sign out (Figma: divider, then "تسجيل الخروج" in Coral Pulse): shown only when `signOut` is
+ *   given, i.e. while the development-only BFF is enabled (ADR-005, D-02 amendment). It posts to
+ *   the BFF logout route, then fully reloads the localized Login page so no signed-in state stays.
  */
 
 export interface UserMenuProps {
-  labels: { accountMenu: string; profile: string; settings: string };
+  labels: { accountMenu: string; profile: string; settings: string; signOut?: string };
 }
 
 /** Focus ring, D-B2 (same as Button). */
@@ -38,6 +46,11 @@ export function UserMenu({ labels }: UserMenuProps) {
   // Guarded (Phase 06): an active navigation guard asks before leaving.
   const router = useGuardedRouter();
   const openSettings = () => router.push(SETTINGS_HREF);
+  const locale = useLocale();
+  const handleSignOut = async () => {
+    await signOut();
+    window.location.replace(getPathname({ href: ROUTES["auth.login"], locale }));
+  };
 
   return (
     <Menu
@@ -56,6 +69,14 @@ export function UserMenu({ labels }: UserMenuProps) {
       <MenuItem icon="settings" onSelect={openSettings}>
         {labels.settings}
       </MenuItem>
+      {labels.signOut ? (
+        <>
+          <MenuSeparator />
+          <MenuItem icon="logout" tone="danger" onSelect={() => void handleSignOut()}>
+            {labels.signOut}
+          </MenuItem>
+        </>
+      ) : null}
     </Menu>
   );
 }

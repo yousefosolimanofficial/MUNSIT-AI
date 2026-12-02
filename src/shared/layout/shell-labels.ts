@@ -10,7 +10,9 @@ import type { ShellLabels } from "./shell-model";
  * plan §14) and maps the registry to translated destinations. Client shell parts get the result
  * as props, so no message namespace is sent to the browser.
  */
-export async function getShellLabels(): Promise<ShellLabels> {
+export async function getShellLabels({
+  signOut = false,
+}: { signOut?: boolean } = {}): Promise<ShellLabels> {
   const [nav, shell] = await Promise.all([getTranslations("nav"), getTranslations("shell")]);
   return {
     mainNavigation: shell("mainNavigation"),
@@ -49,6 +51,7 @@ export async function getShellLabels(): Promise<ShellLabels> {
       accountMenu: shell("accountMenu"),
       profile: nav("settingsNav.profile"),
       settings: shell("settings"),
+      ...(signOut ? { signOut: shell("signOut") } : {}),
       language: shell("language"),
       languageNames: { en: shell("languageNames.en"), ar: shell("languageNames.ar") },
     },

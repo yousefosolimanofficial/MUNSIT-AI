@@ -10,7 +10,7 @@ import { placeholderAuthAdapter, type AuthAdapter } from "./auth";
  * Fails closed: any status, network error or body it does not recognise resolves to
  * `unavailable`, never to success. A disabled BFF answers 404, which is also `unavailable`.
  *
- * Scope: Login and Register only. Recovery stays on the placeholder (the backend reset is
+ * Scope: Login, Register and Sign out. Recovery stays on the placeholder (the backend reset is
  * OTP-based; the approved UI expects a link token). `getSession` is not used by the UI yet; the
  * session view is `GET /api/auth/session`.
  */
@@ -54,6 +54,26 @@ async function post(path: string, body: unknown, doFetch: typeof fetch): Promise
     return toResult(await response.json());
   } catch {
     return UNAVAILABLE;
+  }
+}
+
+/**
+ * Sign out (ADR-005, D-02 amendment): same-origin JSON POST to `/api/auth/logout`. The BFF clears
+ * the `HttpOnly` session cookie whatever the backend answers; the browser never sees a token.
+ * Never throws: the caller always continues to Login.
+ */
+export async function signOut(doFetch: typeof fetch = (...a) => fetch(...a)): Promise<void> {
+  try {
+    await doFetch("/api/auth/logout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      body: "{}",
+    });
+  } catch {
+    // The BFF was not reached, so the cookie may remain; the caller still continues to Login.
   }
 }
 

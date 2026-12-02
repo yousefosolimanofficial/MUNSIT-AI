@@ -904,6 +904,68 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
     expect(routerState.push).toHaveBeenLastCalledWith("/settings");
   });
 
+  describe("Sign out (development-only BFF, ADR-005)", () => {
+    const replace = vi.fn();
+    const fetchMock = vi.fn<(input: string, init?: RequestInit) => Promise<Response>>(() =>
+      Promise.resolve(new Response('{"ok":true}', { status: 200 })),
+    );
+
+    beforeEach(() => {
+      replace.mockClear();
+      fetchMock.mockClear();
+      vi.stubGlobal("fetch", fetchMock);
+      vi.stubGlobal("location", { ...window.location, replace });
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    function renderWithSignOut(locale: Locale) {
+      const labels = labelsFor(locale);
+      const t = { ...labels.topBar, signOut: MESSAGES[locale].shell.signOut };
+      inLocale(locale, <TopBar labels={t} />);
+      return t;
+    }
+
+    it("Figma order: Profile, Settings, divider, Sign out in Coral Pulse", async () => {
+      const t = renderWithSignOut("ar");
+      await userEvent.click(screen.getByRole("button", { name: t.accountMenu }));
+      const menu = screen.getByRole("menu", { name: t.accountMenu });
+      const items = within(menu).getAllByRole("menuitem");
+      expect(items.map((i) => i.textContent)).toEqual([t.profile, t.settings, "تسجيل الخروج"]);
+      expect(within(menu).getAllByRole("separator")).toHaveLength(1);
+      expect(classesOf(items[2] ?? null)).toContain("text-accent-coral-pulse");
+    });
+
+    it.each<[Locale, string]>([
+      ["ar", "/login"],
+      ["en", "/en/login"],
+    ])("posts to the BFF logout route, then reloads Login (%s → %s)", async (locale, login) => {
+      const t = renderWithSignOut(locale);
+      await userEvent.click(screen.getByRole("button", { name: t.accountMenu }));
+      const items = within(screen.getByRole("menu", { name: t.accountMenu })).getAllByRole(
+        "menuitem",
+      );
+      await userEvent.click(items[2] as HTMLElement);
+      await vi.waitFor(() => expect(replace).toHaveBeenCalledWith(login));
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/auth/logout");
+      expect(routerState.push).not.toHaveBeenCalledWith(login);
+    });
+
+    it("still goes to Login when the logout request fails", async () => {
+      fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError("offline")));
+      const t = renderWithSignOut("en");
+      await userEvent.click(screen.getByRole("button", { name: t.accountMenu }));
+      const items = within(screen.getByRole("menu", { name: t.accountMenu })).getAllByRole(
+        "menuitem",
+      );
+      await userEvent.click(items[2] as HTMLElement);
+      await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/en/login"));
+    });
+  });
+
   it.each<Locale>(["ar", "en"])(
     "has no axe violations, menus closed and open (%s)",
     async (locale) => {
