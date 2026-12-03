@@ -1,8 +1,9 @@
 "use client";
 
 import { useLocale } from "next-intl";
+import { useEffect, useState } from "react";
 
-import { signOut } from "@/api/adapters/bff";
+import { getSessionView, signOut, type SessionView } from "@/api/adapters/bff";
 import { getPathname } from "@/i18n/navigation";
 import { ROUTES } from "@/i18n/routes";
 import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
@@ -24,6 +25,10 @@ import { SETTINGS_HREF } from "./shell-model";
  *   `chevDown` 16. No hover or pressed state is designed, so none is added (focus ring only).
  * - Menu (Phase 03 `account` variant): "الملف الشخصي" and "الإعدادات" both open the Settings root
  *   (D-S9) through the locale-aware router.
+ * - Account header (Figma `Account` in `2236:813`: Avatar 40 + name + role, padding 10, gap 12,
+ *   then a divider): shown only while the development-only BFF is enabled and the session view
+ *   (`GET /api/auth/session`, display only) has a signed-in user with a name. The backend has no
+ *   department, so the second line is the role alone. No data (signed out, outage): no header.
  * - Sign out (Figma: divider, then "تسجيل الخروج" in Coral Pulse): shown only when `signOut` is
  *   given, i.e. while the development-only BFF is enabled (ADR-005, D-02 amendment). It posts to
  *   the BFF logout route; only when the BFF confirms the cookie was cleared does it fully reload
@@ -37,6 +42,7 @@ export interface UserMenuProps {
     profile: string;
     settings: string;
     signOut?: { label: string; failed: string };
+    roles?: { student: string; admin: string };
   };
 }
 
@@ -54,11 +60,18 @@ export function UserMenu({ labels }: UserMenuProps) {
   // Guarded (Phase 06): an active navigation guard asks before leaving.
   const router = useGuardedRouter();
   const openSettings = () => router.push(SETTINGS_HREF);
+  const view = useSessionView(labels.roles !== undefined);
+  const header =
+    labels.roles && view?.authenticated && view.name ? (
+      // An unknown role is hidden rather than shown as an inaccurate label.
+      <AccountHeader name={view.name} role={view.role ? labels.roles[view.role] : null} />
+    ) : undefined;
 
   return (
     <Menu
       label={labels.accountMenu}
       variant="account"
+      header={header}
       trigger={(props) => (
         <button {...props} type="button" aria-label={labels.accountMenu} className={TRIGGER}>
           <Avatar decorative size={40} />
@@ -98,6 +111,43 @@ function SignOutItem({ labels }: { labels: { label: string; failed: string } }) 
       <MenuItem icon="logout" tone="danger" onSelect={() => void handleSignOut()}>
         {labels.label}
       </MenuItem>
+    </>
+  );
+}
+
+/** Session view for display, read once on mount when `enabled` (the shell persists across pages). */
+function useSessionView(enabled: boolean): SessionView | null {
+  const [view, setView] = useState<SessionView | null>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    void getSessionView().then((next) => {
+      if (active) setView(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [enabled]);
+  return view;
+}
+
+/** Figma `Account` (outside `role="menu"`, non-interactive) followed by the account divider. */
+function AccountHeader({ name, role }: { name: string; role: string | null }) {
+  return (
+    <>
+      <div data-account-header="" className="flex items-center gap-[12px] p-[10px]">
+        <Avatar decorative name={name} size={40} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* <bdi>: a Latin name stays LTR inside the Arabic layout; the line keeps its alignment. */}
+          <span className="truncate text-dashboard-card-title text-text-primary">
+            <bdi>{name}</bdi>
+          </span>
+          {role ? (
+            <span className="truncate text-dashboard-caption text-text-secondary">{role}</span>
+          ) : null}
+        </div>
+      </div>
+      <div aria-hidden="true" className="h-px shrink-0 bg-accent-electric-sky/10" />
     </>
   );
 }

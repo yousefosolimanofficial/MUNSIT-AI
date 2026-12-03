@@ -11,8 +11,8 @@ import type { ShellLabels } from "./shell-model";
  * as props, so no message namespace is sent to the browser.
  */
 export async function getShellLabels({
-  signOut = false,
-}: { signOut?: boolean } = {}): Promise<ShellLabels> {
+  account = false,
+}: { account?: boolean } = {}): Promise<ShellLabels> {
   const [nav, shell] = await Promise.all([getTranslations("nav"), getTranslations("shell")]);
   return {
     mainNavigation: shell("mainNavigation"),
@@ -51,8 +51,11 @@ export async function getShellLabels({
       accountMenu: shell("accountMenu"),
       profile: nav("settingsNav.profile"),
       settings: shell("settings"),
-      ...(signOut
-        ? { signOut: { label: shell("signOut.label"), failed: shell("signOut.failed") } }
+      ...(account
+        ? {
+            signOut: { label: shell("signOut.label"), failed: shell("signOut.failed") },
+            roles: { student: shell("roles.student"), admin: shell("roles.admin") },
+          }
         : {}),
       language: shell("language"),
       languageNames: { en: shell("languageNames.en"), ar: shell("languageNames.ar") },

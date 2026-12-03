@@ -10,9 +10,8 @@ import { placeholderAuthAdapter, type AuthAdapter } from "./auth";
  * Fails closed: any status, network error or body it does not recognise resolves to
  * `unavailable`, never to success. A disabled BFF answers 404, which is also `unavailable`.
  *
- * Scope: Login, Register and Sign out. Recovery stays on the placeholder (the backend reset is
- * OTP-based; the approved UI expects a link token). `getSession` is not used by the UI yet; the
- * session view is `GET /api/auth/session`.
+ * Scope: Login, Register, Sign out and the session view (User menu header). Recovery stays on the
+ * placeholder (the backend reset is OTP-based; the approved UI expects a link token).
  */
 
 const UNAVAILABLE: AuthResult = Object.freeze({ ok: false, failure: "unavailable" });
@@ -81,6 +80,45 @@ export async function signOut(doFetch: typeof fetch = (...a) => fetch(...a)): Pr
   } catch {
     // The BFF was not reached: the cookie may remain, so this is not a sign-out.
     return false;
+  }
+}
+
+/** The browser's session view (`GET /api/auth/session`): no token, email or user id. */
+export interface SessionView {
+  readonly authenticated: boolean;
+  readonly role: "student" | "admin" | null;
+  readonly name: string | null;
+}
+
+function toSessionView(body: unknown): SessionView | null {
+  if (typeof body !== "object" || body === null) return null;
+  const { authenticated, role, name } = body as Record<string, unknown>;
+  if (typeof authenticated !== "boolean") return null;
+  if (role !== null && role !== "student" && role !== "admin") return null;
+  if (name !== null && typeof name !== "string") return null;
+  return { authenticated, role, name };
+}
+
+/**
+ * Reads the session view for display only (the User menu header). Fails closed: any status,
+ * network error or unrecognised body gives `null`, which shows no user data. Authorization never
+ * depends on it (the proxy guard decides on the sealed cookie).
+ */
+export async function getSessionView(
+  doFetch: typeof fetch = (...a) => fetch(...a),
+): Promise<SessionView | null> {
+  try {
+    const response = await doFetch("/api/auth/session", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+    });
+    if (response.status !== 200) return null;
+    return toSessionView(await response.json());
+  } catch {
+    return null;
   }
 }
 

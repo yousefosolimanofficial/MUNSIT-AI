@@ -38,6 +38,26 @@
 - **Still open:** Sign out does not revoke the refresh token on the server, so blockers 1 and 3
   above stay open.
 
+## User menu account header (development only, 2026-12-03)
+
+- **What it shows:** the Figma `Account` header in `User Menu` `2236:813`, made of the Avatar
+  (initials), the name and the role.
+- **Where the data comes from:** `GET /api/auth/session` now returns
+  `{ authenticated, role, name }`. The handler calls backend `me` server-side with the access
+  token. The name is `full_name`, and the role from `me` is authoritative. The response never
+  carries a token, the email or the user id.
+- **When `me` fails:**
+  - 401: the session is cleared.
+  - An outage: the user stays signed in, with no name. The header shows only with a name.
+- **Display only:** route protection still decides on the sealed cookie.
+- **Role line:** the backend has no department, so the second line is the role alone (owner
+  decision, 2026-12-04). Approved labels: Arabic "طالب" and "مشرف"; English "Student" and "Admin".
+  Only an exact `student` or `admin` from `me` is shown. An unknown role, or no `me` answer, gives
+  `role: null`, and the line is hidden. Authorization does not use this view: an unknown role still
+  fails closed to the least privilege in the sealed session.
+- **Avatar:** initials until the backend provides an avatar URL (owner decision, 2026-12-04). The
+  compact trigger is unchanged.
+
 ## Decision
 
 The browser never holds a backend token. Next.js route handlers under `/api/auth/*` (the BFF) call

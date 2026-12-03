@@ -83,6 +83,11 @@ export interface TopBarLabels {
    * D-02 amendment); absent, the menu has no Sign out item.
    */
   readonly signOut?: { readonly label: string; readonly failed: string };
+  /**
+   * User menu account header: role names for the signed-in user's name and role. Present only
+   * while the development-only BFF is enabled (ADR-005); absent, the menu has no header.
+   */
+  readonly roles?: { readonly student: string; readonly admin: string };
   /** Language switch group name: "اللغة". */
   readonly language: string;
   /** Each language named in its own language (rendered with `lang`). */

@@ -29,10 +29,13 @@ export interface SessionData {
   readonly role: Role;
 }
 
-/** What the browser may learn about its session. No token, no email. */
+/** What the browser may learn about its session. No token, no email, no user id. */
 export interface PublicSession {
   readonly authenticated: boolean;
+  /** Display only: the exact backend role from `me`; `null` when unknown or not available. */
   readonly role: Role | null;
+  /** Display name (`full_name` from backend `me`); `null` when signed out or not available. */
+  readonly name: string | null;
 }
 
 /** Unknown roles fail closed to the least privileged role. */
@@ -102,10 +105,27 @@ export function isSessionData(value: unknown): value is SessionData {
   );
 }
 
-export function publicSession(session: SessionData | null): PublicSession {
-  return session
-    ? { authenticated: true, role: session.role }
-    : { authenticated: false, role: null };
+/** Display only: an exact backend role, or `null`. Unlike `toRole`, never defaults to student. */
+function displayRole(value: string): Role | null {
+  return value === "student" || value === "admin" ? value : null;
+}
+
+/**
+ * The browser view of a session, for display only (never used for authorization; the proxy
+ * guard decides on the sealed cookie). Name and role come only from the backend `me` answer: an
+ * unknown role or no `me` answer gives `role: null`, so no inaccurate role label is shown.
+ */
+export function publicSession(
+  session: SessionData | null,
+  user: BackendUserResponse | null = null,
+): PublicSession {
+  if (!session) return { authenticated: false, role: null, name: null };
+  const name = user?.full_name.trim() ?? "";
+  return {
+    authenticated: true,
+    role: user ? displayRole(user.role) : null,
+    name: name === "" ? null : name,
+  };
 }
 
 export type Authorization = "allow" | "sign-in" | "signed-in" | "forbidden";
