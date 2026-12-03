@@ -1091,7 +1091,7 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
 
     it.each<[string, () => Promise<Response>]>([
       ["signed out", view({ authenticated: false, role: null, name: null })],
-      ["no name (backend outage)", view({ authenticated: true, role: "student", name: null })],
+      ["no name (backend outage)", view({ authenticated: true, role: null, name: null })],
       ["a failed request", () => Promise.reject(new TypeError("offline"))],
       ["an unexpected body", view({ authenticated: "yes" })],
     ])("no header when %s", async (_name, answer) => {
@@ -1100,6 +1100,22 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
       await vi.waitFor(() => expect(session).toHaveBeenCalledTimes(1));
       await openMenu(t.accountMenu);
       expect(document.querySelector("[data-account-header]")).toBeNull();
+    });
+
+    it("unknown role (role: null): the name shows, the role line is hidden", async () => {
+      session.mockImplementation(view({ authenticated: true, role: null, name: "Mona Ali" }));
+      const t = renderAccount("ar");
+      await vi.waitFor(() => expect(session).toHaveBeenCalledTimes(1));
+      await openMenu(t.accountMenu);
+      const header = await vi.waitFor(() => {
+        const el = document.querySelector("[data-account-header]");
+        expect(el).not.toBeNull();
+        return el as HTMLElement;
+      });
+      expect(header.textContent).toContain("Mona Ali");
+      expect(header.textContent).not.toContain("طالب");
+      expect(header.textContent).not.toContain("مشرف");
+      expect(header.querySelectorAll("span.text-dashboard-caption")).toHaveLength(0);
     });
 
     it("BFF disabled (no account labels): no session request and no header", async () => {

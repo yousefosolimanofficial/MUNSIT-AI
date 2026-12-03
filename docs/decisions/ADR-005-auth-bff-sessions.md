@@ -50,7 +50,13 @@
   - 401: the session is cleared.
   - An outage: the user stays signed in, with no name. The header shows only with a name.
 - **Display only:** route protection still decides on the sealed cookie.
-- **Role line:** the backend has no department, so the second line is the role alone.
+- **Role line:** the backend has no department, so the second line is the role alone (owner
+  decision, 2026-12-04). Approved labels: Arabic "طالب" and "مشرف"; English "Student" and "Admin".
+  Only an exact `student` or `admin` from `me` is shown. An unknown role, or no `me` answer, gives
+  `role: null`, and the line is hidden. Authorization does not use this view: an unknown role still
+  fails closed to the least privilege in the sealed session.
+- **Avatar:** initials until the backend provides an avatar URL (owner decision, 2026-12-04). The
+  compact trigger is unchanged.
 
 ## Decision
 

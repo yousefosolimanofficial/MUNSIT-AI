@@ -308,14 +308,14 @@ describe("GET /api/auth/session", () => {
     expect(cookies.store.get(SESSION_COOKIE)).toBe("");
   });
 
-  it("`me` unavailable (outage) → still signed in, no name, cookie kept", async () => {
+  it("`me` unavailable (outage) → still signed in, no name or role label, cookie kept", async () => {
     const client = fakeClient({
       me: vi.fn(() => Promise.reject(new BackendError("network", null))),
     });
     const cookie = sealed(createSession(TOKEN, USER, NOW));
     const cookies = jar(cookie);
     const response = await handleSession(get(), deps(client, cookies, NOW + 60_000));
-    expect(await response.json()).toEqual({ authenticated: true, role: "student", name: null });
+    expect(await response.json()).toEqual({ authenticated: true, role: null, name: null });
     expect(cookies.store.get(SESSION_COOKIE)).toBe(cookie);
   });
 
@@ -324,6 +324,17 @@ describe("GET /api/auth/session", () => {
     const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
     const response = await handleSession(get(), deps(client, cookies, NOW + 60_000));
     expect(await response.json()).toMatchObject({ role: "admin" });
+  });
+
+  it("an unknown backend role is not shown (role: null), and the name still is", async () => {
+    const client = fakeClient({ me: vi.fn(() => Promise.resolve({ ...USER, role: "superuser" })) });
+    const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
+    const response = await handleSession(get(), deps(client, cookies, NOW + 60_000));
+    expect(await response.json()).toEqual({
+      authenticated: true,
+      role: null,
+      name: USER.full_name,
+    });
   });
 
   it("access token about to expire → refresh, re-seal, absolute expiry kept", async () => {

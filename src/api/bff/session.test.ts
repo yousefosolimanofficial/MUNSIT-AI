@@ -63,9 +63,9 @@ describe("session model", () => {
     expect(isSessionData(null)).toBe(false);
   });
 
-  it("publicSession exposes no token", () => {
+  it("publicSession exposes no token; without `me` there is no name and no role label", () => {
     const view = publicSession(createSession(TOKEN, USER, NOW));
-    expect(view).toEqual({ authenticated: true, role: "student", name: null });
+    expect(view).toEqual({ authenticated: true, role: null, name: null });
     expect(JSON.stringify(view)).not.toContain("a1");
     expect(publicSession(null)).toEqual({ authenticated: false, role: null, name: null });
   });
@@ -76,9 +76,19 @@ describe("session model", () => {
     expect(view).toEqual({ authenticated: true, role: "admin", name: "Mona Ali" });
     expect(JSON.stringify(view)).not.toMatch(/f@x\.test|"id"|r1|a1/);
     expect(publicSession(s, { ...USER, full_name: "   " }).name).toBeNull();
-    expect(publicSession(s, { ...USER, role: "superuser" }).role).toBe("student");
     expect(publicSession(null, USER)).toEqual({ authenticated: false, role: null, name: null });
   });
+
+  it.each(["superuser", "Admin", "ADMIN", "", "student "])(
+    "unknown backend role %j → no role label (display), and no admin rights (authorization)",
+    (role) => {
+      const s = createSession(TOKEN, { ...USER, role }, NOW);
+      expect(publicSession(s, { ...USER, role }).role).toBeNull();
+      // Authorization never uses the view: the sealed role fails closed to the least privilege.
+      expect(s.role).toBe("student");
+      expect(authorize(s, "protected", "admin")).toBe("forbidden");
+    },
+  );
 });
 
 describe("authorize (route access, D-08-6)", () => {

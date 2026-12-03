@@ -62,8 +62,9 @@ export function UserMenu({ labels }: UserMenuProps) {
   const openSettings = () => router.push(SETTINGS_HREF);
   const view = useSessionView(labels.roles !== undefined);
   const header =
-    labels.roles && view?.authenticated && view.name && view.role ? (
-      <AccountHeader name={view.name} role={labels.roles[view.role]} />
+    labels.roles && view?.authenticated && view.name ? (
+      // An unknown role is hidden rather than shown as an inaccurate label.
+      <AccountHeader name={view.name} role={view.role ? labels.roles[view.role] : null} />
     ) : undefined;
 
   return (
@@ -131,7 +132,7 @@ function useSessionView(enabled: boolean): SessionView | null {
 }
 
 /** Figma `Account` (outside `role="menu"`, non-interactive) followed by the account divider. */
-function AccountHeader({ name, role }: { name: string; role: string }) {
+function AccountHeader({ name, role }: { name: string; role: string | null }) {
   return (
     <>
       <div data-account-header="" className="flex items-center gap-[12px] p-[10px]">
@@ -141,7 +142,9 @@ function AccountHeader({ name, role }: { name: string; role: string }) {
           <span className="truncate text-dashboard-card-title text-text-primary">
             <bdi>{name}</bdi>
           </span>
-          <span className="truncate text-dashboard-caption text-text-secondary">{role}</span>
+          {role ? (
+            <span className="truncate text-dashboard-caption text-text-secondary">{role}</span>
+          ) : null}
         </div>
       </div>
       <div aria-hidden="true" className="h-px shrink-0 bg-accent-electric-sky/10" />

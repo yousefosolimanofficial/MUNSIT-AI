@@ -32,6 +32,7 @@ export interface SessionData {
 /** What the browser may learn about its session. No token, no email, no user id. */
 export interface PublicSession {
   readonly authenticated: boolean;
+  /** Display only: the exact backend role from `me`; `null` when unknown or not available. */
   readonly role: Role | null;
   /** Display name (`full_name` from backend `me`); `null` when signed out or not available. */
   readonly name: string | null;
@@ -104,9 +105,15 @@ export function isSessionData(value: unknown): value is SessionData {
   );
 }
 
+/** Display only: an exact backend role, or `null`. Unlike `toRole`, never defaults to student. */
+function displayRole(value: string): Role | null {
+  return value === "student" || value === "admin" ? value : null;
+}
+
 /**
- * The browser view of a session. With the backend `me` answer, its role is authoritative and its
- * `full_name` becomes the display name; without it, the sealed role stands and there is no name.
+ * The browser view of a session, for display only (never used for authorization; the proxy
+ * guard decides on the sealed cookie). Name and role come only from the backend `me` answer: an
+ * unknown role or no `me` answer gives `role: null`, so no inaccurate role label is shown.
  */
 export function publicSession(
   session: SessionData | null,
@@ -116,7 +123,7 @@ export function publicSession(
   const name = user?.full_name.trim() ?? "";
   return {
     authenticated: true,
-    role: user ? toRole(user.role) : session.role,
+    role: user ? displayRole(user.role) : null,
     name: name === "" ? null : name,
   };
 }
