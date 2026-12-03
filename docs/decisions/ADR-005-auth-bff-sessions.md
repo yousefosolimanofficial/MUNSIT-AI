@@ -17,6 +17,27 @@
 4. Stable HTTPS hosting and live integration tests against it: backend B-1, B-2 and B-12.
 5. An independent security review before any production release.
 
+## D-02 amendment: development-only Sign out (owner, 2026-12-02)
+
+- **Change:** D-02 and D-S6 ("no logout") are relaxed for **development only**.
+- **Design basis:** the approved Figma `User Menu` (`2236:813`) has a divider followed by
+  "تسجيل الخروج" in Coral Pulse.
+- **Behaviour:**
+  - The item appears only while the BFF is enabled and fully configured. It never appears in
+    production, and never while the BFF is misconfigured.
+  - Selecting it posts to `POST /api/auth/logout`. The BFF clears the cookie even when the
+    backend logout fails.
+  - The browser fully reloads the localized Login page only when the BFF confirms with
+    `200 { ok: true }`. If the BFF is unreachable, rejects the request or fails, the cookie may
+    still be valid: the user stays on the page, still signed in, and can try again. No sign-out is
+    reported, and no client-side cookie clearing is attempted, since the cookie is `HttpOnly`.
+    The shared Error toast shows the owner-approved copy (2026-12-03): Arabic
+    "تعذّر تسجيل الخروج. حاول مرة أخرى.", English "Couldn't sign you out. Please try again."
+- **Not included:** the Figma prototype does not link the menu item to
+  `Account / Logout Confirmation` (`2462:1490`), so no confirmation dialog is added.
+- **Still open:** Sign out does not revoke the refresh token on the server, so blockers 1 and 3
+  above stay open.
+
 ## Decision
 
 The browser never holds a backend token. Next.js route handlers under `/api/auth/*` (the BFF) call

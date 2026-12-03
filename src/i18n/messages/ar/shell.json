@@ -20,6 +20,10 @@
   },
   "accountMenu": "قائمة الحساب",
   "settings": "الإعدادات",
+  "signOut": {
+    "label": "تسجيل الخروج",
+    "failed": "تعذّر تسجيل الخروج. حاول مرة أخرى."
+  },
   "language": "اللغة",
   "languageNames": {
     "en": "English",

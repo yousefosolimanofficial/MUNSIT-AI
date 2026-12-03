@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createBffAuthAdapter } from "./bff";
+import { createBffAuthAdapter, signOut } from "./bff";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -76,5 +76,39 @@ describe("BFF auth adapter (browser)", () => {
       failure: "unavailable",
     });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("signOut (browser)", () => {
+  it("same-origin JSON POST to /api/auth/logout; no token or credentials in the request", async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(json(200, { ok: true })));
+    await expect(signOut(fetchMock as unknown as typeof fetch)).resolves.toBe(true);
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/auth/logout");
+    expect(init).toMatchObject({
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      body: "{}",
+    });
+    expect(init.headers).toEqual({
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    });
+  });
+
+  it.each([
+    ["an unreachable BFF (network error)", new TypeError("offline")],
+    ["a server error", json(500, {})],
+    ["a disabled BFF (404)", json(404, {})],
+    ["a rejection that keeps the cookie (403)", json(403, { ok: false, failure: "rejected" })],
+    ["a 200 that does not confirm", json(200, { ok: false, failure: "unavailable" })],
+    ["a 200 with an unrecognised body", new Response("<html>", { status: 200 })],
+  ])("is not a sign-out on %s (false, never throws)", async (_name, response) => {
+    const fetchMock = vi.fn(() =>
+      response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
+    );
+    await expect(signOut(fetchMock as unknown as typeof fetch)).resolves.toBe(false);
   });
 });

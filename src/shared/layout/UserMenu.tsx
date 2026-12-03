@@ -1,9 +1,15 @@
 "use client";
 
+import { useLocale } from "next-intl";
+
+import { signOut } from "@/api/adapters/bff";
+import { getPathname } from "@/i18n/navigation";
+import { ROUTES } from "@/i18n/routes";
 import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
+import { useToast } from "@/shared/patterns/Toast";
 import { Avatar } from "@/shared/ui/Avatar";
 import { Icon } from "@/shared/ui/Icon";
-import { Menu, MenuItem } from "@/shared/ui/Menu";
+import { Menu, MenuItem, MenuSeparator } from "@/shared/ui/Menu";
 
 import { SETTINGS_HREF } from "./shell-model";
 
@@ -17,11 +23,21 @@ import { SETTINGS_HREF } from "./shell-model";
  * - Trigger: radius 14, padding 6 / 10, gap 10, White 4% fill, 1px Sky 12%; Avatar 40;
  *   `chevDown` 16. No hover or pressed state is designed, so none is added (focus ring only).
  * - Menu (Phase 03 `account` variant): "الملف الشخصي" and "الإعدادات" both open the Settings root
- *   (D-S9) through the locale-aware router. **No logout** (D-02).
+ *   (D-S9) through the locale-aware router.
+ * - Sign out (Figma: divider, then "تسجيل الخروج" in Coral Pulse): shown only when `signOut` is
+ *   given, i.e. while the development-only BFF is enabled (ADR-005, D-02 amendment). It posts to
+ *   the BFF logout route; only when the BFF confirms the cookie was cleared does it fully reload
+ *   the localized Login page. If the BFF is unreachable, rejects or does not confirm, the user
+ *   stays on the page and an Error toast says so; the item stays available to retry.
  */
 
 export interface UserMenuProps {
-  labels: { accountMenu: string; profile: string; settings: string };
+  labels: {
+    accountMenu: string;
+    profile: string;
+    settings: string;
+    signOut?: { label: string; failed: string };
+  };
 }
 
 /** Focus ring, D-B2 (same as Button). */
@@ -56,6 +72,32 @@ export function UserMenu({ labels }: UserMenuProps) {
       <MenuItem icon="settings" onSelect={openSettings}>
         {labels.settings}
       </MenuItem>
+      {labels.signOut ? <SignOutItem labels={labels.signOut} /> : null}
     </Menu>
+  );
+}
+
+/**
+ * Divider + "تسجيل الخروج" (Coral Pulse). Only a confirmed sign-out leaves the page; otherwise the
+ * session may still be valid, so the user stays where they are, signed in, sees the Error toast
+ * (the shared notification system) and can try again from the same item.
+ */
+function SignOutItem({ labels }: { labels: { label: string; failed: string } }) {
+  const locale = useLocale();
+  const toast = useToast();
+  const handleSignOut = async () => {
+    if (await signOut()) {
+      window.location.replace(getPathname({ href: ROUTES["auth.login"], locale }));
+    } else {
+      toast.show({ kind: "error", message: labels.failed });
+    }
+  };
+  return (
+    <>
+      <MenuSeparator />
+      <MenuItem icon="logout" tone="danger" onSelect={() => void handleSignOut()}>
+        {labels.label}
+      </MenuItem>
+    </>
   );
 }
