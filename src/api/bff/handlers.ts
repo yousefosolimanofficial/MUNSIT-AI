@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { AuthFailure } from "@/types/auth";
+import type { BackendUserResponse } from "@/types/backend";
 
 import { BackendError, type BackendClient } from "../backend/client";
 import { seal, unseal } from "./seal";
@@ -233,7 +234,10 @@ export async function handleLogout(request: Request, deps: BffDeps): Promise<Res
   return respond({ ok: true } satisfies BffResult);
 }
 
-/** Current session for the browser: `{ authenticated, role }`, refreshing the access token when due. */
+/**
+ * Current session for the browser: `{ authenticated, role, name }`, refreshing the access token
+ * when due. Never a token, email or user id.
+ */
 export async function handleSession(_request: Request, deps: BffDeps): Promise<Response> {
   const now = (deps.now ?? Date.now)();
   let session = readSession(deps);
@@ -257,5 +261,19 @@ export async function handleSession(_request: Request, deps: BffDeps): Promise<R
     }
   }
 
-  return respond(publicSession(session));
+  // Display data (development-only User menu header): `me` with the access token, server-side.
+  // A rejected token ends the session; an outage keeps it, without a name.
+  let user: BackendUserResponse | null = null;
+  if (session) {
+    try {
+      user = await deps.client.me(session.accessToken);
+    } catch (error) {
+      if (error instanceof BackendError && error.kind === "unauthorized") {
+        clearSession(deps);
+        session = null;
+      }
+    }
+  }
+
+  return respond(publicSession(session, user));
 }

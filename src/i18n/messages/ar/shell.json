@@ -24,6 +24,10 @@
     "label": "تسجيل الخروج",
     "failed": "تعذّر تسجيل الخروج. حاول مرة أخرى."
   },
+  "roles": {
+    "student": "طالب",
+    "admin": "مشرف"
+  },
   "language": "اللغة",
   "languageNames": {
     "en": "English",

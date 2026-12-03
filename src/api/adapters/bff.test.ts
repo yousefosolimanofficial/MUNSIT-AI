@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createBffAuthAdapter, signOut } from "./bff";
+import { createBffAuthAdapter, getSessionView, signOut } from "./bff";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -110,5 +110,42 @@ describe("signOut (browser)", () => {
       response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
     );
     await expect(signOut(fetchMock as unknown as typeof fetch)).resolves.toBe(false);
+  });
+});
+
+describe("getSessionView (browser, display only)", () => {
+  it("same-origin GET /api/auth/session; returns the validated view", async () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(json(200, { authenticated: true, role: "student", name: "Mona Ali" })),
+    );
+    await expect(getSessionView(fetchMock as unknown as typeof fetch)).resolves.toEqual({
+      authenticated: true,
+      role: "student",
+      name: "Mona Ali",
+    });
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/auth/session");
+    expect(init).toMatchObject({
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+    });
+    expect(init.body).toBeUndefined();
+  });
+
+  it.each([
+    ["a network error", new TypeError("offline")],
+    ["a disabled BFF (404)", json(404, {})],
+    ["a server error", json(500, {})],
+    ["a missing flag", json(200, { role: "student", name: "x" })],
+    ["an unknown role", json(200, { authenticated: true, role: "root", name: "x" })],
+    ["a non-string name", json(200, { authenticated: true, role: "student", name: 7 })],
+    ["a non-JSON body", new Response("<html>", { status: 200 })],
+  ])("fails closed to null on %s", async (_name, response) => {
+    const fetchMock = vi.fn(() =>
+      response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
+    );
+    await expect(getSessionView(fetchMock as unknown as typeof fetch)).resolves.toBeNull();
   });
 });

@@ -65,9 +65,19 @@ describe("session model", () => {
 
   it("publicSession exposes no token", () => {
     const view = publicSession(createSession(TOKEN, USER, NOW));
-    expect(view).toEqual({ authenticated: true, role: "student" });
+    expect(view).toEqual({ authenticated: true, role: "student", name: null });
     expect(JSON.stringify(view)).not.toContain("a1");
-    expect(publicSession(null)).toEqual({ authenticated: false, role: null });
+    expect(publicSession(null)).toEqual({ authenticated: false, role: null, name: null });
+  });
+
+  it("publicSession with `me`: its name and role; never the email or id", () => {
+    const s = createSession(TOKEN, USER, NOW);
+    const view = publicSession(s, { ...USER, full_name: "  Mona Ali  ", role: "admin" });
+    expect(view).toEqual({ authenticated: true, role: "admin", name: "Mona Ali" });
+    expect(JSON.stringify(view)).not.toMatch(/f@x\.test|"id"|r1|a1/);
+    expect(publicSession(s, { ...USER, full_name: "   " }).name).toBeNull();
+    expect(publicSession(s, { ...USER, role: "superuser" }).role).toBe("student");
+    expect(publicSession(null, USER)).toEqual({ authenticated: false, role: null, name: null });
   });
 });
 

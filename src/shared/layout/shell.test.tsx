@@ -1020,6 +1020,107 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
     });
   });
 
+  describe("Account header (development-only BFF, Figma Account in 2236:813)", () => {
+    const session = vi.fn<() => Promise<Response>>();
+    const fetchMock = vi.fn((input: string) =>
+      input === "/api/auth/session"
+        ? session()
+        : Promise.resolve(new Response('{"ok":true}', { status: 200 })),
+    );
+    const view = (body: unknown) => () =>
+      Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
+
+    beforeEach(() => {
+      session.mockReset();
+      fetchMock.mockClear();
+      vi.stubGlobal("fetch", fetchMock);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    function renderAccount(locale: Locale, withAccount = true) {
+      const labels = labelsFor(locale);
+      const { shell } = MESSAGES[locale];
+      const t = withAccount
+        ? { ...labels.topBar, signOut: shell.signOut, roles: shell.roles }
+        : labels.topBar;
+      inLocale(
+        locale,
+        <ToastProvider labels={{ close: MESSAGES[locale].patterns.toast.close }}>
+          <TopBar labels={t} />
+        </ToastProvider>,
+      );
+      return t;
+    }
+
+    async function openMenu(name: string) {
+      await userEvent.click(screen.getByRole("button", { name }));
+      return screen.getByRole("menu", { name });
+    }
+
+    it.each<[Locale, "student" | "admin", string]>([
+      ["ar", "student", "طالب"],
+      ["ar", "admin", "مشرف"],
+      ["en", "student", "Student"],
+      ["en", "admin", "Admin"],
+    ])("%s, %s: name, initials avatar and role above the items", async (locale, role, label) => {
+      session.mockImplementation(view({ authenticated: true, role, name: "Mona Ali" }));
+      const t = renderAccount(locale);
+      await vi.waitFor(() => expect(session).toHaveBeenCalledTimes(1));
+      const menu = await openMenu(t.accountMenu);
+      const header = await vi.waitFor(() => {
+        const el = document.querySelector("[data-account-header]");
+        expect(el).not.toBeNull();
+        return el as HTMLElement;
+      });
+      expect(header.textContent).toContain("Mona Ali");
+      expect(header.textContent).toContain(label);
+      expect(header.querySelector("bdi")?.textContent).toBe("Mona Ali");
+      // Outside role="menu" (non-interactive), before the items; Figma padding 10, gap 12.
+      expect(menu.contains(header)).toBe(false);
+      expect(header.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(classesOf(header)).toEqual(expect.arrayContaining(["p-[10px]", "gap-[12px]"]));
+      // Avatar fallback: initials from the name, hidden from assistive technology.
+      const avatar = header.querySelector('[aria-hidden="true"]');
+      expect(avatar?.textContent).toMatch(/M/);
+      // Menu items are unchanged.
+      expect(within(menu).getAllByRole("menuitem")).toHaveLength(3);
+    });
+
+    it.each<[string, () => Promise<Response>]>([
+      ["signed out", view({ authenticated: false, role: null, name: null })],
+      ["no name (backend outage)", view({ authenticated: true, role: "student", name: null })],
+      ["a failed request", () => Promise.reject(new TypeError("offline"))],
+      ["an unexpected body", view({ authenticated: "yes" })],
+    ])("no header when %s", async (_name, answer) => {
+      session.mockImplementation(answer);
+      const t = renderAccount("ar");
+      await vi.waitFor(() => expect(session).toHaveBeenCalledTimes(1));
+      await openMenu(t.accountMenu);
+      expect(document.querySelector("[data-account-header]")).toBeNull();
+    });
+
+    it("BFF disabled (no account labels): no session request and no header", async () => {
+      const t = renderAccount("en", false);
+      await openMenu(t.accountMenu);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(document.querySelector("[data-account-header]")).toBeNull();
+    });
+
+    it("no axe violations with the header open (ar)", async () => {
+      session.mockImplementation(view({ authenticated: true, role: "student", name: "منى علي" }));
+      const t = renderAccount("ar");
+      await vi.waitFor(() => expect(session).toHaveBeenCalledTimes(1));
+      await openMenu(t.accountMenu);
+      await vi.waitFor(() =>
+        expect(document.querySelector("[data-account-header]")).not.toBeNull(),
+      );
+      expect((await axe(document.body, AXE_OPTIONS)).violations).toEqual([]);
+    });
+  });
+
   it.each<Locale>(["ar", "en"])(
     "has no axe violations, menus closed and open (%s)",
     async (locale) => {

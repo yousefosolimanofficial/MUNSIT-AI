@@ -24,6 +24,10 @@
     "label": "Log out",
     "failed": "Couldn't sign you out. Please try again."
   },
+  "roles": {
+    "student": "Student",
+    "admin": "Admin"
+  },
   "language": "Language",
   "languageNames": {
     "en": "English",

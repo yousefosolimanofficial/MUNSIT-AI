@@ -277,16 +277,53 @@ describe("GET /api/auth/session", () => {
   it("no cookie → not authenticated, no backend call", async () => {
     const client = fakeClient();
     const response = await handleSession(get(), deps(client));
-    expect(await response.json()).toEqual({ authenticated: false, role: null });
+    expect(await response.json()).toEqual({ authenticated: false, role: null, name: null });
     expect(client.refresh).not.toHaveBeenCalled();
+    expect(client.me).not.toHaveBeenCalled();
   });
 
-  it("valid session → { authenticated, role }, no token", async () => {
+  it("valid session → { authenticated, role, name } from `me`; no token, email or id", async () => {
+    const client = fakeClient();
     const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
-    const response = await handleSession(get(), deps(fakeClient(), cookies, NOW + 60_000));
+    const response = await handleSession(get(), deps(client, cookies, NOW + 60_000));
     const text = await response.text();
-    expect(JSON.parse(text)).toEqual({ authenticated: true, role: "student" });
+    expect(JSON.parse(text)).toEqual({
+      authenticated: true,
+      role: "student",
+      name: USER.full_name,
+    });
+    expect(client.me).toHaveBeenCalledWith(TOKEN.access_token);
     expect(text).not.toContain("fixture");
+    expect(text).not.toContain(USER.email);
+    expect(text).not.toContain('"id"');
+  });
+
+  it("`me` rejects the token (401) → signed out and the cookie cleared", async () => {
+    const client = fakeClient({
+      me: vi.fn(() => Promise.reject(new BackendError("unauthorized", 401, "UNAUTHORIZED"))),
+    });
+    const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
+    const response = await handleSession(get(), deps(client, cookies, NOW + 60_000));
+    expect(await response.json()).toEqual({ authenticated: false, role: null, name: null });
+    expect(cookies.store.get(SESSION_COOKIE)).toBe("");
+  });
+
+  it("`me` unavailable (outage) → still signed in, no name, cookie kept", async () => {
+    const client = fakeClient({
+      me: vi.fn(() => Promise.reject(new BackendError("network", null))),
+    });
+    const cookie = sealed(createSession(TOKEN, USER, NOW));
+    const cookies = jar(cookie);
+    const response = await handleSession(get(), deps(client, cookies, NOW + 60_000));
+    expect(await response.json()).toEqual({ authenticated: true, role: "student", name: null });
+    expect(cookies.store.get(SESSION_COOKIE)).toBe(cookie);
+  });
+
+  it("the role shown is the backend's (`me`), not the sealed one", async () => {
+    const client = fakeClient({ me: vi.fn(() => Promise.resolve({ ...USER, role: "admin" })) });
+    const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
+    const response = await handleSession(get(), deps(client, cookies, NOW + 60_000));
+    expect(await response.json()).toMatchObject({ role: "admin" });
   });
 
   it("access token about to expire → refresh, re-seal, absolute expiry kept", async () => {
@@ -308,7 +345,7 @@ describe("GET /api/auth/session", () => {
       refresh: vi.fn(() => Promise.reject(new BackendError("unauthorized", 401, "UNAUTHORIZED"))),
     });
     const response = await handleSession(get(), deps(client, cookies, session.accessExpiresAt));
-    expect(await response.json()).toEqual({ authenticated: false, role: null });
+    expect(await response.json()).toEqual({ authenticated: false, role: null, name: null });
     expect(cookies.store.get(SESSION_COOKIE)).toBe("");
   });
 
@@ -317,14 +354,15 @@ describe("GET /api/auth/session", () => {
     const cookies = jar(sealed(session));
     const client = fakeClient();
     const response = await handleSession(get(), deps(client, cookies, session.expiresAt + 1));
-    expect(await response.json()).toEqual({ authenticated: false, role: null });
+    expect(await response.json()).toEqual({ authenticated: false, role: null, name: null });
     expect(client.refresh).not.toHaveBeenCalled();
+    expect(client.me).not.toHaveBeenCalled();
   });
 
   it("tampered cookie → cleared", async () => {
     const cookies = jar("v1.AAAA.BBBB");
     const response = await handleSession(get(), deps(fakeClient(), cookies));
-    expect(await response.json()).toEqual({ authenticated: false, role: null });
+    expect(await response.json()).toEqual({ authenticated: false, role: null, name: null });
     expect(cookies.store.get(SESSION_COOKIE)).toBe("");
   });
 });
