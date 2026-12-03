@@ -51,7 +51,9 @@ export async function getShellLabels({
       accountMenu: shell("accountMenu"),
       profile: nav("settingsNav.profile"),
       settings: shell("settings"),
-      ...(signOut ? { signOut: shell("signOut") } : {}),
+      ...(signOut
+        ? { signOut: { label: shell("signOut.label"), failed: shell("signOut.failed") } }
+        : {}),
       language: shell("language"),
       languageNames: { en: shell("languageNames.en"), ar: shell("languageNames.ar") },
     },

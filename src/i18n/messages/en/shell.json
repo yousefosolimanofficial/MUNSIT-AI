@@ -20,7 +20,10 @@
   },
   "accountMenu": "Account menu",
   "settings": "Settings",
-  "signOut": "Log out",
+  "signOut": {
+    "label": "Log out",
+    "failed": "Couldn't sign you out. Please try again."
+  },
   "language": "Language",
   "languageNames": {
     "en": "English",

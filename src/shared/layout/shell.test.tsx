@@ -26,6 +26,7 @@ import { SidebarItem } from "./SidebarItem";
 import { TabletRail } from "./TabletRail";
 import { TopBar } from "./TopBar";
 import { UpgradeCard } from "./UpgradeCard";
+import { ToastProvider } from "@/shared/patterns/Toast";
 
 /*
  * App shell, first increment (Phase 05 plan §16): Sidebar, Sidebar Item, Upgrade Card, Tablet
@@ -924,7 +925,12 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
     function renderWithSignOut(locale: Locale) {
       const labels = labelsFor(locale);
       const t = { ...labels.topBar, signOut: MESSAGES[locale].shell.signOut };
-      inLocale(locale, <TopBar labels={t} />);
+      inLocale(
+        locale,
+        <ToastProvider labels={{ close: MESSAGES[locale].patterns.toast.close }}>
+          <TopBar labels={t} />
+        </ToastProvider>,
+      );
       return t;
     }
 
@@ -958,7 +964,8 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
       ["unreachable", () => Promise.reject(new TypeError("offline"))],
       ["rejected (403)", () => Promise.resolve(new Response('{"ok":false}', { status: 403 }))],
       ["failing (500)", () => Promise.resolve(new Response("{}", { status: 500 }))],
-    ])("BFF %s: stays on the page signed in; no redirect to Login", async (_name, answer) => {
+      ["unconfirmed (200 without ok)", () => Promise.resolve(new Response("{}", { status: 200 }))],
+    ])("BFF %s: Error toast, stays on the page, a retry signs out", async (_name, answer) => {
       fetchMock.mockImplementationOnce(answer);
       const t = renderWithSignOut("en");
       const trigger = screen.getByRole("button", { name: t.accountMenu });
@@ -967,8 +974,13 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
         "menuitem",
       );
       await userEvent.click(items[2] as HTMLElement);
-      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-      await Promise.resolve();
+      // Error toast with the approved copy, announced through the assertive live region.
+      await vi.waitFor(() =>
+        expect(screen.getByRole("alert").textContent).toContain(
+          "Couldn't sign you out. Please try again.",
+        ),
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(replace).not.toHaveBeenCalled();
       // The item is still there, so the user can try again.
       await userEvent.click(trigger);
@@ -977,6 +989,34 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
       );
       await userEvent.click(again[2] as HTMLElement);
       await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/en/login"));
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("Arabic failure copy (verbatim, approved)", async () => {
+      fetchMock.mockImplementationOnce(() => Promise.reject(new TypeError("offline")));
+      const t = renderWithSignOut("ar");
+      await userEvent.click(screen.getByRole("button", { name: t.accountMenu }));
+      const items = within(screen.getByRole("menu", { name: t.accountMenu })).getAllByRole(
+        "menuitem",
+      );
+      await userEvent.click(items[2] as HTMLElement);
+      await vi.waitFor(() =>
+        expect(screen.getByRole("alert").textContent).toContain(
+          "تعذّر تسجيل الخروج. حاول مرة أخرى.",
+        ),
+      );
+      expect(replace).not.toHaveBeenCalled();
+    });
+
+    it("a confirmed sign-out shows no toast", async () => {
+      const t = renderWithSignOut("ar");
+      await userEvent.click(screen.getByRole("button", { name: t.accountMenu }));
+      const items = within(screen.getByRole("menu", { name: t.accountMenu })).getAllByRole(
+        "menuitem",
+      );
+      await userEvent.click(items[2] as HTMLElement);
+      await vi.waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
+      expect(screen.getByRole("alert").textContent).toBe("");
     });
   });
 

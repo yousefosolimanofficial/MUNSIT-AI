@@ -31,7 +31,8 @@
     `200 { ok: true }`. If the BFF is unreachable, rejects the request or fails, the cookie may
     still be valid: the user stays on the page, still signed in, and can try again. No sign-out is
     reported, and no client-side cookie clearing is attempted, since the cookie is `HttpOnly`.
-    Failure copy for a toast is not approved yet.
+    The shared Error toast shows the owner-approved copy (2026-12-03): Arabic
+    "تعذّر تسجيل الخروج. حاول مرة أخرى.", English "Couldn't sign you out. Please try again."
 - **Not included:** the Figma prototype does not link the menu item to
   `Account / Logout Confirmation` (`2462:1490`), so no confirmation dialog is added.
 - **Still open:** Sign out does not revoke the refresh token on the server, so blockers 1 and 3

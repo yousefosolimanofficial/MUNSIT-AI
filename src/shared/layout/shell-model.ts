@@ -79,10 +79,10 @@ export interface TopBarLabels {
   /** User menu: "الإعدادات". */
   readonly settings: string;
   /**
-   * User menu: "تسجيل الخروج". Present only while the development-only BFF is enabled (ADR-005,
+   * User menu: "تسجيل الخروج" and its Error toast message. Present only while the development-only BFF is enabled (ADR-005,
    * D-02 amendment); absent, the menu has no Sign out item.
    */
-  readonly signOut?: string;
+  readonly signOut?: { readonly label: string; readonly failed: string };
   /** Language switch group name: "اللغة". */
   readonly language: string;
   /** Each language named in its own language (rendered with `lang`). */
