@@ -16,6 +16,7 @@ const APPROVED_INVENTORY = {
   "auth.register": "/register",
   "auth.forgotPassword": "/forgot-password",
   "auth.resetPassword": "/reset-password",
+  "auth.verifyEmail": "/verify-email",
   dashboard: "/dashboard",
   lectures: "/lectures",
   "lectures.detail": "/lectures/[lectureId]",

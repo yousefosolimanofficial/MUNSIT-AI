@@ -21,6 +21,10 @@
       "body": [
         "In a few simple steps you will recover your account and return to your lectures, summaries and notes right where you left off.\n\nEverything you have learned is waiting for you."
       ]
+    },
+    "verify": {
+      "heading": "AI-Powered Solutions and Services",
+      "body": ["Helping you get things done faster and more efficiently."]
     }
   },
   "login": {
@@ -86,6 +90,21 @@
       "request": "Request a new link"
     }
   },
+  "verify": {
+    "heading": "Verify your email",
+    "body": "We sent a verification code to {email}. Enter it below to activate your account.",
+    "codeLabel": "Verification code",
+    "boxLabel": "Digit {n} of {total}",
+    "submit": "Verify",
+    "resend": "Resend code",
+    "differentEmail": "Use a different email",
+    "fallback": "Enter your email to continue verifying your account.",
+    "resendResult": "If this email belongs to an account that needs verification, you'll receive a verification code.",
+    "success": {
+      "heading": "Your email is verified",
+      "body": "You can now sign in."
+    }
+  },
   "rules": {
     "length": "At least <ltr>8</ltr> characters",
     "case": "Upper and lower case letters",
@@ -113,8 +132,11 @@
       "login": "Sign-in is not available yet.",
       "register": "Account creation is not available yet.",
       "forgot": "Password recovery is not available yet.",
-      "reset": "Password reset is not available yet."
-    }
+      "reset": "Password reset is not available yet.",
+      "verify": "Email verification is currently unavailable."
+    },
+    "invalidCode": "That code is incorrect or has expired. Try again or request a new code.",
+    "rateLimited": "Too many attempts. Please wait a moment and try again."
   },
   "password": {
     "show": "Show password",

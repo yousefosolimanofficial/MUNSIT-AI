@@ -43,6 +43,19 @@ export const FIELD_INPUT =
  */
 export const LTR_VALUE_IN_RTL = "[[dir=rtl]_&]:placeholder-shown:text-right";
 
+/** `Auth / Text Link` (Figma `191:62`): `Auth/Form/Label` Electric Sky, padding 2 / 0, hover Info Blue. */
+export const TEXT_LINK = `rounded-sm py-0.5 text-auth-form-label text-accent-electric-sky transition-colors duration-150 hover:text-accent-info-blue ${FOCUS_RING}`;
+
+/**
+ * `Auth / Code Box` (Phase 21 Increment C; design-values §17.8, owner decisions D-7 and the approved
+ * reference): the `Auth / Input` field look in a square box. Radius 12 (`radius-md`), 1 px border,
+ * Obsidian fill; at most 60 × 60 (Desktop, Tablet), fluid on Mobile with a 48 minimum height.
+ * Digit Inter SemiBold 20 (Mobile) / 24 (from Tablet), Text Primary, centred. Focus: Electric Sky
+ * border plus the 3 px Electric Sky 22% ring of `Auth / Input`.
+ */
+export const CODE_BOX =
+  "aspect-square min-h-12 w-full min-w-0 rounded-md border border-solid text-center font-semibold text-[20px] leading-none text-text-primary caret-accent-electric-sky outline-none transition-[border-color,box-shadow] duration-150 rail:text-[24px] focus:border-accent-electric-sky focus:shadow-[0_0_0_3px_rgba(99,161,255,0.22)] disabled:cursor-not-allowed";
+
 /** Form column and card widths: 480 (Desktop, Tablet), fluid to 350 on Mobile. */
 export const CARD_WIDTH = "w-full max-w-[480px]";
 

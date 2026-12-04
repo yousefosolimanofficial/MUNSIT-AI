@@ -78,7 +78,7 @@ describe("no hardcoded nav labels or app paths (Roadmap Phase 04 DoD)", () => {
     ...Object.values(MESSAGES.en.nav.destinations),
   ];
   const appPath =
-    /["'`]\/(dashboard|lectures|summaries|questions|flashcards|notes|favorites|folders|settings|login|register|forgot-password|reset-password)\b/;
+    /["'`]\/(dashboard|lectures|summaries|questions|flashcards|notes|favorites|folders|settings|login|register|forgot-password|reset-password|verify-email)\b/;
 
   it("scans the source tree", () => {
     expect(files.length).toBeGreaterThan(20);

@@ -51,7 +51,8 @@ const GLOWS = [
 export interface AuthMarketingCopy {
   /** Heading with the highlighted word already wrapped (rich text from the message file). */
   heading: ReactNode;
-  lead: string;
+  /** Optional (Verify Email has a heading and a body only; owner, Increment C). */
+  lead?: string;
   body: readonly string[];
 }
 
@@ -111,7 +112,7 @@ export function AuthMarketingPanel({
         </div>
         <div className={`flex flex-col items-center gap-3 text-center ${COPY_PADDING[family]}`}>
           <p className={`${HEADING[family]} text-text-primary`}>{copy.heading}</p>
-          <p className={`${LEAD[family]} text-text-primary`}>{copy.lead}</p>
+          {copy.lead ? <p className={`${LEAD[family]} text-text-primary`}>{copy.lead}</p> : null}
           {copy.body.map((paragraph) => (
             <p
               key={paragraph}

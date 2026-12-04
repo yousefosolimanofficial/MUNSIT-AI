@@ -164,6 +164,22 @@ and 390**. Do not change the existing approved Auth screens; add new frames only
 6. **Copy:** use §2.2 verbatim (EV-16). Mark any new string for owner approval; do not add it silently.
 7. **Not to design until the backend answers:** a resend countdown (Q-5) and an "already verified" state (Q-6).
 
+### 5.1 Design-source exception (Increment C)
+
+**Owner decision, 2026-12-04: LIMITED EXCEPTION** to the approved-Figma-frames requirement above.
+
+- **Applies to:** the new `/verify-email` page and the UI components it needs (`AuthCodeInput`,
+  `VerifyEmailForm`, `VerifyEmailScreen`, the optional `AuthMarketingPanel` lead). Nothing else.
+- **Design source:** the owner-approved reference image
+  ([phase-21-verify-email-screenshots/00-approved-reference.png](phase-21-verify-email-screenshots/00-approved-reference.png)), the existing Figma Authentication
+  components and tokens for every exact value, EV-1 to EV-16, and the visual decisions D-1 to D-7.
+  The values are recorded in [design-values.md §17.8](../design-values.md#178-verify-email-phase-21-increment-c-owner-decisions-d-1-to-d-7-2026-12-04).
+- **Not covered:** changes to existing Figma files, other screens, or the wider design rules. The
+  designer may still add the frames later; if they differ, the frames are reviewed against §17.8.
+- **Increment C is UI only:** no verify or resend route, no Register or Login change, no backend
+  call and no runtime success. Verify, Resend and the fallback form end in the approved
+  "unavailable" copy until Increment A1. The other states are development-preview fixtures only.
+
 ## 6. Backend questions not yet in BACKEND-HANDOFF.md
 
 B-6 (OTP rules), B-7 (distinct error codes), B-9 (enumeration) and B-11 (register when the email

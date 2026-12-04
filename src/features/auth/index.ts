@@ -40,6 +40,17 @@ export {
   type ResetPasswordInitialState,
 } from "./components/ResetPasswordForm";
 export { ResetPasswordScreen } from "./components/ResetPasswordScreen";
+export { AuthCodeInput, type AuthCodeInputProps } from "./components/AuthCodeInput";
+export {
+  VerifyEmailForm,
+  type VerifyEmailFormCopy,
+  type VerifyEmailFormProps,
+  type VerifyEmailPreview,
+  type VerifyEmailStatus,
+  type VerifyEmailView,
+} from "./components/VerifyEmailForm";
+export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./components/VerifyEmailScreen";
+export { VERIFY_CODE_LENGTH } from "./model/verify-code";
 export { AuthFoundationPreview } from "./components/AuthFoundationPreview";
 export { AUTH_IMAGES, type AuthFamily } from "./model/auth-images";
 export { failureMessageKey, type AuthOperation } from "./model/messages";

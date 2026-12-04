@@ -50,6 +50,7 @@ const NOT_PLACEHOLDERS = new Set([
   "auth.register",
   "auth.forgotPassword",
   "auth.resetPassword",
+  "auth.verifyEmail",
 ]);
 const PLACEHOLDERS = Object.entries(ROUTES)
   .filter(([key]) => !key.startsWith("dev.") && !NOT_PLACEHOLDERS.has(key))

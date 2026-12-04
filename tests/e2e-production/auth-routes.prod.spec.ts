@@ -18,6 +18,7 @@ const AUTH_ROUTES = [
   { path: "/register", key: "auth_register" },
   { path: "/forgot-password", key: "auth_forgotPassword" },
   { path: "/reset-password", key: "auth_resetPassword" },
+  { path: "/verify-email", key: "auth_verifyEmail" },
 ] as const;
 
 const NOINDEX = /<meta name="robots" content="noindex(, ?nofollow)?"\s*\/?>/;
@@ -33,7 +34,9 @@ for (const { path, key } of AUTH_ROUTES) {
       const html = await response.text();
       expect(html).toMatch(NOINDEX);
       expect(html).not.toMatch(/<form|<input|type="password"/i);
-      expect(html).not.toMatch(/href="(\/en)?\/(login|register|forgot-password|reset-password)"/);
+      expect(html).not.toMatch(
+        /href="(\/en)?\/(login|register|forgot-password|reset-password|verify-email)"/,
+      );
       // No placeholder heading or title: the screen name appears nowhere in the response.
       expect(html).not.toContain(title);
     });

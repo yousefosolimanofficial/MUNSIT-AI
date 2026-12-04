@@ -21,6 +21,7 @@ const TABLE: readonly [path: string, routeKey: RouteKey, destination: Destinatio
   ["/register", "auth.register", null],
   ["/forgot-password", "auth.forgotPassword", null],
   ["/reset-password", "auth.resetPassword", null],
+  ["/verify-email", "auth.verifyEmail", null],
   ["/dashboard", "dashboard", "dashboard"],
   ["/lectures", "lectures", "lectures"],
   ["/lectures/lec-42", "lectures.detail", "lectures"],
