@@ -12,8 +12,14 @@ Single resume point. A new session starts by reading this file, the latest phase
     - PR #95, development-only route protection in the proxy (`e14b9ee`, from the verified head
       `3cf6e43`). Fails closed when the BFF is enabled but misconfigured; dotted route parameters
       stay guarded. `ADMIN_ONLY_ROUTES` is empty (owner decision pending).
+    - PR #97, development-only Sign out from the User menu (`3e016fd`), with a D-02 amendment in
+      ADR-005. It leaves the page only after the BFF confirms the cookie was cleared; otherwise it
+      shows the approved Error toast.
+    - PR #98, User menu account header (`6e10703`, from the verified head `2e316ae`): name,
+      initials avatar and role, read from `/me` through `GET /api/auth/session`. The header is
+      display only, and an unknown role is hidden.
   - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619,
-    46622268567 and 46764933219).
+    46622268567, 46764933219, 47208848109 and 47231980855).
   - **Production stays blocked:** `AUTHENTICATION_AVAILABLE = false` and the BFF is disabled.
     Blockers: [ADR-005](decisions/ADR-005-auth-bff-sessions.md);
     backend list: [BACKEND-HANDOFF.md](api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md).
@@ -408,6 +414,17 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-04:** PR #97 (Sign out) and PR #98 (account header) merged; development only. Phase 21
+stays IN PROGRESS.
+
+- **Next (proposed, not started):** the registration and email-verification journey. It is
+  blocked by a Figma design for `/verify-email` and OTP entry (I-03, `2472:22`) and by backend
+  B-6 (OTP rules), B-7 (distinct error codes) and B-11 (register when the email fails).
+- **Waiting on the backend:** a stable HTTPS URL and test accounts (B-1, B-12); B-3 and B-4
+  (refresh-token revocation and rotation); the rest of B-1 to B-13.
+- **Open:** admin-only routes (the list stays empty).
+- **Unchanged:** `AUTHENTICATION_AVAILABLE = false`; the BFF is disabled in production.
 
 **2026-12-02:** Phase 21 route guard merged (PR #95, `e14b9ee`); development only. Phase 21 stays
 IN PROGRESS.
