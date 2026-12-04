@@ -1209,6 +1209,7 @@ tokens above for every exact value. Contract:
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Layout                | The shared Auth layout (§17.1), unchanged: Desktop row gap 96, form column 480 (Logo 188 × 49, gap 40), panel 520; Tablet Logo · Panel · Card 480; Mobile Logo · Card 350 · Panel       |
 | Marketing panel       | `AuthMarketingPanel`, family `recovery`: the recovery photo (D-3, provisional), `Auth/Panel/Heading` and `Auth/Panel/Body`, centred (D-5). No lead line (D-4; the lead is now optional) |
+| Panel heading (D-4)   | "حلول وخدمات مدعومة بالذكاء الاصطناعي" / "AI-Powered Solutions and Services", with no emoji (owner decision 2026-12-04, replacing the ✨ and the no-break-space fix)                    |
 | Card                  | `Auth / Form Container` (§17.2): title `Auth/Heading/Form` 20/600 (D-6), body `Landing/Body/Large`; gap 28                                                                              |
 | Masked email (D-2)    | Inside the body, in a `<bdi dir="ltr">`: Text Primary, weight 600 (Inter for Latin through the font stack). Masked on the server (EV-13)                                                |
 | Code group            | Label `Auth/Form/Label` Text Primary, gap 8, then the boxes centred in the card; helper `Auth/Form/Helper` Coral Pulse below                                                            |
