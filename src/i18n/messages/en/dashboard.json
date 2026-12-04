@@ -1,0 +1,25 @@
+{
+  "hero": {
+    "greeting": "Good evening, {name} 👋",
+    "greetingNoName": "Good evening 👋",
+    "subtitle": "Keep going on your learning journey. You're making great progress!",
+    "subtitleFirstTime": "Start by adding your first lecture and let Munsit help you study more easily."
+  },
+  "quickActions": {
+    "upload": {
+      "title": "Upload a new lecture",
+      "formats": "Audio recording • PDF"
+    }
+  },
+  "motivation": {
+    "text": "Every small step today brings you closer to mastering the subject.",
+    "signature": "Munsit AI"
+  },
+  "firstTime": {
+    "title": "Your journey with Munsit is just starting!",
+    "body": "Upload your first lecture and make studying smarter and easier.",
+    "addFirst": "Add first lecture",
+    "record": "Record a live lecture",
+    "footnote": "You can upload an audio recording or a PDF file"
+  }
+}

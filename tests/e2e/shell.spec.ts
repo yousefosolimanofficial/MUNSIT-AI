@@ -561,7 +561,8 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
     for (const { width, shell: expected } of CASES) {
       test(`${width}px: ${expected}, no horizontal overflow`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
-        await page.goto(`${prefix}/dashboard`);
+        // A placeholder route (the Dashboard is a real screen since Dashboard D1).
+        await page.goto(`${prefix}/summaries`);
         await page.evaluate(() => document.fonts.ready);
         await expect(sidebar(page)).toBeVisible({ visible: expected === "sidebar" });
         await expect(rail(page)).toBeVisible({ visible: expected === "rail" });
