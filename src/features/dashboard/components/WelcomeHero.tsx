@@ -31,12 +31,18 @@ export interface WelcomeHeroProps {
   className?: string;
 }
 
+/*
+ * The Cobalt wash. Figma interpolates its stops (Deep Space at 0% → Cobalt Edge at 30%) without
+ * premultiplied alpha, so the Cobalt share grows as 0.3 × t² (about 5% where the image ends, not
+ * the 12% of a linear CSS ramp). The stops at 25 / 50 / 75% (1.9 / 7.5 / 16.9%) reproduce that
+ * curve. Written in full: Tailwind reads class names from source text.
+ */
 const CARD = [
   "relative isolate flex min-w-0 overflow-hidden",
   "min-h-[128px] rail:min-h-[208px] xl:min-h-[224px]",
-  "rounded-[24px] border border-accent-electric-sky/18",
-  "bg-accent-deep-space from-accent-cobalt-edge/0 to-accent-cobalt-edge/30",
-  "rtl:bg-linear-to-r ltr:bg-linear-to-l",
+  "rounded-[24px] border border-accent-electric-sky/18 bg-accent-deep-space",
+  "rtl:bg-[linear-gradient(to_right,transparent,color-mix(in_srgb,var(--color-accent-cobalt-edge)_1.9%,transparent)_25%,color-mix(in_srgb,var(--color-accent-cobalt-edge)_7.5%,transparent)_50%,color-mix(in_srgb,var(--color-accent-cobalt-edge)_16.9%,transparent)_75%,color-mix(in_srgb,var(--color-accent-cobalt-edge)_30%,transparent))]",
+  "ltr:bg-[linear-gradient(to_left,transparent,color-mix(in_srgb,var(--color-accent-cobalt-edge)_1.9%,transparent)_25%,color-mix(in_srgb,var(--color-accent-cobalt-edge)_7.5%,transparent)_50%,color-mix(in_srgb,var(--color-accent-cobalt-edge)_16.9%,transparent)_75%,color-mix(in_srgb,var(--color-accent-cobalt-edge)_30%,transparent))]",
 ].join(" ");
 
 const GLOW =

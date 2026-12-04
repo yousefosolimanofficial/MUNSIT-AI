@@ -26,9 +26,13 @@ export interface QuickActionsCopy {
   signature: string;
 }
 
+/*
+ * DOM order Upload, Motivation (Desktop column top to bottom, Mobile stack). The Tablet row draws
+ * Upload at the inline end (left in RTL, Figma `2224:419`), hence `flex-row-reverse` there.
+ */
 const WRAPPER = [
   "flex flex-col gap-[20px]",
-  "rail:flex-row xl:w-[300px] xl:shrink-0 xl:flex-col",
+  "rail:flex-row-reverse xl:w-[300px] xl:shrink-0 xl:flex-col",
 ].join(" ");
 
 const FOCUS_RING =

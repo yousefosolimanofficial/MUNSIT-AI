@@ -158,6 +158,9 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       expect(hero.h).toBe(208);
       expect(upload.y - (hero.y + hero.h)).toBe(20);
       expect(upload.y).toBe(motivation.y);
+      // Figma 2224:419: Upload at the inline end (left in RTL, right in LTR).
+      if (dir === "rtl") expect(upload.x).toBeLessThan(motivation.x);
+      else expect(upload.x).toBeGreaterThan(motivation.x);
       // Figma draws 315 / 313 (the bordered card is 2 px narrower): equal flex shares.
       expect(Math.abs(upload.w - motivation.w)).toBeLessThanOrEqual(2);
       expect(upload.h).toBe(motivation.h);
