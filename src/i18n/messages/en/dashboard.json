@@ -1,10 +1,12 @@
 {
   "hero": {
-    "greeting": "Good evening, {name} 👋",
-    "greetingNoName": "Good evening 👋",
+    "greeting": "Welcome, {name} 👋",
+    "greetingNoName": "Welcome 👋",
     "subtitle": "Keep going on your learning journey. You're making great progress!",
+    "subtitleUnavailable": "Everything you need to learn, in one place.",
     "subtitleFirstTime": "Start by adding your first lecture and let Munsit help you study more easily."
   },
+  "unavailableNotice": "Your learning data is currently unavailable. Please try again later.",
   "quickActions": {
     "upload": {
       "title": "Upload a new lecture",
@@ -12,7 +14,7 @@
     }
   },
   "motivation": {
-    "text": "Every small step today brings you closer to mastering the subject.",
+    "text": "Every small step today brings you closer to mastery.",
     "signature": "Munsit AI"
   },
   "firstTime": {

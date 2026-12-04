@@ -1239,18 +1239,40 @@ bottom navigation) is the Phase 05 shell, unchanged.
 | Hero Glow           | Info Blue 12%, 360 × 240, layer blur 90, at x 640 / y −120 from the card's left in the RTL drawing (outside the card on Mobile)                                                                                |
 | Upload Lecture card | Radius 20, padding 18 / 20, gap 14, gradient Electric Sky → Cobalt Edge (about 104° in RTL, mirrored in LTR). Tile 48, radius 14, white 18%, `cloudUpload` 26. Title `Card Title`, formats `Caption` white 85% |
 | AI Motivation Card  | Radius 20, padding 16 / 18, gap 14, Obsidian 88%, 1px Sky 14%. Tile 44, radius 14, Sky 14%, `book` 22. Text `Body Medium` Primary; "Munsit AI" `Label EN` Electric Sky, LTR isolate                            |
-| Card heights        | Desktop and Tablet 102; Mobile Upload 84 and Motivation 100 (content-driven; the PROPOSED English text may wrap to a third line)                                                                               |
+| Card heights        | Desktop and Tablet 102; Mobile Upload 84 and Motivation 100 (content-driven)                                                                                                                                   |
 | First-Time          | Full-width Welcome Hero with the First-Time subtitle, then the empty state; no Quick Actions or Motivation Card. Empty state on Mobile: padding 28 / 20, `Title M`, actions stacked 308 wide, gap 12           |
 
 **D1 behaviour (owner decisions 2026-12-04).**
 
 - The route has no Dashboard data source: the `unavailable` state shows the Hero row only. Missing
   data is never shown as the First-Time state.
-- The greeting shows the signed-in name only from the development BFF session view. Otherwise it
-  shows "مساء الخير 👋" with no name. It has no time-of-day logic.
-- "Upload a new lecture" and both First-Time actions are unavailable (`aria-disabled="true"`) and
-  keep the approved look. Upload comes in Phase 10 and live recording in Phase 12.
-- English copy is PROPOSED.
+- "Upload a new lecture" and both First-Time actions are unavailable (`aria-disabled="true"`).
+  Upload comes in Phase 10 and live recording in Phase 12.
+
+**D1 review decisions (owner, 2026-12-05).**
+
+- **D1-1 Image:** the 340 × 222 render stays, provisionally. It is not upscaled.
+- **D1-2 Background glows:** the Figma frames draw page-level ambient glows behind the content;
+  the app shell (Phase 05) draws none. This is recorded for a separate shell scope. The Dashboard
+  does not change the shell.
+- **D1-3 Subtitle:** the `unavailable` state shows the neutral "كل أدوات تعلّمك في مكان واحد."
+  (en "Everything you need to learn, in one place."). The Figma progress subtitle is kept for
+  confirmed data (`default`) and isolated previews.
+- **D1-4 Notice:** only in the `unavailable` state, never for First-Time. It is a `surface` Card
+  holding the shared ErrorCard `section` layout, with no action, below the Hero row. Copy: "بياناتك
+  الدراسية مش متاحة حاليًا. حاول مرة تانية لاحقًا." (en "Your learning data is currently
+  unavailable. Please try again later.").
+- **D1-5 English:** pending final visual approval. The PROPOSED motivation line is shortened to
+  "Every small step today brings you closer to mastery." It now fits two lines at 1440 and 768,
+  so the cards keep the Figma height. Typography is unchanged.
+- **D1-6 Unavailable actions:** a `not-allowed` cursor and no hover or pressed state. The First-Time
+  buttons take the shared Button's approved Disabled colours through local overrides, and the
+  shared Button is unchanged. The Upload card's gradient sits on its own layer at a local 50%
+  opacity (no Figma disabled variant; pending visual approval). Text and focus rings keep full
+  strength.
+- **D1-7 Greeting:** neutral copy, "أهلًا بيك 👋" (en "Welcome 👋"). With a signed-in name from the
+  development BFF session view: "أهلًا بيك، {name} 👋" (en "Welcome, {name} 👋"). No time-of-day
+  logic, no invented names, and the server and the first client render match.
 
 **Image (provisional).** The MUNSIT AI Figma connection has no edit access, so the 1264 × 848 source
 could not be exported. `public/images/dashboard/welcome-student.png` is Figma's 340 × 222 render of

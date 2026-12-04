@@ -10,6 +10,7 @@ import enDashboard from "@/i18n/messages/en/dashboard.json";
 import { DashboardGreeting } from "./components/DashboardGreeting";
 import { FirstTimeState } from "./components/FirstTimeState";
 import { QuickActions } from "./components/QuickActions";
+import { UnavailableNotice } from "./components/UnavailableNotice";
 import { WelcomeHero } from "./components/WelcomeHero";
 import {
   homeStateFrom,
@@ -75,8 +76,8 @@ describe("home state: missing data is never an empty account", () => {
 
 describe("splitGreeting", () => {
   it("splits around exactly one {name}", () => {
-    expect(splitGreeting("مساء الخير، {name} 👋")).toEqual({
-      before: "مساء الخير، ",
+    expect(splitGreeting("أهلًا بيك، {name} 👋")).toEqual({
+      before: "أهلًا بيك، ",
       after: " 👋",
     });
     expect(splitGreeting("no placeholder")).toBeNull();
@@ -97,6 +98,21 @@ describe("copy", () => {
     expect(arDashboard.firstTime.record).toBe("تسجيل محاضرة مباشرة");
   });
 
+  it("owner-approved copy (D1-3, D1-4, D1-7)", () => {
+    expect(arDashboard.hero.greetingNoName).toBe("أهلًا بيك 👋");
+    expect(enDashboard.hero.greetingNoName).toBe("Welcome 👋");
+    expect(arDashboard.hero.subtitleUnavailable).toBe("كل أدوات تعلّمك في مكان واحد.");
+    expect(enDashboard.hero.subtitleUnavailable).toBe(
+      "Everything you need to learn, in one place.",
+    );
+    expect(arDashboard.unavailableNotice).toBe(
+      "بياناتك الدراسية مش متاحة حاليًا. حاول مرة تانية لاحقًا.",
+    );
+    expect(enDashboard.unavailableNotice).toBe(
+      "Your learning data is currently unavailable. Please try again later.",
+    );
+  });
+
   it("both greeting templates hold exactly one {name}", () => {
     expect(splitGreeting(arDashboard.hero.greeting)).not.toBeNull();
     expect(splitGreeting(enDashboard.hero.greeting)).not.toBeNull();
@@ -113,7 +129,7 @@ describe("DashboardGreeting", () => {
   it("session disabled: the greeting without a name, and no request", () => {
     const fetchMock = sessionFetch({ authenticated: true, role: "student", name: "Sara" });
     render(<DashboardGreeting {...base} sessionEnabled={false} />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("مساء الخير 👋");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("أهلًا بيك 👋");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -121,8 +137,8 @@ describe("DashboardGreeting", () => {
     sessionFetch({ authenticated: true, role: "student", name: "Sara Ali" });
     render(<DashboardGreeting {...base} sessionEnabled />);
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading.textContent).toBe("مساء الخير 👋");
-    await waitFor(() => expect(heading.textContent).toBe("مساء الخير، Sara Ali 👋"));
+    expect(heading.textContent).toBe("أهلًا بيك 👋");
+    await waitFor(() => expect(heading.textContent).toBe("أهلًا بيك، Sara Ali 👋"));
     expect(heading.querySelector("bdi")?.textContent).toBe("Sara Ali");
   });
 
@@ -135,7 +151,7 @@ describe("DashboardGreeting", () => {
     const fetchMock = sessionFetch(body, status);
     render(<DashboardGreeting {...base} sessionEnabled />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("مساء الخير 👋");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("أهلًا بيك 👋");
   });
 
   it("network failure: the greeting without a name", async () => {
@@ -143,13 +159,13 @@ describe("DashboardGreeting", () => {
     vi.stubGlobal("fetch", fetchMock);
     render(<DashboardGreeting {...base} sessionEnabled />);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("مساء الخير 👋");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("أهلًا بيك 👋");
   });
 
   it("preview name (fixture route only): named, without a request", () => {
     const fetchMock = sessionFetch({});
     render(<DashboardGreeting {...base} sessionEnabled previewName="أحمد" />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("مساء الخير، أحمد 👋");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("أهلًا بيك، أحمد 👋");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -193,6 +209,21 @@ describe("QuickActions", () => {
     );
     expect(screen.getByText(QUICK_COPY.motivation)).toBeTruthy();
     expect(screen.getByText("Munsit AI").closest("bdi")?.getAttribute("dir")).toBe("ltr");
+    expect((await axe(container, AXE_OPTIONS)).violations).toEqual([]);
+  });
+});
+
+describe("UnavailableNotice", () => {
+  it("a polite status with the approved message, no action", async () => {
+    const { container } = render(
+      <div lang="ar" dir="rtl">
+        <UnavailableNotice message={arDashboard.unavailableNotice} />
+      </div>,
+    );
+    const status = screen.getByRole("status");
+    expect(status.textContent).toBe(arDashboard.unavailableNotice);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(container.querySelector("[data-dashboard-unavailable-notice]")).not.toBeNull();
     expect((await axe(container, AXE_OPTIONS)).violations).toEqual([]);
   });
 });

@@ -71,7 +71,16 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       const home = page.locator("[data-dashboard-home]");
       await expect(home).toHaveAttribute("data-dashboard-home", "unavailable");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.hero.greetingNoName);
-      await expect(page.getByText(copy.hero.subtitle)).toBeVisible();
+      // D1-3: the neutral subtitle; the Figma progress subtitle needs confirmed data.
+      await expect(page.getByText(copy.hero.subtitleUnavailable)).toBeVisible();
+      await expect(page.getByText(copy.hero.subtitle)).toHaveCount(0);
+      // D1-4: the non-blocking notice below the Hero row, with no action.
+      const notice = page.locator("[data-dashboard-unavailable-notice]");
+      await expect(notice.getByRole("status")).toHaveText(copy.unavailableNotice);
+      await expect(notice.getByRole("button")).toHaveCount(0);
+      expect((await rect(page, "[data-dashboard-unavailable-notice]")).y).toBeGreaterThan(
+        (await rect(page, "[data-dashboard-hero]")).y,
+      );
       await expect(page.getByText(copy.motivation.text)).toBeVisible();
       await expect(page.locator("[data-dashboard-first-time]")).toHaveCount(0);
       await expect(page.getByText(copy.firstTime.title)).toHaveCount(0);
@@ -90,6 +99,8 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       await upload.press("Enter");
       expect(page.url()).toBe(before);
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      // D1-6: it does not look clickable.
+      expect(await upload.evaluate((el) => getComputedStyle(el).cursor)).toBe("not-allowed");
     });
 
     test("the home destination stays active (shell unchanged)", async ({ page }) => {
@@ -136,12 +147,10 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       expect(hero.w).toBe(840);
       expect(actions.w).toBe(300);
       expect(hero.h).toBe(actions.h);
-      if (dir === "rtl") {
-        // Figma (Arabic) heights. The PROPOSED English motivation line wraps to three lines.
-        expect(hero.h).toBe(224);
-        expect(upload.h).toBe(102);
-        expect(motivation.h).toBe(102);
-      }
+      // Figma heights, in both locales (D1-5: the English motivation line fits two lines).
+      expect(hero.h).toBe(224);
+      expect(upload.h).toBe(102);
+      expect(motivation.h).toBe(102);
       expect(motivation.y - (upload.y + upload.h)).toBe(20);
       // RTL: the hero is on the right; LTR: on the left.
       if (dir === "rtl") expect(hero.x).toBeGreaterThan(actions.x);
@@ -164,8 +173,8 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       // Figma draws 315 / 313 (the bordered card is 2 px narrower): equal flex shares.
       expect(Math.abs(upload.w - motivation.w)).toBeLessThanOrEqual(2);
       expect(upload.h).toBe(motivation.h);
-      // Figma (Arabic) height; the PROPOSED English motivation line wraps to three lines.
-      if (dir === "rtl") expect(upload.h).toBe(102);
+      // Figma height, in both locales (D1-5).
+      expect(upload.h).toBe(102);
     });
 
     test("Mobile 390: hero 350 × 128, Upload 84, Motivation 100, stacked with gap 20", async ({
@@ -198,10 +207,18 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       );
       await expect(page.getByText(copy.hero.subtitleFirstTime)).toBeVisible();
       await expect(page.locator("[data-dashboard-quick-actions]")).toHaveCount(0);
+      // D1-4: never the data-unavailable notice for First-Time.
+      await expect(page.locator("[data-dashboard-unavailable-notice]")).toHaveCount(0);
       const empty = page.locator("[data-dashboard-first-time]");
       await expect(empty.getByRole("heading", { level: 2 })).toHaveText(copy.firstTime.title);
       for (const name of [copy.firstTime.addFirst, copy.firstTime.record]) {
-        await expect(empty.getByRole("button", { name })).toHaveAttribute("aria-disabled", "true");
+        const button = empty.getByRole("button", { name });
+        await expect(button).toHaveAttribute("aria-disabled", "true");
+        // D1-6: not-allowed cursor, and hovering changes nothing.
+        await expect(button).toHaveCSS("cursor", "not-allowed");
+        const before = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+        await button.hover({ force: true });
+        expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before);
       }
       const hero = await rect(page, "[data-dashboard-hero]");
       const box = await rect(page, "[data-dashboard-first-time] > div");
@@ -220,6 +237,12 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       expect(record.w).toBe(308);
       expect(record.y - (add.y + add.h)).toBe(12);
       expect(await noHorizontalOverflow(page)).toBe(true);
+    });
+
+    test("default (isolated preview): the Figma subtitle and no notice", async ({ page }) => {
+      await open(page, `${prefix}${FIXTURE}?state=default`, 1440);
+      await expect(page.getByText(copy.hero.subtitle)).toBeVisible();
+      await expect(page.locator("[data-dashboard-unavailable-notice]")).toHaveCount(0);
     });
 
     test("sample name (labelled fixture): the named greeting", async ({ page }) => {

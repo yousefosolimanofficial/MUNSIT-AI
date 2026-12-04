@@ -1,10 +1,12 @@
 {
   "hero": {
-    "greeting": "مساء الخير، {name} 👋",
-    "greetingNoName": "مساء الخير 👋",
+    "greeting": "أهلًا بيك، {name} 👋",
+    "greetingNoName": "أهلًا بيك 👋",
     "subtitle": "استمر في رحلتك التعليمية، أنت بتحقق تقدم رائع!",
+    "subtitleUnavailable": "كل أدوات تعلّمك في مكان واحد.",
     "subtitleFirstTime": "ابدأ بإضافة أول محاضرة وخلّي مُنصت يساعدك تذاكر أسهل."
   },
+  "unavailableNotice": "بياناتك الدراسية مش متاحة حاليًا. حاول مرة تانية لاحقًا.",
   "quickActions": {
     "upload": {
       "title": "ارفع محاضرة جديدة",
