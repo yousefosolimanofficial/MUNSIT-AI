@@ -18,8 +18,13 @@ Single resume point. A new session starts by reading this file, the latest phase
     - PR #98, User menu account header (`6e10703`, from the verified head `2e316ae`): name,
       initials avatar and role, read from `/me` through `GET /api/auth/session`. The header is
       display only, and an unknown role is hidden.
+    - PR #100, email verification contract (`bc6b489`): owner decisions EV-1 to EV-16
+      ([phases/phase-21-verify-email-contract.md](phases/phase-21-verify-email-contract.md)).
+    - PR #101, Increment A0 (`6fc31ea`, from the verified head `8dfa4fe`): verification-context
+      cookie (its own key, 24 h maximum, no sliding expiry) and `maskEmail()`. Server-only, and not
+      called yet.
   - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619,
-    46622268567, 46764933219, 47208848109 and 47231980855).
+    46622268567, 46764933219, 47208848109, 47231980855, 47259778499 and 47267312283).
   - **Production stays blocked:** `AUTHENTICATION_AVAILABLE = false` and the BFF is disabled.
     Blockers: [ADR-005](decisions/ADR-005-auth-bff-sessions.md);
     backend list: [BACKEND-HANDOFF.md](api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md).
@@ -414,6 +419,18 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-04 (later):** Email verification contract (PR #100) and Increment A0 (PR #101) merged;
+development only. Phase 21 stays IN PROGRESS.
+
+- **Increment A1 is blocked** (the verify route and the Register and Login cookie hooks). It waits
+  for backend confirmation of:
+  - the exact code format (Q-1);
+  - a distinct `EMAIL_NOT_VERIFIED` login response;
+  - stable verify-email success semantics and error codes.
+- **Design:** three default `/verify-email` frames (1440/768/390) are to be made from the Forgot
+  Password frames. The UI waits for their visual approval.
+- **Still open on the backend:** B-6, B-7, B-9, B-11 and Q-2 to Q-8 (contract §6).
 
 **2026-12-04:** PR #97 (Sign out) and PR #98 (account header) merged; development only. Phase 21
 stays IN PROGRESS.
