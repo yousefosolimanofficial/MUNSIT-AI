@@ -12,6 +12,7 @@ import { ROUTES } from "@/i18n/routes";
 
 import { AuthCardFooter, AuthErrorBanner, AuthFormCard } from "./AuthFormCard";
 import { AuthLayout } from "./AuthLayout";
+import type { AuthMarketingCopy } from "./AuthMarketingPanel";
 import { AuthPasswordField } from "./AuthPasswordField";
 import { AuthResultView } from "./AuthResultView";
 import { AuthSubmitButton } from "./AuthSubmitButton";
@@ -332,5 +333,52 @@ describe("AuthLayout (shared layout)", () => {
     const firstParagraph = (arAuth.marketing.login.body[0] ?? "").replace(/\s+/g, " ");
     expect(within(panel).getByText(firstParagraph)).toBeTruthy();
     expect(within(panel).getByText(firstParagraph).classList).toContain("whitespace-pre-line");
+  });
+});
+
+describe("AuthMarketingPanel: optional lead (Phase 21 Increment C)", () => {
+  /** The copy lines of the displayed Mobile/Desktop panel slot, in order. */
+  function panelLines(family: "login" | "register" | "recovery", copy: AuthMarketingCopy) {
+    const { container } = render(
+      <AuthLayout family={family} marketing={copy}>
+        <span />
+      </AuthLayout>,
+    );
+    const panel = container.querySelectorAll("[data-auth-marketing]")[1] as HTMLElement;
+    return [...panel.querySelectorAll("p")].map((p) => ({
+      text: p.textContent,
+      classes: classes(p),
+    }));
+  }
+
+  it.each(["login", "register", "recovery"] as const)(
+    "%s: heading, lead and body render unchanged (regression)",
+    (family) => {
+      const source = arAuth.marketing[family];
+      const lines = panelLines(family, {
+        heading: source.heading,
+        lead: source.lead,
+        body: source.body,
+      });
+      expect(lines.map((line) => line.text)).toEqual([source.heading, source.lead, ...source.body]);
+      const lead = lines[1];
+      expect(lead?.classes).toEqual(expect.arrayContaining(["text-text-primary"]));
+      expect(lead?.classes.some((c) => c.startsWith("text-auth-panel-lead"))).toBe(true);
+    },
+  );
+
+  it("Verify Email: heading and body only, no empty lead paragraph", () => {
+    const lines = panelLines("recovery", {
+      heading: arAuth.marketing.verify.heading,
+      body: arAuth.marketing.verify.body,
+    });
+    expect(lines.map((line) => line.text)).toEqual([
+      arAuth.marketing.verify.heading,
+      ...arAuth.marketing.verify.body,
+    ]);
+    expect(lines[0]?.classes).toEqual(expect.arrayContaining(["text-auth-panel-heading"]));
+    expect(lines[1]?.classes).toEqual(
+      expect.arrayContaining(["text-auth-panel-body", "text-text-secondary"]),
+    );
   });
 });

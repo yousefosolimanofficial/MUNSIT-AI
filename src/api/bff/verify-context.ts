@@ -7,7 +7,7 @@ import { seal, unseal } from "./seal";
  * Verification context (Phase 21, Increment A0; contract docs/phases/phase-21-verify-email-contract.md
  * §2.4 and §4). Server-only groundwork: nothing calls it yet (no route, no Register or Login hook).
  *
- * - It remembers WHICH email is being verified between Register/Login and `/verify-email`, so the
+ * - It remembers WHICH email is being verified between Register/Login and the Verify Email page, so the
  *   email never travels in a URL or browser storage. It grants nothing: it is not a session, never
  *   signs in and is never read by the route guard.
  * - Cryptographically separated from the session cookie: its own HKDF-derived key (distinct salt and

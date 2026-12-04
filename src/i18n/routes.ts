@@ -17,6 +17,8 @@ export const ROUTES = {
   "auth.register": "/register",
   "auth.forgotPassword": "/forgot-password",
   "auth.resetPassword": "/reset-password",
+  /** Email verification (Phase 21, EV-1). UI only until Increment A1. */
+  "auth.verifyEmail": "/verify-email",
   dashboard: "/dashboard",
   lectures: "/lectures",
   "lectures.detail": "/lectures/[lectureId]",

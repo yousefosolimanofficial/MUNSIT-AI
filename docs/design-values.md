@@ -1196,3 +1196,27 @@ keep 20 / 20 / 24 / 20 on Mobile and 28 / 32 / 32 / 32 from Tablet. Desktop layo
 | Reset card heights | Figma heights, no gap compensation: Default, Shown, Loading 434; Required 486; Mismatch 460; Error 510 (1440 and 768). Invalid link, Expired link and Updated as Figma                                                                                                                  |
 | Text wrapping      | Natural wrapping accepted (owner, 2026-11-28) wherever all content stays readable: at 390 each description and the rules row may wrap (+27 per line, +22 per rules row); at 480 the Invalid-link and Email sent bodies break one word earlier than Figma. No explicit line breaks added |
 | Decisions kept     | RC-1 (unavailable shown in the status banner), RC-3 (resend shown, inactive), RC-4 (no reset-token handling), RC-5 (rules Neutral while the field is empty)                                                                                                                             |
+
+### 17.8 Verify Email (Phase 21 Increment C, owner decisions D-1 to D-7, 2026-12-04)
+
+**Design source (limited exception, owner 2026-12-04):** no Figma frame exists for `/verify-email`.
+For this page and its components only, the source is the owner-approved reference image
+([00-approved-reference.png](phases/phase-21-verify-email-screenshots/00-approved-reference.png)) with the Figma Authentication components and
+tokens above for every exact value. Contract:
+[phase-21-verify-email-contract.md §5.1](phases/phase-21-verify-email-contract.md#51-design-source-exception-increment-c).
+
+| Part                  | Values                                                                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout                | The shared Auth layout (§17.1), unchanged: Desktop row gap 96, form column 480 (Logo 188 × 49, gap 40), panel 520; Tablet Logo · Panel · Card 480; Mobile Logo · Card 350 · Panel       |
+| Marketing panel       | `AuthMarketingPanel`, family `recovery`: the recovery photo (D-3, provisional), `Auth/Panel/Heading` and `Auth/Panel/Body`, centred (D-5). No lead line (D-4; the lead is now optional) |
+| Card                  | `Auth / Form Container` (§17.2): title `Auth/Heading/Form` 20/600 (D-6), body `Landing/Body/Large`; gap 28                                                                              |
+| Masked email (D-2)    | Inside the body, in a `<bdi dir="ltr">`: Text Primary, weight 600 (Inter for Latin through the font stack). Masked on the server (EV-13)                                                |
+| Code group            | Label `Auth/Form/Label` Text Primary, gap 8, then the boxes centred in the card; helper `Auth/Form/Helper` Coral Pulse below                                                            |
+| Code box (`CODE_BOX`) | Radius 12 (`radius-md`), 1 px border, Obsidian fill (the `Auth / Input` colours). Square, at most **60 × 60**                                                                           |
+| Code box sizes        | Desktop 1440 and Tablet 768: **60 × 60, gap 12** (row 420 in a 480 card). Mobile 390: fluid, **gap 8** (about 52 × 52). 320: **40 × 48** (minimum height 48), no overflow               |
+| Digits (D-7)          | Inter SemiBold **24** (Desktop, Tablet), **20** (Mobile), Text Primary, centred; caret Electric Sky                                                                                     |
+| Box states            | Focus: Electric Sky border + 3 px Electric Sky 22% ring. Error: Coral Pulse border on every box. Disabled: Ink fill, 50% (the `Auth / Input` tokens)                                    |
+| Direction             | Boxes always left to right (`dir="ltr"`), in Arabic too                                                                                                                                 |
+| Code length           | Six boxes as the visual default (`VERIFY_CODE_LENGTH`); a parameter everywhere until the backend confirms the format (Q-1)                                                              |
+| Actions               | Verify: `Auth / Primary Button` 52. Footer: "Resend code" and "Use a different email" as `Auth / Text Link`, stacked, centred, gap 12                                                   |
+| Messages              | Rate limit and unavailable: the status banner (§17.6). Invalid code: the box helper. Resend result (EV-15): `Landing/Body/Small` Text Secondary above the links. Success: result view   |

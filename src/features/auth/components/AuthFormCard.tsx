@@ -18,7 +18,8 @@ export function AuthCardHeader({
   headingId,
 }: {
   heading: string;
-  description: string;
+  /** Plain text, or text with an isolated run such as the masked email (Verify Email). */
+  description: ReactNode;
   headingId?: string;
 }) {
   return (
@@ -46,7 +47,7 @@ export function AuthCardFooter({ text, link }: { text: string; link: ReactNode }
 
 export interface AuthFormCardProps {
   heading: string;
-  description: string;
+  description: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   headingId?: string;

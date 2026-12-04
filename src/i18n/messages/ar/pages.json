@@ -5,6 +5,7 @@
     "auth_register": "إنشاء حساب",
     "auth_forgotPassword": "نسيت كلمة المرور",
     "auth_resetPassword": "إعادة تعيين كلمة المرور",
+    "auth_verifyEmail": "تأكيد البريد الإلكتروني",
     "lectures_detail": "تفاصيل المحاضرة",
     "lectures_record": "تسجيل محاضرة جديدة",
     "summaries_reader": "الملخص",

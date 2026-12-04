@@ -5,6 +5,7 @@
     "auth_register": "Create account",
     "auth_forgotPassword": "Forgot password",
     "auth_resetPassword": "Reset password",
+    "auth_verifyEmail": "Verify your email",
     "lectures_detail": "Lecture details",
     "lectures_record": "Record a new lecture",
     "summaries_reader": "Summary",
