@@ -339,7 +339,8 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
     test("focus is never hidden under the fixed bars; content ends 24 above the bar", async ({
       page,
     }) => {
-      await load(page, `${prefix}/dashboard`);
+      // A placeholder route (the Dashboard is a real screen since Dashboard D1).
+      await load(page, `${prefix}/summaries`);
       // Long, focusable page content (after hydration, so React never sees the change), inside
       // the route's own element as a real screen's content would be.
       await page.evaluate(() => {

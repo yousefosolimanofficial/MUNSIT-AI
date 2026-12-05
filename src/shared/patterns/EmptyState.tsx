@@ -44,6 +44,8 @@ interface VariantStyle {
   box: string;
   tile: string;
   iconSize: number;
+  title: string;
+  actions: string;
 }
 
 /** Shared box layout (§5): full width, vertical stack, centred, gap 16, Obsidian 88%. */
@@ -54,6 +56,9 @@ const BOX_BASE =
 const TILE_BASE =
   "flex shrink-0 items-center justify-center bg-accent-electric-sky/12 border text-accent-electric-sky";
 
+const TITLE_BASE = "text-text-primary text-center";
+const ACTIONS_ROW = "flex flex-wrap items-center justify-center gap-sm";
+
 /** Local component constants (not tokens, CLAUDE.md): padding 56/40, radius 18, tile 64/72. */
 const VARIANT_STYLES: Record<EmptyStateVariant, VariantStyle> = {
   /** Padding 56 block / 40 inline, radius 24, Sky 12% border; tile 64, radius 18, Sky 25%; icon 28. */
@@ -61,18 +66,25 @@ const VARIANT_STYLES: Record<EmptyStateVariant, VariantStyle> = {
     box: `${BOX_BASE} py-[56px] px-[40px] rounded-2xl border-accent-electric-sky/12`,
     tile: `${TILE_BASE} size-[64px] rounded-[18px] border-accent-electric-sky/25`,
     iconSize: 28,
+    title: `text-dashboard-title-l ${TITLE_BASE}`,
+    actions: ACTIONS_ROW,
   },
-  /** Padding 48 block / 32 inline, radius 20, Sky 14% border; tile 72, radius 20, Sky 40%; icon 32. */
+  /**
+   * Tablet and Desktop (2482:2661, 2482:2130): padding 48 block / 32 inline, radius 20, Sky 14%
+   * border; tile 72, radius 20, Sky 40%; icon 32; Title L; actions in one row.
+   * Mobile (2482:3155, Dashboard D1): padding 28 / 20, Title M, actions stacked at full width.
+   */
   compact: {
-    box: `${BOX_BASE} py-[48px] px-xl rounded-xl border-accent-electric-sky/14`,
+    box: `${BOX_BASE} py-[28px] px-[20px] rail:py-[48px] rail:px-xl rounded-xl border-accent-electric-sky/14`,
     tile: `${TILE_BASE} size-[72px] rounded-xl border-accent-electric-sky/40`,
     iconSize: 32,
+    title: `text-dashboard-title-m rail:text-dashboard-title-l ${TITLE_BASE}`,
+    actions:
+      "flex w-full flex-col items-stretch gap-sm rail:w-auto rail:flex-row rail:flex-wrap rail:items-center rail:justify-center",
   },
 };
 
-const TITLE_CLASSES = "text-dashboard-title-l text-text-primary text-center";
 const DESCRIPTION_CLASSES = "text-dashboard-body text-text-secondary text-center";
-const ACTIONS_CLASSES = "flex flex-wrap items-center justify-center gap-sm";
 const FOOTNOTE_CLASSES = "text-dashboard-caption text-text-secondary text-center";
 
 export function EmptyState({
@@ -92,9 +104,9 @@ export function EmptyState({
       <div className={style.tile}>
         <Icon name={icon} size={style.iconSize} />
       </div>
-      <Heading className={TITLE_CLASSES}>{title}</Heading>
+      <Heading className={style.title}>{title}</Heading>
       {description ? <p className={DESCRIPTION_CLASSES}>{description}</p> : null}
-      {actions ? <div className={ACTIONS_CLASSES}>{actions}</div> : null}
+      {actions ? <div className={style.actions}>{actions}</div> : null}
       {footnote ? <p className={FOOTNOTE_CLASSES}>{footnote}</p> : null}
     </div>
   );

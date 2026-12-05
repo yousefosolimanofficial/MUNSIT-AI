@@ -79,8 +79,11 @@ const DEFAULT_ONLY = [
   "border-accent-electric-sky/25",
 ];
 const COMPACT_ONLY = [
-  "py-[48px]",
-  "px-xl",
+  "rail:py-[48px]",
+  "rail:px-xl",
+  "py-[28px]",
+  "px-[20px]",
+  "text-dashboard-title-m",
   "border-accent-electric-sky/14",
   "size-[72px]",
   "border-accent-electric-sky/40",
@@ -144,8 +147,11 @@ describe("EmptyState — compact variant (§7.2)", () => {
         "flex-col",
         "items-center",
         "gap-md",
-        "py-[48px]",
-        "px-xl",
+        // Mobile (2482:3155): 28 / 20; Tablet and Desktop: 48 / 32.
+        "py-[28px]",
+        "px-[20px]",
+        "rail:py-[48px]",
+        "rail:px-xl",
         "rounded-xl",
         "bg-surface-obsidian/88",
         "border",
@@ -168,6 +174,28 @@ describe("EmptyState — compact variant (§7.2)", () => {
     const { container } = render(full("compact"));
     expect(allClasses(container).filter((c) => DEFAULT_ONLY.includes(c))).toEqual([]);
   });
+
+  it("Mobile: Title M and stacked full-width actions; Tablet and up: Title L, one row", () => {
+    const { container } = render(full("compact"));
+    const [, title, , actions] = root(container).children;
+    expect(classesOf(title)).toEqual(
+      expect.arrayContaining(["text-dashboard-title-m", "rail:text-dashboard-title-l"]),
+    );
+    expect(classesOf(actions)).toEqual(
+      expect.arrayContaining([
+        "flex",
+        "w-full",
+        "flex-col",
+        "items-stretch",
+        "gap-sm",
+        "rail:w-auto",
+        "rail:flex-row",
+        "rail:flex-wrap",
+        "rail:items-center",
+        "rail:justify-center",
+      ]),
+    );
+  });
 });
 
 describe.each([undefined, "compact"] as const)("EmptyState — text classes (%s)", (variant) => {
@@ -175,7 +203,11 @@ describe.each([undefined, "compact"] as const)("EmptyState — text classes (%s)
     const { container } = render(full(variant));
     const [, title, description, , footnote] = root(container).children;
     expect(classesOf(title)).toEqual(
-      expect.arrayContaining(["text-dashboard-title-l", "text-text-primary", "text-center"]),
+      expect.arrayContaining([
+        variant === "compact" ? "rail:text-dashboard-title-l" : "text-dashboard-title-l",
+        "text-text-primary",
+        "text-center",
+      ]),
     );
     expect(classesOf(description)).toEqual(
       expect.arrayContaining(["text-dashboard-body", "text-text-secondary", "text-center"]),
@@ -185,13 +217,20 @@ describe.each([undefined, "compact"] as const)("EmptyState — text classes (%s)
     );
   });
 
-  it("actions row: one row, centred, gap 12, wraps", () => {
+  it("actions row: one row (compact: from Tablet up), centred, gap 12, wraps", () => {
     const { container } = render(full(variant));
     const actions = root(container).children[3];
+    const p = variant === "compact" ? "rail:" : "";
     expect(classesOf(actions)).toEqual(
-      expect.arrayContaining(["flex", "flex-wrap", "items-center", "justify-center", "gap-sm"]),
+      expect.arrayContaining([
+        "flex",
+        `${p}flex-wrap`,
+        `${p}items-center`,
+        `${p}justify-center`,
+        "gap-sm",
+      ]),
     );
-    expect(classesOf(actions)).not.toContain("flex-col");
+    if (variant !== "compact") expect(classesOf(actions)).not.toContain("flex-col");
   });
 });
 

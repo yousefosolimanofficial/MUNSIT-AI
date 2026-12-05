@@ -10,9 +10,12 @@
  * (src/features/landing/model/gates.ts). The `authentication` namespace's English values are DRAFT
  * (Phase 08 D-08-3, not approved); English Authentication is never enabled in production. (The file
  * is not named `auth.json`: that name is reserved for credential files by the repository guard.)
+ * The `dashboard` namespace's English values are PROPOSED (Dashboard D1, not approved); Arabic is
+ * verbatim from Figma page 03.
  */
 import arAuthentication from "./ar/authentication.json";
 import arCommon from "./ar/common.json";
+import arDashboard from "./ar/dashboard.json";
 import arDev from "./ar/dev.json";
 import arErrors from "./ar/errors.json";
 import arLanding from "./ar/landing.json";
@@ -22,6 +25,7 @@ import arPatterns from "./ar/patterns.json";
 import arShell from "./ar/shell.json";
 import enAuthentication from "./en/authentication.json";
 import enCommon from "./en/common.json";
+import enDashboard from "./en/dashboard.json";
 import enDev from "./en/dev.json";
 import enErrors from "./en/errors.json";
 import enLanding from "./en/landing.json";
@@ -36,6 +40,7 @@ export const MESSAGES = {
   ar: {
     authentication: arAuthentication,
     common: arCommon,
+    dashboard: arDashboard,
     dev: arDev,
     nav: arNav,
     pages: arPages,
@@ -47,6 +52,7 @@ export const MESSAGES = {
   en: {
     authentication: enAuthentication,
     common: enCommon,
+    dashboard: enDashboard,
     dev: enDev,
     nav: enNav,
     pages: enPages,

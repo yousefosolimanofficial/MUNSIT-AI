@@ -1221,3 +1221,59 @@ tokens above for every exact value. Contract:
 | Code length           | Six boxes as the visual default (`VERIFY_CODE_LENGTH`); a parameter everywhere until the backend confirms the format (Q-1)                                                              |
 | Actions               | Verify: `Auth / Primary Button` 52. Footer: "Resend code" and "Use a different email" as `Auth / Text Link`, stacked, centred, gap 12                                                   |
 | Messages              | Rate limit and unavailable: the status banner (§17.6). Invalid code: the box helper. Resend result (EV-15): `Landing/Body/Small` Text Secondary above the links. Success: result view   |
+
+## 18. Dashboard home (Dashboard D1) — Figma values (read-only, 2026-12-04)
+
+Page `03 — Dashboard` (`2173:808`). Default frames: Desktop `2211:74`, Tablet `2224:372`, Mobile
+`2238:741`. First-Time frames: Desktop `2482:1599`, Tablet `2482:2146`, Mobile `2482:2677` (empty
+state `2482:2130` / `2482:2661` / `2482:3155`, see §15.3). The shell (Sidebar, Rail, Top Bars,
+bottom navigation) is the Phase 05 shell, unchanged.
+
+| Part                | Values                                                                                                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main stack          | Gap 24 (Desktop, Tablet), 20 (Mobile). Content width 1160 / 648 / 350 comes from the shell padding                                                                                                             |
+| Hero Row            | Desktop: Welcome Hero (fill, 840) and Quick Actions (300) in one row, gap 20, height 224. Tablet: Hero (648 × 208), then the two cards in one row (gap 20, 102 high). Mobile: stacked, gap 20                  |
+| Welcome Hero        | Radius 24, 1px Electric Sky 18%, Deep Space fill + linear Cobalt Edge 0 → 30% toward the text (inline start). Mirrored in LTR                                                                                  |
+| Hero text           | Padding inline-start 32 / inline-end 12 (Mobile 18 / 6), gap 10, centred vertically. Title `Dashboard/Title L` (Mobile `Title M`), subtitle `Body` (Mobile `Caption`) Text Secondary                           |
+| Hero visual         | Inline end, 340 wide (Mobile 116), image cover; fade Deep Space 0 → 30% at 60% → 100% toward the text. Image `ca12737f4e…` (1264 × 848 source)                                                                 |
+| Hero Glow           | Info Blue 12%, 360 × 240, layer blur 90, at x 640 / y −120 from the card's left in the RTL drawing (outside the card on Mobile)                                                                                |
+| Upload Lecture card | Radius 20, padding 18 / 20, gap 14, gradient Electric Sky → Cobalt Edge (about 104° in RTL, mirrored in LTR). Tile 48, radius 14, white 18%, `cloudUpload` 26. Title `Card Title`, formats `Caption` white 85% |
+| AI Motivation Card  | Radius 20, padding 16 / 18, gap 14, Obsidian 88%, 1px Sky 14%. Tile 44, radius 14, Sky 14%, `book` 22. Text `Body Medium` Primary; "Munsit AI" `Label EN` Electric Sky, LTR isolate                            |
+| Card heights        | Desktop and Tablet 102; Mobile Upload 84 and Motivation 100 (content-driven)                                                                                                                                   |
+| First-Time          | Full-width Welcome Hero with the First-Time subtitle, then the empty state; no Quick Actions or Motivation Card. Empty state on Mobile: padding 28 / 20, `Title M`, actions stacked 308 wide, gap 12           |
+
+**D1 behaviour (owner decisions 2026-12-04).**
+
+- The route has no Dashboard data source: the `unavailable` state shows the Hero row only. Missing
+  data is never shown as the First-Time state.
+- "Upload a new lecture" and both First-Time actions are unavailable (`aria-disabled="true"`).
+  Upload comes in Phase 10 and live recording in Phase 12.
+
+**D1 review decisions (owner, 2026-12-05).**
+
+- **D1-1 Image:** the 340 × 222 render stays, provisionally. It is not upscaled.
+- **D1-2 Background glows:** the Figma frames draw page-level ambient glows behind the content;
+  the app shell (Phase 05) draws none. This is recorded for a separate shell scope. The Dashboard
+  does not change the shell.
+- **D1-3 Subtitle:** the `unavailable` state shows the neutral "كل أدوات تعلّمك في مكان واحد."
+  (en "Everything you need to learn, in one place."). The Figma progress subtitle is kept for
+  confirmed data (`default`) and isolated previews.
+- **D1-4 Notice:** only in the `unavailable` state, never for First-Time. It is a `surface` Card
+  holding the shared ErrorCard `section` layout, with no action, below the Hero row. Copy: "بياناتك
+  الدراسية مش متاحة حاليًا. حاول مرة تانية لاحقًا." (en "Your learning data is currently
+  unavailable. Please try again later.").
+- **D1-5 English:** pending final visual approval. The PROPOSED motivation line is shortened to
+  "Every small step today brings you closer to mastery." It now fits two lines at 1440 and 768,
+  so the cards keep the Figma height. Typography is unchanged.
+- **D1-6 Unavailable actions:** a `not-allowed` cursor and no hover or pressed state. The First-Time
+  buttons take the shared Button's approved Disabled colours through local overrides, and the
+  shared Button is unchanged. The Upload card's gradient sits on its own layer at a local 50%
+  opacity (no Figma disabled variant; pending visual approval). Text and focus rings keep full
+  strength.
+- **D1-7 Greeting:** neutral copy, "أهلًا بيك 👋" (en "Welcome 👋"). With a signed-in name from the
+  development BFF session view: "أهلًا بيك، {name} 👋" (en "Welcome, {name} 👋"). No time-of-day
+  logic, no invented names, and the server and the first client render match.
+
+**Image (provisional).** The MUNSIT AI Figma connection has no edit access, so the 1264 × 848 source
+could not be exported. `public/images/dashboard/welcome-student.png` is Figma's 340 × 222 render of
+`2217:173`. It is exact at 1×; the original replaces it when exported.

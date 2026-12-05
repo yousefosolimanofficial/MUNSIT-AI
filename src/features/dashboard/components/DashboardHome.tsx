@@ -1,0 +1,88 @@
+import { getTranslations } from "next-intl/server";
+
+import type { DashboardHomeState } from "../model/home-state";
+import { FirstTimeState } from "./FirstTimeState";
+import { QuickActions } from "./QuickActions";
+import { UnavailableNotice } from "./UnavailableNotice";
+import { WelcomeHero } from "./WelcomeHero";
+
+/*
+ * Dashboard home (Dashboard D1: Home Foundation and First-Time UI). Rendered inside the existing
+ * app shell (Phase 05), which owns the Sidebar, Rail, Top Bar, bottom navigation and `<main>`.
+ *
+ * - `unavailable` and `default`: the Hero row (Welcome Hero, Quick Actions, AI Motivation Card).
+ *   No statistics, lectures, courses or activity: those sections come in later increments and
+ *   only from a confirmed data source.
+ *   - `unavailable` (owner decisions D1-3, D1-4): the neutral subtitle, which claims no progress,
+ *     and the non-blocking data-unavailable notice below the Hero row.
+ *   - `default` (confirmed data, and the isolated preview): the Figma progress subtitle.
+ * - `first-time`: the full-width Welcome Hero with the First-Time subtitle, then the First-Time
+ *   Empty State (Figma `2482:1599` / `2482:2146` / `2482:2677`: no Quick Actions or Motivation Card).
+ *
+ * Copy: the `dashboard` namespace (Arabic verbatim from Figma page 03; English PROPOSED).
+ */
+
+export interface DashboardHomeProps {
+  state: DashboardHomeState;
+  /** The development BFF session is enabled: the greeting may read the signed-in user's name. */
+  sessionEnabled: boolean;
+  /** Development fixture only. */
+  previewName?: string;
+}
+
+const STACK = "flex flex-col gap-[20px] rail:gap-[24px]";
+const HERO_ROW = "flex flex-col gap-[20px] xl:flex-row";
+
+export async function DashboardHome({ state, sessionEnabled, previewName }: DashboardHomeProps) {
+  const t = await getTranslations("dashboard");
+  const firstTime = state === "first-time";
+  const unavailable = state === "unavailable";
+  const hero = {
+    greeting: t.raw("hero.greeting") as string,
+    greetingNoName: t("hero.greetingNoName"),
+    subtitle: firstTime
+      ? t("hero.subtitleFirstTime")
+      : unavailable
+        ? t("hero.subtitleUnavailable")
+        : t("hero.subtitle"),
+  };
+  const heroProps = {
+    copy: hero,
+    sessionEnabled,
+    ...(previewName !== undefined ? { previewName } : {}),
+  };
+
+  if (firstTime) {
+    return (
+      <div data-dashboard-home="first-time" className={STACK}>
+        <WelcomeHero {...heroProps} />
+        <FirstTimeState
+          copy={{
+            title: t("firstTime.title"),
+            body: t("firstTime.body"),
+            addFirst: t("firstTime.addFirst"),
+            record: t("firstTime.record"),
+            footnote: t("firstTime.footnote"),
+          }}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div data-dashboard-home={state} className={STACK}>
+      <div className={HERO_ROW}>
+        <WelcomeHero {...heroProps} className="xl:flex-1" />
+        <QuickActions
+          copy={{
+            uploadTitle: t("quickActions.upload.title"),
+            uploadFormats: t("quickActions.upload.formats"),
+            motivation: t("motivation.text"),
+            signature: t("motivation.signature"),
+          }}
+        />
+      </div>
+      {unavailable ? <UnavailableNotice message={t("unavailableNotice")} /> : null}
+    </div>
+  );
+}

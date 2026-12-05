@@ -37,6 +37,8 @@ const DEV_ROUTES = [
   "/en/dev/auth/reset-password",
   "/dev/auth/verify-email",
   "/en/dev/auth/verify-email",
+  "/dev/fixtures/dashboard",
+  "/en/dev/fixtures/dashboard",
 ];
 
 /** Expected to answer 404 (the localized not-found page): warmed, not treated as a failure. */
