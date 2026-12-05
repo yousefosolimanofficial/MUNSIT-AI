@@ -1,0 +1,22 @@
+/*
+ * MUNSIT AI — Foundation typography tokens used outside the Landing (Phase 09).
+ *
+ * Source: docs/design-values.md §0.4.2 (Foundation set, Inter, spaced Figma names). Values are read
+ * from Figma Dashboard Desktop `2211:74` and Tablet `2224:372` (style `Heading / Small`); none is
+ * invented.
+ *
+ * Same rules as typography.css: one Figma style = one utility; the name follows the Figma style
+ * (`Heading / Small` → `--text-heading-small`); line heights are Figma percentages written as
+ * ratios; tracking is 0. Family comes from `font-sans` (Inter first, Cairo for Arabic glyphs).
+ *
+ * Kept apart from typography.css (exact `Dashboard/*` set, typography.test.ts) and
+ * typography-landing.css (exact Landing set). Imported after typography-auth.css in globals.css.
+ */
+
+@theme static {
+  /* Heading / Small — Inter Medium 500, 24 / 115% — Continue Learning lecture title */
+  --text-heading-small: 24px;
+  --text-heading-small--line-height: 1.15;
+  --text-heading-small--letter-spacing: 0px;
+  --text-heading-small--font-weight: 500;
+}

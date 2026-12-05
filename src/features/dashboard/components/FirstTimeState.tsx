@@ -1,6 +1,8 @@
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { Button } from "@/shared/ui/Button";
 
+import { UNAVAILABLE_ACTION } from "./unavailable-action";
+
 /*
  * First-Time Empty State (Figma `2482:2130`, Tablet `2482:2661`, Mobile `2482:3155`): the shared
  * `EmptyState` `compact` variant with the approved copy.
@@ -9,19 +11,9 @@ import { Button } from "@/shared/ui/Button";
  * no data (owner decision 2026-12-04). Missing data never renders it.
  *
  * Both actions are UNAVAILABLE (upload: Phase 10; live recording: Phase 12): shared Buttons with
- * `aria-disabled="true"` and no handler, so they stay focusable and announce the state.
- *
- * Unavailable look (owner decision D1-6, 2026-12-05), scoped to these two buttons; the shared
- * Button is unchanged. They take the Button's own approved Disabled colours (Figma `2210:89`,
- * State = Disabled), no hover or pressed feedback and a `not-allowed` cursor. The shared Button
- * applies those only to native `disabled`, which would remove them from the tab order, so the
- * classes are applied here as important overrides. The focus ring is untouched.
+ * `aria-disabled="true"` and no handler, so they stay focusable and announce the state. Their
+ * look is the Dashboard unavailable-action style (owner decision D1-6, `unavailable-action.ts`).
  */
-const UNAVAILABLE = {
-  primary: "cursor-not-allowed! bg-neutral-slate! text-text-muted! shadow-none!",
-  secondary:
-    "cursor-not-allowed! bg-transparent! border-accent-electric-sky/20! text-text-muted! shadow-none!",
-} as const;
 
 export interface FirstTimeCopy {
   title: string;
@@ -45,7 +37,7 @@ export function FirstTimeState({ copy }: { copy: FirstTimeCopy }) {
             <Button
               aria-disabled="true"
               data-dashboard-first-upload=""
-              className={UNAVAILABLE.primary}
+              className={UNAVAILABLE_ACTION.primary}
             >
               {copy.addFirst}
             </Button>
@@ -53,7 +45,7 @@ export function FirstTimeState({ copy }: { copy: FirstTimeCopy }) {
               variant="secondary"
               aria-disabled="true"
               data-dashboard-first-record=""
-              className={UNAVAILABLE.secondary}
+              className={UNAVAILABLE_ACTION.secondary}
             >
               {copy.record}
             </Button>
