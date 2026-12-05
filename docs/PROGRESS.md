@@ -334,7 +334,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 05  | Shared App Shell                    | Done                                                |
 | 06  | Shared states & overlay/guard infra | Done (CLOSED 2026-11-19; production QA outstanding) |
 | 07  | Landing Page                        | In progress (Increment 0 complete)                  |
-| 08  | Authentication UI                   | Not started                                         |
+| 08  | Authentication UI                   | UI complete; production release blocked (PR #89)    |
 | 09  | Dashboard                           | Not started                                         |
 | 10  | Lecture Management                  | Not started                                         |
 | 11  | Lecture Details                     | Not started                                         |
@@ -347,7 +347,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 18  | Favorites                           | Not started                                         |
 | 19  | My Folders                          | Not started                                         |
 | 20  | Profile & Settings                  | Not started                                         |
-| 21  | API integration                     | Not started                                         |
+| 21  | API integration                     | In progress (development only; A1 blocked)          |
 | 22  | Testing & hardening                 | Not started                                         |
 | 23  | Deployment preparation              | Not started                                         |
 
@@ -419,6 +419,22 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-04 (evening):** Phase 21 Increment C (Verify Email screen, UI only) merged: PR #103,
+squash `a79b777`, pinned to the owner-approved head `25f77a0`. Development only; Phase 21 stays
+IN PROGRESS.
+
+- **Evidence:**
+  - PR CI on `25f77a0`: `check` and `e2e` passed (run 47415637378).
+  - Post-merge CI on `main` `a79b777`: `check` and `e2e` passed (run 47422418794).
+  - Owner visual approval was given on the screenshot package from `25f77a0`, including the
+    removal of ✨ from the panel heading.
+- **Status:** Increment C is UI COMPLETE. Email verification is NOT FUNCTIONAL YET.
+- **Still blocked:** Increment A1 waits for backend Q-1, a distinct `EMAIL_NOT_VERIFIED` response
+  and the verify-email semantics.
+- **Unchanged:** `AUTHENTICATION_AVAILABLE = false`; every Auth route returns 404 in production.
+- **Next:** Dashboard Increment D1 (Home Foundation and First-Time UI), approved by the owner on
+  2026-12-04. It runs independently of the Phase 21 backend blockers.
 
 **2026-12-04 (later):** Email verification contract (PR #100) and Increment A0 (PR #101) merged;
 development only. Phase 21 stays IN PROGRESS.
