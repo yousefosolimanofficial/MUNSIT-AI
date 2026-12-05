@@ -1,11 +1,12 @@
 import { hkdfSync } from "node:crypto";
 
-import type { CookieJar, CookieOptions } from "./handlers";
+import type { CookieJar, CookieOptions } from "./cookies";
 import { seal, unseal } from "./seal";
 
 /*
  * Verification context (Phase 21, Increment A0; contract docs/phases/phase-21-verify-email-contract.md
- * §2.4 and §4). Server-only groundwork: nothing calls it yet (no route, no Register or Login hook).
+ * §2.4 and §4). Written on Register 201 and Login 403, read and cleared by the Verify Email route
+ * (Increment A1, src/api/bff/handlers.ts).
  *
  * - It remembers WHICH email is being verified between Register/Login and the Verify Email page, so the
  *   email never travels in a URL or browser storage. It grants nothing: it is not a session, never

@@ -347,7 +347,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 18  | Favorites                           | Not started                                         |
 | 19  | My Folders                          | Not started                                         |
 | 20  | Profile & Settings                  | Not started                                         |
-| 21  | API integration                     | In progress (development only; A1 blocked)          |
+| 21  | API integration                     | In progress (development only; A1 in review)        |
 | 22  | Testing & hardening                 | Not started                                         |
 | 23  | Deployment preparation              | Not started                                         |
 
@@ -419,6 +419,28 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-05:** Authentication Completion Sprint (owner decision): Authentication is the main
+workstream; new Dashboard work in the main workstream is paused (Mariam's packages continue).
+Phase 21 Increment **A1** (Register → Verify Email → Login, development BFF) is in a draft PR,
+built on the owner-confirmed interim backend contract (six-digit string OTP, 10-minute expiry,
+429 after five wrong attempts, Login 403 = unverified, Verify 200 = verified or already verified).
+
+- **Implemented:**
+  - the BFF sets the verification context on Register 201 and Login 403 (`FORBIDDEN` today,
+    `EMAIL_NOT_VERIFIED` planned) and clears it on a successful login;
+  - `POST /api/auth/verify-email` reads the email from the sealed context only;
+  - Register continues to `/verify-email`;
+  - Login shows the approved unverified copy with a Verify link;
+  - Verify submits the code and shows success, invalid or expired, rate limit, unavailable, or the
+    fallback form.
+- **Codes:** the planned codes (`OTP_INVALID`, `OTP_EXPIRED`, `OTP_NOT_REQUESTED`,
+  `OTP_ATTEMPTS_EXCEEDED`, `EMAIL_NOT_VERIFIED`) are recognised when present and never assumed.
+  Today's 400 and 404 stay safe; backend message text is never read.
+- **Not done:** Resend and the fallback form stay "unavailable" (A2, waiting on the resend
+  contract). Mock-tested by unit tests only; no live backend test.
+- **Unchanged:** `AUTHENTICATION_AVAILABLE = false`; the BFF and every Auth route stay unavailable
+  in production. Phase 21 stays IN PROGRESS.
 
 **2026-12-04 (evening):** Phase 21 Increment C (Verify Email screen, UI only) merged: PR #103,
 squash `a79b777`, pinned to the owner-approved head `25f77a0`. Development only; Phase 21 stays

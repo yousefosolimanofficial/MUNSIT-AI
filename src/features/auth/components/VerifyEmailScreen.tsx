@@ -12,7 +12,7 @@ import { VerifyEmailForm, type VerifyEmailFormCopy } from "./VerifyEmailForm";
  * EV-16) and reaches the client form as resolved strings.
  *
  * `maskedEmail` is masked on the server (EV-13) by the route; `null` shows the fallback form.
- * `renderForm` exists for the development preview only.
+ * `renderForm` is used by the development preview and the development BFF route (A1).
  */
 
 export interface VerifyEmailScreenProps {

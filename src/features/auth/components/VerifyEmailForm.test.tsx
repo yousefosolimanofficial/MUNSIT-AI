@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import arAuth from "@/i18n/messages/ar/authentication.json";
 import enAuth from "@/i18n/messages/en/authentication.json";
+import type { VerifyEmailOutcome } from "@/types/auth";
 
 import { splitEmailTemplate } from "../model/verify-code";
 import { AuthCodeInput } from "./AuthCodeInput";
@@ -64,7 +65,9 @@ function renderForm({
   preview,
   copy = AR,
   locale = "ar",
+  onVerify,
 }: {
+  onVerify?: (otp: string) => Promise<VerifyEmailOutcome>;
   maskedEmail?: string | null;
   codeLength?: number;
   preview?: VerifyEmailPreview;
@@ -80,6 +83,7 @@ function renderForm({
           maskedEmail={maskedEmail}
           codeLength={codeLength}
           preview={preview}
+          onVerify={onVerify}
         />
       </div>
     </NextIntlClientProvider>,
@@ -228,6 +232,99 @@ describe("VerifyEmailForm: code view", () => {
     const { view, user } = renderForm();
     expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
     await user.click(screen.getByRole("button", { name: AR.resend }));
+    expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
+  });
+});
+
+describe("VerifyEmailForm: verify through the development BFF (A1)", () => {
+  const deferred = () => {
+    let resolve: (value: VerifyEmailOutcome) => void = () => undefined;
+    const promise = new Promise<VerifyEmailOutcome>((r) => {
+      resolve = r;
+    });
+    return { promise, resolve };
+  };
+
+  it("sends the complete code once, as a string with leading zeroes, and shows Verifying", async () => {
+    const pending = deferred();
+    const onVerify = vi.fn(() => pending.promise);
+    const { user, boxes } = renderForm({ onVerify });
+    await user.paste("000123");
+    const submit = screen.getByRole("button", { name: AR.submit });
+    await user.click(submit);
+    await user.click(submit);
+    expect(onVerify).toHaveBeenCalledTimes(1);
+    expect(onVerify).toHaveBeenCalledWith("000123");
+    expect(boxes().every((box) => (box as HTMLInputElement).disabled)).toBe(true);
+    pending.resolve("invalid-code");
+    expect(await screen.findByText(AR.invalidCode)).toBeTruthy();
+  });
+
+  it("an incomplete code is never sent", async () => {
+    const onVerify = vi.fn(() => Promise.resolve<VerifyEmailOutcome>("verified"));
+    const { user } = renderForm({ onVerify });
+    await user.keyboard("123");
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    expect(onVerify).not.toHaveBeenCalled();
+  });
+
+  it("verified → the success view with the Login action; the user is not signed in", async () => {
+    const { user } = renderForm({ onVerify: () => Promise.resolve("verified") });
+    await user.paste("123456");
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    const heading = await screen.findByRole("heading", { name: AR.success.heading });
+    expect(document.activeElement).toBe(heading);
+    expect(screen.getByRole("link", { name: AR.login }).getAttribute("href")).toContain("/login");
+  });
+
+  it("invalid-code → the shared 'invalid or expired' message; editing clears it", async () => {
+    const { user, boxes } = renderForm({ onVerify: () => Promise.resolve("invalid-code") });
+    await user.paste("123456");
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    expect(await screen.findByText(AR.invalidCode)).toBeTruthy();
+    expect(boxes()[0]?.getAttribute("aria-invalid")).toBe("true");
+    await user.click(boxes()[5] as HTMLElement);
+    await user.keyboard("{Backspace}");
+    expect(screen.queryByText(AR.invalidCode)).toBeNull();
+  });
+
+  it.each([
+    ["rate-limited", AR.rateLimited],
+    ["unavailable", AR.unavailable],
+  ] as const)("%s → the approved banner, never success", async (outcome, message) => {
+    const { user } = renderForm({ onVerify: () => Promise.resolve(outcome) });
+    await user.paste("123456");
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    expect((await screen.findByRole("alert")).textContent).toContain(message);
+    expect(screen.queryByText(AR.success.heading)).toBeNull();
+  });
+
+  it("a rejected promise fails closed as 'unavailable'", async () => {
+    const { user } = renderForm({ onVerify: () => Promise.reject(new Error("boom")) });
+    await user.paste("123456");
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    expect((await screen.findByRole("alert")).textContent).toContain(AR.unavailable);
+  });
+
+  it("no-context → the fallback form (the context expired or was cleared)", async () => {
+    const { user } = renderForm({ onVerify: () => Promise.resolve("no-context") });
+    await user.paste("123456");
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    expect(await screen.findByText(AR.fallback)).toBeTruthy();
+    expect(screen.queryByText(MASKED)).toBeNull();
+  });
+
+  it("axe: invalid and success", async () => {
+    const outcomes: VerifyEmailOutcome[] = ["invalid-code", "verified"];
+    const { user, view } = renderForm({
+      onVerify: () => Promise.resolve(outcomes.shift() ?? "unavailable"),
+    });
+    await user.paste("123456");
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    await screen.findByText(AR.invalidCode);
+    expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
+    await user.click(screen.getByRole("button", { name: AR.submit }));
+    await screen.findByRole("heading", { name: AR.success.heading });
     expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
   });
 });

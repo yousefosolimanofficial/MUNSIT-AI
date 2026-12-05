@@ -26,5 +26,9 @@ export function failureMessageKey(operation: AuthOperation, failure: AuthFailure
     case "invalid-link":
     case "expired-link":
       return null;
+    case "email-not-verified":
+      // Login only (Phase 21 A1). Other operations never receive it; if one did, it fails closed
+      // with that operation's "unavailable" wording.
+      return operation === "login" ? "errors.emailNotVerified" : `errors.unavailable.${operation}`;
   }
 }

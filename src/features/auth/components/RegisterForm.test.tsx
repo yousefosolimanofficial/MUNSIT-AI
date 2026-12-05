@@ -61,11 +61,11 @@ function adapterWith(registerFn: AuthAdapter["register"]): AuthAdapter {
   return { ...placeholderAuthAdapter, register: registerFn };
 }
 
-function renderForm(adapter?: AuthAdapter) {
+function renderForm(adapter?: AuthAdapter, onRegistered?: () => void) {
   const user = userEvent.setup();
   const view = render(
     <NextIntlClientProvider locale="ar" messages={null}>
-      <RegisterForm copy={COPY} adapter={adapter} />
+      <RegisterForm copy={COPY} adapter={adapter} onRegistered={onRegistered} />
     </NextIntlClientProvider>,
   );
   const field = (label: string) => screen.getByLabelText(label, { selector: "input" });
@@ -284,6 +284,29 @@ describe("RegisterForm", () => {
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/login", "/login"]);
     expect(links[0]?.hasAttribute("data-auth-button-link")).toBe(true);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("onRegistered (A1, EV-7/EV-14): success continues to Verify, no Success view; never on failure", async () => {
+    const onRegistered = vi.fn();
+    const f = renderForm(
+      adapterWith(() => Promise.resolve({ ok: true })),
+      onRegistered,
+    );
+    await fillValid(f);
+    await f.user.click(f.submit());
+    await vi.waitFor(() => expect(onRegistered).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("heading", { name: COPY.success.heading })).toBeNull();
+    f.view.unmount();
+
+    const onFailed = vi.fn();
+    const bad = renderForm(
+      adapterWith(() => Promise.resolve({ ok: false, failure: "rejected" })),
+      onFailed,
+    );
+    await fillValid(bad);
+    await bad.user.click(bad.submit());
+    expect(await screen.findByText(COPY.failed)).toBeTruthy();
+    expect(onFailed).not.toHaveBeenCalled();
   });
 
   it("has no axe violations in Default, with errors, and with the banner", async () => {

@@ -1,4 +1,4 @@
-import type { AuthFailure, AuthResult } from "@/types/auth";
+import type { AuthFailure, AuthResult, VerifyEmailOutcome } from "@/types/auth";
 
 import { placeholderAuthAdapter, type AuthAdapter } from "./auth";
 
@@ -10,7 +10,8 @@ import { placeholderAuthAdapter, type AuthAdapter } from "./auth";
  * Fails closed: any status, network error or body it does not recognise resolves to
  * `unavailable`, never to success. A disabled BFF answers 404, which is also `unavailable`.
  *
- * Scope: Login, Register, Sign out and the session view (User menu header). Recovery stays on the
+ * Scope: Login, Register, Verify Email (Phase 21 A1), Sign out and the session view (User menu
+ * header). Recovery stays on the
  * placeholder (the backend reset is OTP-based; the approved UI expects a link token).
  */
 
@@ -22,7 +23,56 @@ const FAILURES: readonly AuthFailure[] = [
   "rejected",
   "invalid-link",
   "expired-link",
+  "email-not-verified",
 ];
+
+/** BFF verify reasons that mean "the code was not accepted" (one shared UI state). */
+const OTP_REJECTIONS: readonly string[] = [
+  "otp-rejected",
+  "otp-invalid",
+  "otp-expired",
+  "otp-not-requested",
+  "invalid-input",
+];
+
+function toVerifyOutcome(body: unknown): VerifyEmailOutcome {
+  if (typeof body !== "object" || body === null) return "unavailable";
+  const { ok, reason } = body as { ok?: unknown; reason?: unknown };
+  if (ok === true) return "verified";
+  if (ok !== false || typeof reason !== "string") return "unavailable";
+  if (OTP_REJECTIONS.includes(reason)) return "invalid-code";
+  if (reason === "rate-limited") return "rate-limited";
+  if (reason === "no-context") return "no-context";
+  return "unavailable";
+}
+
+/**
+ * Submits a verification code (Phase 21 A1): same-origin JSON POST `{ otp }` to
+ * `/api/auth/verify-email`. The email stays in the `HttpOnly` verification-context cookie and never
+ * passes through the browser. The code is sent as the string it is (leading zeroes kept).
+ *
+ * Fails closed: any status, network error or unrecognised body gives `unavailable`, never
+ * `verified`. Never throws.
+ */
+export async function verifyEmail(
+  otp: string,
+  doFetch: typeof fetch = (...a) => fetch(...a),
+): Promise<VerifyEmailOutcome> {
+  try {
+    const response = await doFetch("/api/auth/verify-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      body: JSON.stringify({ otp }),
+    });
+    if (![200, 400].includes(response.status)) return "unavailable";
+    return toVerifyOutcome(await response.json());
+  } catch {
+    return "unavailable";
+  }
+}
 
 function toResult(body: unknown): AuthResult {
   if (typeof body !== "object" || body === null) return UNAVAILABLE;

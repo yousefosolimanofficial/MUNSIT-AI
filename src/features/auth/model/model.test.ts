@@ -117,6 +117,11 @@ describe("failure messages (D-08-4)", () => {
     expect(failureMessageKey("register", "rejected")).toBe("errors.failed.register");
     expect(failureMessageKey("reset", "invalid-link")).toBeNull();
     expect(failureMessageKey("reset", "expired-link")).toBeNull();
+    expect(failureMessageKey("login", "email-not-verified")).toBe("errors.emailNotVerified");
+    expect(resolve("errors.emailNotVerified")).toBe(
+      "بريدك الإلكتروني لسه متأكدش. أكّده علشان تقدر تسجّل دخولك.",
+    );
+    expect(failureMessageKey("forgot", "email-not-verified")).toBe("errors.unavailable.forgot");
     for (const op of ["register", "forgot", "reset"] as const) {
       expect(typeof resolve(`errors.failed.${op}`), op).toBe("string");
     }
