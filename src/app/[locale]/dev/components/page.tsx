@@ -13,6 +13,7 @@ import { Card } from "@/shared/ui/Card";
 import { Input } from "@/shared/ui/Input";
 import { Ltr } from "@/shared/ui/Ltr";
 import { NavigationIconButton } from "@/shared/ui/NavigationIconButton";
+import { ProgressBar, type ProgressBarTone } from "@/shared/ui/ProgressBar";
 import { Tab, TabList, TabPanel, Tabs, type TabsSize } from "@/shared/ui/Tabs";
 import type { IconName } from "@/design-system/icons/manifest";
 
@@ -263,6 +264,11 @@ const BADGE_LABELS: Record<StatusBadgeStatus, { ar: string; en: string }> = {
 };
 const BADGE_STATUSES = ["ready", "processing", "pending", "failed"] as const;
 
+/** Progress Bar samples: the three Figma fill colours (`2210:303` instances) at a few values. */
+const PROGRESS_TONES: readonly ProgressBarTone[] = ["sky", "coral", "warning"];
+const PROGRESS_VALUES = [0, 30, 65, 100] as const;
+const PROGRESS_LABEL = { ar: "التقدّم", en: "Progress" } as const;
+
 /**
  * Lecture tool tabs: Figma `Lecture Tabs` (instance of `Lecture Tab` 2278:322), labels and icons
  * in inline order from the start; "التفريغ النصي" is the active tab in Figma. English for LTR.
@@ -313,6 +319,7 @@ export default async function DevComponentsPage() {
   const toastCopy = locale === "en" ? TOAST_COPY.en : TOAST_COPY.ar;
   const badgeLabel = (status: StatusBadgeStatus) =>
     BADGE_LABELS[status][locale === "en" ? "en" : "ar"];
+  const progressLabel = locale === "en" ? PROGRESS_LABEL.en : PROGRESS_LABEL.ar;
 
   return (
     <>
@@ -706,6 +713,41 @@ export default async function DevComponentsPage() {
             </div>
           );
         })}
+      </section>
+      <section
+        data-testid="gallery-progress"
+        aria-labelledby="gallery-progress-title"
+        className="grid gap-md p-lg pt-0"
+      >
+        <h2 id="gallery-progress-title" className="text-dashboard-title-m" lang="en">
+          Progress Bar (Phase 09 P0-2) · locale={locale} · fill grows from the left in both
+          directions
+        </h2>
+        <div data-testid="progress-master" className="w-[240px]">
+          <ProgressBar value={65} aria-label={`${progressLabel} 65%`} />
+        </div>
+        <Card>
+          <div className="grid gap-sm">
+            {PROGRESS_TONES.map((tone) =>
+              PROGRESS_VALUES.map((value) => (
+                <div
+                  key={`${tone}-${value}`}
+                  className="grid grid-cols-[96px_1fr] items-center gap-sm"
+                >
+                  <span className="font-mono text-dashboard-meta text-text-secondary" lang="en">
+                    <Ltr>{`${tone} ${value}%`}</Ltr>
+                  </span>
+                  <ProgressBar
+                    value={value}
+                    tone={tone}
+                    aria-label={`${progressLabel} ${value}%`}
+                    data-testid={`progress-${tone}-${value}`}
+                  />
+                </div>
+              )),
+            )}
+          </div>
+        </Card>
       </section>
       <section
         data-testid="gallery-tabs"

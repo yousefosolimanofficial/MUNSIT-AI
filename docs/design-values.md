@@ -124,6 +124,12 @@ Body / Large, Body / Regular, UI / Navigation, UI / Button, UI / Eyebrow, Mono /
 listed in the Reference but were not found bound on any frame inspected. Tokenized when a
 consuming screen is built (Heading / Small: Phase 09).
 
+**Phase 09 P0-1 (2026-12-05):** `Heading / Small` is now a token: `--text-heading-small` (utility
+`text-heading-small`, 24px, line height `1.15`, weight 500, tracking 0) in
+`src/design-system/typography-foundation.css`, re-read from Figma (style
+`S:9c3f86bbd5842e5f8ccb1a92a60ab70da1ae2c87`) and checked by `typography-foundation.test.ts`. Its
+consumer is the Continue Learning lecture title (Dashboard D2). The other rows stay untokenized.
+
 #### 0.4.3 Extracted, NOT yet tokens — Cairo set with unspaced names (new finding)
 
 Separate Figma styles from the spaced Inter set above, despite similar names. Bound on the
