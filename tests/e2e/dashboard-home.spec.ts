@@ -239,6 +239,24 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
       expect(await noHorizontalOverflow(page)).toBe(true);
     });
 
+    for (const width of [320, 390]) {
+      test(`first-time ${width}px: the whole card scrolls clear of the bottom navigation`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto(`${prefix}${FIXTURE}?state=first-time`);
+        await page.evaluate(() => document.fonts.ready);
+        // Scroll to the end of the page, as a user would.
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const card = await page.locator("[data-dashboard-first-time] > div").boundingBox();
+        const bar = await page.locator('[data-shell="bottom-nav"]').boundingBox();
+        if (!card || !bar) throw new Error("no box for the card or the bottom navigation");
+        // The fixed bar sits at the bottom of the viewport, and the card ends above it.
+        expect(Math.round(bar.y + bar.height)).toBe(700);
+        expect(card.y + card.height).toBeLessThanOrEqual(bar.y);
+      });
+    }
+
     test("default (isolated preview): the Figma subtitle and no notice", async ({ page }) => {
       await open(page, `${prefix}${FIXTURE}?state=default`, 1440);
       await expect(page.getByText(copy.hero.subtitle)).toBeVisible();
