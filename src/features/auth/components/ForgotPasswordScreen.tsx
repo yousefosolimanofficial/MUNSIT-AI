@@ -24,8 +24,8 @@ export async function ForgotPasswordScreen({
   const t = await getTranslations("authentication");
 
   const unavailable = t("errors.unavailable.forgot");
-  // Forgot has copy for `unavailable` and `rejected` only. Any other failure fails closed with
-  // the "unavailable" wording: no message is invented (D-08-5).
+  // Forgot has copy for `unavailable`, `rejected` and `rate-limited` (Phase 21 A3). Any other
+  // failure fails closed with the "unavailable" wording: no message is invented (D-08-5).
   const failures: Record<AuthFailure, string> = {
     unavailable,
     rejected: t("errors.failed.forgot"),
@@ -33,6 +33,10 @@ export async function ForgotPasswordScreen({
     "invalid-link": unavailable,
     "expired-link": unavailable,
     "email-not-verified": unavailable,
+    "rate-limited": t("errors.rateLimited"),
+    "invalid-code": unavailable,
+    "password-rejected": unavailable,
+    "no-context": unavailable,
   };
 
   const copy: ForgotPasswordFormCopy = {

@@ -23,9 +23,13 @@ export interface PasswordResetRequestInput {
   readonly email: string;
 }
 
+/**
+ * Reset with the emailed six-digit code (Phase 21 A3, owner decision: OTP recovery). The email is
+ * not part of it: the BFF keeps it in the sealed reset context.
+ */
 export interface PasswordResetInput {
-  /** Opaque value from the reset link; never parsed, logged or stored by the UI. */
-  readonly token: string;
+  /** Exactly six ASCII digits as a string; leading zeroes are part of it. */
+  readonly otp: string;
   readonly password: string;
 }
 

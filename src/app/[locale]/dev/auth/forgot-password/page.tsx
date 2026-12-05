@@ -9,7 +9,7 @@ import { ForgotPreviewForm, type ForgotPreviewState } from "./ForgotPreviewForm"
 /*
  * Development-only preview of the Forgot Password states (Phase 08 Recovery UI, RC-2; D-08-4).
  * Like every `/dev/*` route it returns 404 in production builds. Query `state` = empty | invalid |
- * loading | failed | sent (default: the real placeholder behaviour). Empty and Invalid email show
+ * loading | failed | rate-limited | sent (default: the real placeholder behaviour). Empty and Invalid email show
  * at once; for Loading, Failed and Email sent the email is prefilled with a fixture: submit to see
  * the state. It is not evidence of working authentication. Preview labels are development
  * fixtures, kept here (not product copy).
@@ -24,6 +24,7 @@ const FORGOT_PREVIEW_STATES: readonly ForgotPreviewState[] = [
   "invalid",
   "loading",
   "failed",
+  "rate-limited",
   "sent",
 ];
 

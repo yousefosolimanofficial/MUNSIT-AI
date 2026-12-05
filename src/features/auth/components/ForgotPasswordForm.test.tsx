@@ -53,14 +53,27 @@ const COPY: ForgotPasswordFormCopy = {
     "invalid-link": UNAVAILABLE,
     "expired-link": UNAVAILABLE,
     "email-not-verified": UNAVAILABLE,
+    "rate-limited": arAuth.errors.rateLimited,
+    "invalid-code": arAuth.errors.invalidCode,
+    "password-rejected": arAuth.validation.passwordRules,
+    "no-context": UNAVAILABLE,
   },
 };
 
-function renderForm(adapter?: AuthAdapter, initialState?: ForgotPasswordInitialState) {
+function renderForm(
+  adapter?: AuthAdapter,
+  initialState?: ForgotPasswordInitialState,
+  onRequested?: () => void,
+) {
   const user = userEvent.setup();
   const view = render(
     <NextIntlClientProvider locale="ar" messages={null}>
-      <ForgotPasswordForm copy={COPY} adapter={adapter} initialState={initialState} />
+      <ForgotPasswordForm
+        copy={COPY}
+        adapter={adapter}
+        initialState={initialState}
+        onRequested={onRequested}
+      />
     </NextIntlClientProvider>,
   );
   const email = screen.getByLabelText(COPY.email);
@@ -128,6 +141,36 @@ describe("ForgotPasswordForm", () => {
     await screen.findByRole("alert");
     expect(request).toHaveBeenCalledTimes(1);
     expect(request).toHaveBeenCalledWith({ email: EMAIL });
+  });
+
+  it("A3: the privacy-preserving description (no account or delivery claim)", () => {
+    renderForm();
+    expect(screen.getByText(COPY.description).textContent).toBe(
+      "لو البريد الإلكتروني مرتبط بحساب، هنبعتلك عليه كود لإعادة تعيين كلمة المرور.",
+    );
+  });
+
+  it("A3: a neutral ok calls onRequested (continue to Reset) instead of the Sent view", async () => {
+    const onRequested = vi.fn();
+    const { user, email, submit } = renderForm(
+      adapterWith(() => Promise.resolve({ ok: true })),
+      undefined,
+      onRequested,
+    );
+    await user.type(email, EMAIL);
+    await user.click(submit);
+    await vi.waitFor(() => expect(onRequested).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(COPY.sent.heading)).toBeNull();
+  });
+
+  it("A3: rate-limited shows the rate-limit banner, label unchanged", async () => {
+    const { user, email, submit } = renderForm(
+      adapterWith(() => Promise.resolve({ ok: false, failure: "rate-limited" })),
+    );
+    await user.type(email, EMAIL);
+    await user.click(submit);
+    expect((await screen.findByRole("alert")).textContent).toBe(arAuth.errors.rateLimited);
+    expect(screen.getByRole("button", { name: COPY.submit })).toBe(submit);
   });
 
   it("placeholder adapter: the unavailable banner above the field, label unchanged, nothing logged", async () => {

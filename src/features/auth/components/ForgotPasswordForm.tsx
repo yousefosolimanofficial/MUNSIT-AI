@@ -37,6 +37,10 @@ import { FOCUS_RING } from "./auth-styles";
  * link. The Email sent view (`ok`) replaces the card and is reachable only with a preview adapter
  * fixture (RC-2); its heading takes focus.
  *
+ * Phase 21 A3 (owner decision: emailed six-digit code): with the development BFF (`onRequested`) a
+ * neutral result continues to Reset Password instead, and 429 shows the rate-limit banner. The copy
+ * never says that the email exists or that a message was delivered.
+ *
  * The form owns the card (unlike Login) because a result view replaces the whole card, header
  * included.
  */
@@ -68,6 +72,11 @@ export interface ForgotPasswordFormProps {
   adapter?: AuthAdapter;
   /** Development preview only; the route passes none. */
   initialState?: ForgotPasswordInitialState;
+  /**
+   * Called instead of the Sent view after a neutral (`ok`) result (Phase 21 A3: the development BFF
+   * continues to Reset Password with the code).
+   */
+  onRequested?: () => void;
 }
 
 function isValidationKey(
@@ -81,6 +90,7 @@ export function ForgotPasswordForm({
   copy,
   adapter = placeholderAuthAdapter,
   initialState,
+  onRequested,
 }: ForgotPasswordFormProps) {
   const [failure, setFailure] = useState<AuthFailure | null>(null);
   const [sent, setSent] = useState(false);
@@ -116,14 +126,17 @@ export function ForgotPasswordForm({
   const errorText = (key: string | undefined) =>
     isValidationKey(key, copy) ? copy.validation[key] : undefined;
 
-  const requestLink = async ({ email }: ForgotPasswordOutput) => {
+  const requestCode = async ({ email }: ForgotPasswordOutput) => {
     if (inFlight.current) return;
     inFlight.current = true;
     setFailure(null);
     try {
       const result = await adapter.requestPasswordReset({ email });
-      if (result.ok) setSent(true);
-      else setFailure(result.failure);
+      // `ok` is neutral: it never says that the email exists or that a message was delivered.
+      if (result.ok) {
+        if (onRequested) onRequested();
+        else setSent(true);
+      } else setFailure(result.failure);
     } catch {
       // Fail closed: an unexpected adapter error is shown as "unavailable", never as success.
       setFailure("unavailable");
@@ -177,7 +190,7 @@ export function ForgotPasswordForm({
       <form
         noValidate
         aria-labelledby={headingId}
-        onSubmit={(event) => void handleSubmit(requestLink, () => setFailure(null))(event)}
+        onSubmit={(event) => void handleSubmit(requestCode, () => setFailure(null))(event)}
         data-forgot-form=""
         className="flex flex-col gap-7"
       >

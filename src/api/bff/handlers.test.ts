@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { BackendClient } from "../backend/client";
 import { BackendError } from "../backend/client";
 import {
+  handleForgotPassword,
   handleLogin,
   handleLogout,
   handleRegister,
+  handleResetPassword,
   handleSession,
   handleVerifyEmail,
   isSameOriginJsonPost,
@@ -14,6 +16,7 @@ import {
 } from "./handlers";
 import { deriveSessionKey, seal, unseal } from "./seal";
 import { SESSION_COOKIE, createSession, type SessionData } from "./session";
+import { RESET_COOKIE, RESET_MAX_AGE_MS, deriveResetKey, writeResetContext } from "./reset-context";
 import { VERIFY_COOKIE, deriveVerifyKey, writeVerifyContext } from "./verify-context";
 
 /*
@@ -24,6 +27,7 @@ import { VERIFY_COOKIE, deriveVerifyKey, writeVerifyContext } from "./verify-con
 const ORIGIN = "http://localhost:3000";
 const KEY = deriveSessionKey("fixture-secret-that-is-at-least-32-bytes-long");
 const VERIFY_KEY = deriveVerifyKey("fixture-secret-that-is-at-least-32-bytes-long");
+const RESET_KEY = deriveResetKey("fixture-secret-that-is-at-least-32-bytes-long");
 const NOW = 1_800_000_000_000;
 const TOKEN = {
   access_token: "fixture.access.1",
@@ -82,6 +86,7 @@ function deps(client: BackendClient, cookies = jar(), now = NOW): BffDeps {
     cookies: cookies.jar,
     key: KEY,
     verifyKey: VERIFY_KEY,
+    resetKey: RESET_KEY,
     publicOrigin: ORIGIN,
     now: () => now,
   };
@@ -646,5 +651,228 @@ describe("GET /api/auth/session", () => {
     const response = await handleSession(get(), deps(fakeClient(), cookies));
     expect(await response.json()).toEqual({ authenticated: false, role: null, name: null });
     expect(cookies.store.get(SESSION_COOKIE)).toBe("");
+  });
+});
+
+describe("POST /api/auth/forgot-password (A3)", () => {
+  const forgot = (body: unknown, client: BackendClient, cookies = jar(), now = NOW) =>
+    handleForgotPassword(post("/api/auth/forgot-password", body), deps(client, cookies, now));
+
+  it("200 and 404 give byte-identical browser responses and both write the reset context", async () => {
+    const bodies: string[] = [];
+    for (const forgotPassword of [
+      vi.fn(() => Promise.resolve({ message: "m" })),
+      vi.fn(() => Promise.reject(new BackendError("not-found", 404, "NOT_FOUND"))),
+    ]) {
+      const client = fakeClient({ forgotPassword });
+      const cookies = jar("session-cookie-fixture");
+      const response = await forgot({ email: USER.email }, client, cookies);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+      bodies.push(await response.text());
+      expect(forgotPassword).toHaveBeenCalledWith({ email: USER.email });
+      expect(cookies.writes.map((w) => w.name)).toEqual([RESET_COOKIE]);
+      expect(cookies.writes[0]?.options).toEqual({
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: RESET_MAX_AGE_MS / 1000,
+      });
+      // The context is sealed: the email is not readable in the cookie value.
+      expect(cookies.writes[0]?.value).not.toContain(USER.email);
+      expect(cookies.store.get(SESSION_COOKIE)).toBe("session-cookie-fixture");
+    }
+    expect(bodies[0]).toBe('{"ok":true}');
+    expect(bodies[1]).toBe(bodies[0]);
+  });
+
+  it("429 → rate-limited; the context is not touched", async () => {
+    const cookies = jar();
+    const client = fakeClient({
+      forgotPassword: vi.fn(() => Promise.reject(new BackendError("rate-limited", 429))),
+    });
+    const response = await forgot({ email: USER.email }, client, cookies);
+    expect(await response.json()).toEqual({
+      ok: false,
+      failure: "rate-limited",
+      reason: "rate-limited",
+    });
+    expect(cookies.writes).toEqual([]);
+  });
+
+  it.each([
+    ["500", new BackendError("server", 500)],
+    ["a timeout", new BackendError("timeout", null)],
+    ["an unexpected body", new BackendError("unexpected", 200)],
+    ["a 422", new BackendError("validation", 422)],
+    ["a non-backend error", new Error("boom")],
+  ])("%s → unavailable, no context", async (_name, error) => {
+    const cookies = jar();
+    const client = fakeClient({ forgotPassword: vi.fn(() => Promise.reject(error)) });
+    const response = await forgot({ email: USER.email }, client, cookies);
+    expect(await response.json()).toEqual({
+      ok: false,
+      failure: "unavailable",
+      reason: "unavailable",
+    });
+    expect(cookies.writes).toEqual([]);
+  });
+
+  it.each([
+    ["an invalid email", { email: "not-an-email" }],
+    ["missing", {}],
+    ["oversized", { email: USER.email, pad: "x".repeat(5000) }],
+    ["not JSON", "email=a@b.test"],
+  ])("rejects %s with 400 before calling the backend", async (_name, body) => {
+    const client = fakeClient();
+    const response = await forgot(body, client);
+    expect(response.status).toBe(400);
+    expect(client.forgotPassword).not.toHaveBeenCalled();
+  });
+
+  it("rejects a cross-origin request with 403", async () => {
+    const client = fakeClient();
+    const request = post(
+      "/api/auth/forgot-password",
+      { email: USER.email },
+      { Origin: "https://evil.example" },
+    );
+    const response = await handleForgotPassword(request, deps(client));
+    expect(response.status).toBe(403);
+    expect(client.forgotPassword).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/auth/reset-password (A3)", () => {
+  const BODY = { otp: "012345", password: "Fixture1a" };
+  const withContext = (email = USER.email, createdAt = NOW, session?: string) => {
+    const cookies = jar(session);
+    writeResetContext(cookies.jar, RESET_KEY, email, createdAt);
+    cookies.writes.length = 0;
+    return cookies;
+  };
+  const reset = (body: unknown, client: BackendClient, cookies = withContext(), now = NOW) =>
+    handleResetPassword(post("/api/auth/reset-password", body), deps(client, cookies, now));
+  const ok = () => vi.fn(() => Promise.resolve({ message: "m" }));
+
+  it("200 → ok; email from the cookie; code kept as a string; context cleared; session untouched", async () => {
+    const client = fakeClient({ resetPassword: ok() });
+    const cookies = withContext(USER.email, NOW, "session-cookie-fixture");
+    const response = await reset({ ...BODY, email: "other@example.test" }, client, cookies);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await response.json()).toEqual({ ok: true });
+    expect(client.resetPassword).toHaveBeenCalledWith({
+      email: USER.email,
+      otp: "012345",
+      new_password: "Fixture1a",
+    });
+    expect(cookies.writes).toEqual([
+      expect.objectContaining({
+        name: RESET_COOKIE,
+        value: "",
+        options: expect.objectContaining({ maxAge: 0 }),
+      }),
+    ]);
+    expect(cookies.store.get(SESSION_COOKIE)).toBe("session-cookie-fixture");
+    expect(client.login).not.toHaveBeenCalled();
+  });
+
+  it("400 and 404 give byte-identical invalid-code responses; the context stays", async () => {
+    const bodies: string[] = [];
+    for (const error of [
+      new BackendError("bad-request", 400, "BAD_REQUEST"),
+      new BackendError("not-found", 404, "NOT_FOUND"),
+    ]) {
+      const cookies = withContext();
+      const client = fakeClient({ resetPassword: vi.fn(() => Promise.reject(error)) });
+      const response = await reset(BODY, client, cookies);
+      expect(response.status).toBe(200);
+      bodies.push(await response.text());
+      expect(cookies.writes).toEqual([]);
+    }
+    expect(JSON.parse(bodies[0] ?? "")).toEqual({
+      ok: false,
+      failure: "invalid-code",
+      reason: "otp-rejected",
+    });
+    expect(bodies[1]).toBe(bodies[0]);
+  });
+
+  it.each([
+    ["429 (attempt limit)", new BackendError("rate-limited", 429), "rate-limited", "rate-limited"],
+    [
+      "422 (password policy)",
+      new BackendError("validation", 422),
+      "password-rejected",
+      "password-rejected",
+    ],
+    ["500", new BackendError("server", 500), "unavailable", "unavailable"],
+    ["a network error", new BackendError("network", null), "unavailable", "unavailable"],
+    ["an unexpected body", new BackendError("unexpected", 200), "unavailable", "unavailable"],
+    ["a 401", new BackendError("unauthorized", 401), "unavailable", "unavailable"],
+  ])("%s → %s", async (_name, error, failure, reason) => {
+    const client = fakeClient({ resetPassword: vi.fn(() => Promise.reject(error)) });
+    const response = await reset(BODY, client);
+    expect(await response.json()).toEqual({ ok: false, failure, reason });
+  });
+
+  it.each([
+    ["5 digits", { ...BODY, otp: "01234" }],
+    ["7 digits", { ...BODY, otp: "0123456" }],
+    ["letters", { ...BODY, otp: "01a345" }],
+    ["Arabic-Indic digits", { ...BODY, otp: "٠١٢٣٤٥" }],
+    ["a number, not a string", { ...BODY, otp: 12345 }],
+    ["a short password", { ...BODY, password: "Ab1" }],
+    ["no password", { otp: "012345" }],
+    ["oversized", { ...BODY, pad: "x".repeat(5000) }],
+    ["not JSON", "otp=012345"],
+  ])("rejects %s with 400 before calling the backend", async (_name, body) => {
+    const client = fakeClient();
+    const response = await reset(body, client);
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      ok: false,
+      failure: "rejected",
+      reason: "invalid-input",
+    });
+    expect(client.resetPassword).not.toHaveBeenCalled();
+  });
+
+  it("rejects a cross-origin request with 403", async () => {
+    const client = fakeClient();
+    const request = post("/api/auth/reset-password", BODY, { "Sec-Fetch-Site": "cross-site" });
+    const response = await handleResetPassword(request, deps(client, withContext()));
+    expect(response.status).toBe(403);
+    expect(client.resetPassword).not.toHaveBeenCalled();
+  });
+
+  it("missing, expired, tampered or other-key contexts → no-context; nothing sent", async () => {
+    const client = fakeClient();
+    const expectNoContext = async (cookies: ReturnType<typeof jar>) =>
+      expect(await (await reset(BODY, client, cookies)).json()).toEqual({
+        ok: false,
+        failure: "no-context",
+        reason: "no-context",
+      });
+
+    await expectNoContext(jar());
+
+    const expired = withContext(USER.email, NOW - RESET_MAX_AGE_MS);
+    await expectNoContext(expired);
+    expect(expired.store.get(RESET_COOKIE)).toBe("");
+
+    const tampered = jar();
+    tampered.store.set(RESET_COOKIE, "v1.AAAA.BBBB");
+    await expectNoContext(tampered);
+
+    // A verification context (its own key) never opens as a reset context.
+    const verify = jar();
+    writeVerifyContext(verify.jar, VERIFY_KEY, USER.email, NOW);
+    verify.store.set(RESET_COOKIE, verify.store.get(VERIFY_COOKIE) ?? "");
+    await expectNoContext(verify);
+
+    expect(client.resetPassword).not.toHaveBeenCalled();
   });
 });

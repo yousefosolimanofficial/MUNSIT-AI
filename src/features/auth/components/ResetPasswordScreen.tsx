@@ -28,8 +28,9 @@ export async function ResetPasswordScreen({
   const t = await getTranslations("authentication");
 
   const unavailable = t("errors.unavailable.reset");
-  // Reset has banner copy for `unavailable` and `rejected`; the link failures are views. Any other
-  // failure fails closed with the "unavailable" wording: no message is invented (D-08-5).
+  // Banner copy for `unavailable`, `rejected`, `rate-limited` and `password-rejected`;
+  // `invalid-code` is the helper under the code boxes; the legacy link failures are views. Any
+  // other failure fails closed with the "unavailable" wording: no message is invented (D-08-5).
   const failures: Record<AuthFailure, string> = {
     unavailable,
     rejected: t("errors.failed.reset"),
@@ -37,11 +38,17 @@ export async function ResetPasswordScreen({
     "invalid-link": unavailable,
     "expired-link": unavailable,
     "email-not-verified": unavailable,
+    "rate-limited": t("errors.rateLimited"),
+    "invalid-code": t("errors.invalidCode"),
+    "password-rejected": t("validation.passwordRules"),
+    "no-context": unavailable,
   };
 
   const copy: ResetPasswordFormCopy = {
     heading: t("reset.heading"),
     description: t("reset.description"),
+    codeLabel: t("reset.codeLabel"),
+    boxLabel: t.raw("verify.boxLabel") as string,
     password: t("reset.password"),
     confirm: t("reset.confirm"),
     passwordPlaceholderHidden: t("placeholders.password"),

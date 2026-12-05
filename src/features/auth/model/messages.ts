@@ -30,5 +30,15 @@ export function failureMessageKey(operation: AuthOperation, failure: AuthFailure
       // Login only (Phase 21 A1). Other operations never receive it; if one did, it fails closed
       // with that operation's "unavailable" wording.
       return operation === "login" ? "errors.emailNotVerified" : `errors.unavailable.${operation}`;
+    case "rate-limited":
+      return "errors.rateLimited";
+    case "invalid-code":
+      return "errors.invalidCode";
+    case "password-rejected":
+      // The backend policy equals the UI rules (CONTRACT.md §2): the existing rules message.
+      return "validation.passwordRules";
+    case "no-context":
+      // Reset only: the page sends the user back to Forgot Password. Elsewhere it fails closed.
+      return `errors.unavailable.${operation}`;
   }
 }

@@ -20,7 +20,8 @@ import { CODE_BOX, FIELD_DEFAULT, FIELD_DISABLED, FIELD_ERROR } from "./auth-sty
  * - The boxes run left to right in both locales (`dir="ltr"`, contract §5). Arrow keys follow the
  *   physical direction: Left = previous box, Right = next box. Home and End jump to the first box and
  *   the first empty box.
- * - Focus never lands past the first empty box: focusing a later box moves focus back to it.
+ * - Focus never lands past the first empty box: focusing a later box moves focus back to it, and
+ *   those later boxes are out of the Tab order (`tabIndex=-1`), so Tab moves on to the next control.
  * - Typing a digit fills the box and moves on; non-digits are ignored. Backspace clears the box, or
  *   the previous one when the box is already empty. Delete clears the box.
  * - Paste: a value with at least `length` digits fills the whole code wherever it is pasted;
@@ -185,6 +186,9 @@ export function AuthCodeInput({
             spellCheck={false}
             value={char}
             disabled={disabled}
+            // Boxes past the first empty one are out of the Tab order, so Tab leaves the group
+            // instead of being sent back by the focus rule (no forward keyboard dead end).
+            tabIndex={index > firstEmptyIndex(value) ? -1 : undefined}
             aria-label={boxLabel(boxLabelTemplate, index + 1, length)}
             aria-invalid={hasError || undefined}
             data-auth-code-box={index}

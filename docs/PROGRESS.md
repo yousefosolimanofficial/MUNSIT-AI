@@ -23,8 +23,12 @@ Single resume point. A new session starts by reading this file, the latest phase
     - PR #101, Increment A0 (`6fc31ea`, from the verified head `8dfa4fe`): verification-context
       cookie (its own key, 24 h maximum, no sliding expiry) and `maskEmail()`. Server-only, and not
       called yet.
+    - PR #108, Increment A1 (`cb11582`, from the approved head `1b4c5f5`): Register → Verify Email
+      → Login through the development BFF. Status: **FRONTEND/BFF IMPLEMENTED — MOCK-TESTED** (not
+      live-tested, not production).
   - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619,
-    46622268567, 46764933219, 47208848109, 47231980855, 47259778499 and 47267312283).
+    46622268567, 46764933219, 47208848109, 47231980855, 47259778499, 47267312283 and
+    47570025881).
   - **Production stays blocked:** `AUTHENTICATION_AVAILABLE = false` and the BFF is disabled.
     Blockers: [ADR-005](decisions/ADR-005-auth-bff-sessions.md);
     backend list: [BACKEND-HANDOFF.md](api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md).
@@ -347,7 +351,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 18  | Favorites                           | Not started                                         |
 | 19  | My Folders                          | Not started                                         |
 | 20  | Profile & Settings                  | Not started                                         |
-| 21  | API integration                     | In progress (development only; A1 in review)        |
+| 21  | API integration                     | In progress (development only; A1 merged; A3 draft) |
 | 22  | Testing & hardening                 | Not started                                         |
 | 23  | Deployment preparation              | Not started                                         |
 
@@ -420,10 +424,37 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
+**2026-12-06:** Phase 21 Increment **A3** (Forgot → Reset Password with the emailed six-digit code,
+development BFF) is in a draft PR. Owner decision 2026-12-05: password recovery uses the backend's
+OTP model, and the backend contract (`abb0713`) is authoritative.
+
+- **BFF:** `POST /api/auth/forgot-password` `{ email }` and `POST /api/auth/reset-password`
+  `{ otp, password }`, with the email held in a sealed `HttpOnly` reset-context cookie
+  (`__Host-munsit_reset`; its own HKDF key; 15 minutes; never extended; cleared after a successful
+  reset). Same-origin JSON only, 4 KB cap, `no-store`, 404 in production. No session is created.
+- **Mapping:**
+  - Forgot: 200 and 404 → the same `{ ok: true }`; 429 → rate-limited; anything else →
+    unavailable.
+  - Reset: 400 and 404 → the same invalid-code response; 429 → rate-limited; 422 → the existing
+    password-rules message; anything else → unavailable.
+- **UI:**
+  - Forgot uses the owner's privacy wording and continues to Reset.
+  - Reset adds the existing code boxes above the password fields. It returns to Forgot when the
+    context is missing and shows the Updated view on success (no automatic sign-in).
+  - The Invalid link and Expired link views are kept for the development preview only.
+  - Shared `AuthCodeInput` keyboard fix (also used by Verify Email): with a partial code, Tab now
+    leaves the code group instead of being sent back to the first empty box.
+- **Remaining backend risk (B-9):** the backend still answers 404 for an unknown email, and response
+  timing may differ. The BFF hides the difference from the browser response only; it does not
+  remove account enumeration at the backend.
+- **Status:** mock-tested only (no live backend). The layout change needs owner visual approval
+  before merge. `AUTHENTICATION_AVAILABLE = false`; Phase 21 stays IN PROGRESS. A2 (Resend) stays
+  blocked on its backend contract.
+
 **2026-12-05:** Authentication Completion Sprint (owner decision): Authentication is the main
 workstream; new Dashboard work in the main workstream is paused (Mariam's packages continue).
-Phase 21 Increment **A1** (Register → Verify Email → Login, development BFF) is in a draft PR,
-built on the owner-confirmed interim backend contract (six-digit string OTP, 10-minute expiry,
+Phase 21 Increment **A1** (Register → Verify Email → Login, development BFF) merged as PR #108
+(`cb11582`; post-merge CI 47570025881 passed), built on the owner-confirmed interim backend contract (six-digit string OTP, 10-minute expiry,
 429 after five wrong attempts, Login 403 = unverified, Verify 200 = verified or already verified).
 
 - **Implemented:**

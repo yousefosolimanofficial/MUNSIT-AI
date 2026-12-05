@@ -27,6 +27,8 @@ type Route = {
   fields: readonly (readonly [label: string, value: string])[];
   /** The password field that owns the first show/hide toggle, if any. */
   password?: string;
+  /** Phase 21 A3: the reset code, typed into the first code box (focus moves box to box). */
+  code?: string;
   unavailable: string;
 };
 
@@ -66,6 +68,7 @@ const ROUTES: readonly Route[] = [
     path: "/reset-password",
     form: "reset",
     heading: arAuth.reset.heading,
+    code: "012345",
     fields: [
       [arAuth.reset.password, PASSWORD],
       [arAuth.reset.confirm, PASSWORD],
@@ -103,6 +106,11 @@ test.describe("Auth smoke · cross-browser", () => {
       }
 
       // Keyboard only: focus each field, type, then Enter in the last one submits the form.
+      if (route.code) {
+        await page.locator("[data-auth-code-box]").first().focus();
+        await page.keyboard.type(route.code);
+        await expect(page.locator("[data-auth-code-box]").last()).toHaveValue("5");
+      }
       for (const [label, value] of route.fields) {
         await field(page, label).focus();
         await page.keyboard.type(value);
