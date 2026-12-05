@@ -1,10 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ROUTES } from "@/i18n/routes";
+import type { VerifyEmailOutcome } from "@/types/auth";
 
 import { emptyCode, isCodeComplete, firstEmptyIndex } from "../model/verify-code";
 import { forgotPasswordSchema, type ForgotPasswordValidationKey } from "../schemas/forgot-password";
@@ -19,24 +20,26 @@ import { AuthTextLink } from "./AuthTextLink";
 import { TEXT_LINK } from "./auth-styles";
 
 /*
- * Verify Email (Phase 21, Increment C: UI only; contract docs/phases/phase-21-verify-email-contract.md,
- * design-values §17.8, owner decisions D-1…D-7). "UI-complete, not functional".
+ * Verify Email (Phase 21, Increment C UI; Increment A1 verify; contract
+ * docs/phases/phase-21-verify-email-contract.md, design-values §17.8, owner decisions D-1…D-7).
  *
- * NO backend call exists here. Until Increment A1 adds the verify and resend routes, every
- * backend-dependent action ends in the approved "unavailable" message and nothing else:
  * - Verify: with an incomplete code it only moves focus to the first empty box (no message is
- *   invented); with a complete code it shows "تأكيد البريد الإلكتروني غير متاح حاليًا.".
- * - Resend code, and the fallback email form: the same "unavailable" message.
- * Nothing is sent, stored or logged, and no success is ever produced at runtime. The verifying,
- * invalid, rate-limit, resend-result and success looks are reachable only through the
- * development preview (`preview`, `/dev/auth/verify-email`, 404 in production).
+ *   invented). With a complete code it calls `onVerify` (the development BFF, A1) and shows
+ *   Verifying, then success, "invalid or expired", rate limit, unavailable, or the fallback form
+ *   when the verification context is gone. Without `onVerify` (production; the BFF disabled) it
+ *   shows "تأكيد البريد الإلكتروني غير متاح حاليًا." and never succeeds.
+ * - Resend code, and the fallback email form: still the "unavailable" message (A2, blocked on the
+ *   backend resend contract). Nothing is stored or logged here.
+ * The resend-result look stays reachable only through the development preview (`preview`,
+ * `/dev/auth/verify-email`, 404 in production).
  *
  * Views:
  * - `code` (a masked email is available): the body with the masked email in an LTR isolate, the code
  *   boxes, Verify, then the footer links "Resend code" and "Use a different email".
  * - `fallback` (no verification context, or "Use a different email"): the owner fallback text, the
  *   email field and the resend action, with a link back to Login.
- * - `success` (preview only): the result view with the Login action.
+ * - `success` (after a verified code, or the preview): the result view with the Login action. The
+ *   user is not signed in (EV-9).
  */
 
 export type VerifyEmailStatus =
@@ -78,6 +81,11 @@ export interface VerifyEmailFormProps {
   maskedEmail: string | null;
   codeLength: number;
   preview?: VerifyEmailPreview;
+  /**
+   * Submits the complete code (Phase 21 A1: the development BFF only, never in production). Without
+   * it, Verify ends in "unavailable", as in Increment C.
+   */
+  onVerify?: (otp: string) => Promise<VerifyEmailOutcome>;
 }
 
 function isValidationKey(
@@ -87,7 +95,13 @@ function isValidationKey(
   return key !== undefined && Object.hasOwn(copy.validation, key);
 }
 
-export function VerifyEmailForm({ copy, maskedEmail, codeLength, preview }: VerifyEmailFormProps) {
+export function VerifyEmailForm({
+  copy,
+  maskedEmail,
+  codeLength,
+  preview,
+  onVerify,
+}: VerifyEmailFormProps) {
   const canShowCode = maskedEmail !== null && copy.body !== null;
   const [view, setView] = useState<VerifyEmailView>(() => {
     const wanted = preview?.view ?? "code";
@@ -97,6 +111,7 @@ export function VerifyEmailForm({ copy, maskedEmail, codeLength, preview }: Veri
   const [code, setCode] = useState<string[]>(() =>
     preview?.code && preview.code.length === codeLength ? [...preview.code] : emptyCode(codeLength),
   );
+  const inFlight = useRef(false);
   const baseId = useId();
   const headingId = `${baseId}-heading`;
   const resultHeadingId = `${baseId}-result-heading`;
@@ -136,8 +151,8 @@ export function VerifyEmailForm({ copy, maskedEmail, codeLength, preview }: Veri
 
   const verifying = status === "verifying";
 
-  const verify = () => {
-    if (verifying) return;
+  const verify = async () => {
+    if (verifying || inFlight.current) return;
     if (!isCodeComplete(code)) {
       document
         .querySelector<HTMLInputElement>(
@@ -146,8 +161,33 @@ export function VerifyEmailForm({ copy, maskedEmail, codeLength, preview }: Veri
         ?.focus();
       return;
     }
-    // Increment A1 replaces this with the BFF call. Until then: unavailable, never success.
-    setStatus("unavailable");
+    if (!onVerify) {
+      // No BFF (production, or the BFF disabled): unavailable, never success.
+      setStatus("unavailable");
+      return;
+    }
+    inFlight.current = true;
+    setStatus("verifying");
+    let outcome: VerifyEmailOutcome;
+    try {
+      // The code stays a string: leading zeroes are part of it.
+      outcome = await onVerify(code.join(""));
+    } catch {
+      outcome = "unavailable";
+    } finally {
+      inFlight.current = false;
+    }
+    if (outcome === "verified") {
+      setStatus("idle");
+      setView("success");
+    } else if (outcome === "no-context") {
+      setStatus("idle");
+      setView("fallback");
+    } else if (outcome === "invalid-code") {
+      setStatus("invalid");
+    } else {
+      setStatus(outcome);
+    }
   };
 
   const description = (
@@ -206,7 +246,7 @@ export function VerifyEmailForm({ copy, maskedEmail, codeLength, preview }: Veri
         data-verify-form={baseId}
         onSubmit={(event) => {
           event.preventDefault();
-          verify();
+          void verify();
         }}
         className="flex flex-col gap-7"
       >

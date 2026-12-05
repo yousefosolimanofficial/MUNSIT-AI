@@ -4,6 +4,7 @@ import type { AuthFailure } from "@/types/auth";
 import type { BackendUserResponse } from "@/types/backend";
 
 import { BackendError, type BackendClient } from "../backend/client";
+import type { CookieJar, CookieOptions } from "./cookies";
 import { seal, unseal } from "./seal";
 import {
   SESSION_COOKIE,
@@ -16,6 +17,7 @@ import {
   refreshSession,
   type SessionData,
 } from "./session";
+import { clearVerifyContext, readVerifyContext, writeVerifyContext } from "./verify-context";
 
 /*
  * Authentication BFF request handlers (ADR-005). Framework-free: the route handlers in
@@ -26,24 +28,14 @@ import {
  * (the UI's existing states) and a stable `reason` for diagnostics and future UI.
  */
 
-export interface CookieOptions {
-  readonly httpOnly: true;
-  readonly secure: true;
-  readonly sameSite: "lax";
-  readonly path: "/";
-  readonly maxAge: number;
-}
-
-/** The subset of Next's cookie store the BFF uses. */
-export interface CookieJar {
-  get(name: string): string | undefined;
-  set(name: string, value: string, options: CookieOptions): void;
-}
+export type { CookieJar, CookieOptions } from "./cookies";
 
 export interface BffDeps {
   readonly client: BackendClient;
   readonly cookies: CookieJar;
   readonly key: Buffer;
+  /** The verification-context key (`deriveVerifyKey`), never the session key. */
+  readonly verifyKey: Buffer;
   /** The app's public origin; POSTs from any other origin are rejected. */
   readonly publicOrigin: string;
   readonly now?: () => number;
@@ -57,7 +49,15 @@ export type BffReason =
   | "email-exists"
   | "email-unverified"
   | "rate-limited"
-  | "unavailable";
+  | "unavailable"
+  /** Verify Email: no readable verification context (the page shows the fallback form). */
+  | "no-context"
+  /** Verify Email: the code was rejected and the backend gave no distinct reason (today's 400). */
+  | "otp-rejected"
+  /** Verify Email, planned distinct codes (or an unknown email, which must look the same). */
+  | "otp-invalid"
+  | "otp-expired"
+  | "otp-not-requested";
 
 export type BffResult =
   | { readonly ok: true }
@@ -151,6 +151,11 @@ const loginInput = z.object({
   password: z.string().min(1).max(128),
 });
 
+/** Exactly six ASCII digits as a string (interim contract): leading zeroes are kept. */
+const verifyInput = z.object({
+  otp: z.string().regex(/^[0-9]{6}$/),
+});
+
 const registerInput = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.email().max(254),
@@ -181,11 +186,18 @@ export async function handleLogin(request: Request, deps: BffDeps): Promise<Resp
     const user = await deps.client.me(token.access_token);
     // A fresh cookie replaces any earlier session (no session fixation).
     writeSession(deps, createSession(token, user, now), now);
+    clearVerifyContext(deps.cookies);
     return respond({ ok: true } satisfies BffResult);
   } catch (error) {
     if (error instanceof BackendError) {
       if (error.kind === "unauthorized") return fail("invalid-credentials", "invalid-credentials");
-      if (error.kind === "forbidden") return fail("rejected", "email-not-verified");
+      // 403 means "email not verified": `FORBIDDEN` today, `EMAIL_NOT_VERIFIED` planned. The backend
+      // answers it only after the password matched, so it reveals nothing to a stranger. The status
+      // and the code decide; the message text is never read.
+      if (error.kind === "forbidden" && isUnverifiedCode(error.code)) {
+        writeVerifyContext(deps.cookies, deps.verifyKey, parsed.data.email, now);
+        return fail("email-not-verified", "email-not-verified");
+      }
       if (error.kind === "validation") return fail("rejected", "invalid-input");
     }
     return infrastructure(error);
@@ -198,14 +210,19 @@ export async function handleRegister(request: Request, deps: BffDeps): Promise<R
   }
   const parsed = registerInput.safeParse(await readJson(request));
   if (!parsed.success) return fail("rejected", "invalid-input", 400);
+  const now = (deps.now ?? Date.now)();
 
   try {
     // Registration creates an unverified account and emails an OTP; it never signs in.
-    await deps.client.register({
+    const registered = await deps.client.register({
       full_name: parsed.data.name,
       email: parsed.data.email,
       password: parsed.data.password,
     });
+    // Remembers the email for Verify Email (EV-7, EV-10), as the backend stored it when usable.
+    if (!writeVerifyContext(deps.cookies, deps.verifyKey, registered.email, now)) {
+      writeVerifyContext(deps.cookies, deps.verifyKey, parsed.data.email, now);
+    }
     return respond({ ok: true } satisfies BffResult);
   } catch (error) {
     if (error instanceof BackendError) {
@@ -214,6 +231,56 @@ export async function handleRegister(request: Request, deps: BffDeps): Promise<R
       if (error.kind === "validation") return fail("rejected", "invalid-input");
     }
     return infrastructure(error);
+  }
+}
+
+/** Login 403 codes that mean "email not verified". No code (unrecognised envelope) also counts. */
+function isUnverifiedCode(code: BackendError["code"]): boolean {
+  return code === null || code === "FORBIDDEN" || code === "EMAIL_NOT_VERIFIED";
+}
+
+/** Verify Email rejections, from the status and the error code only (never the message text). */
+function otpRejection(error: BackendError): BffReason | null {
+  if (error.kind === "rate-limited" || error.code === "OTP_ATTEMPTS_EXCEEDED")
+    return "rate-limited";
+  // Today an unknown email is a 404; the planned contract makes it 400 `OTP_INVALID`. Both look
+  // like a wrong code, so the response never reveals whether an account exists.
+  if (error.kind === "not-found") return "otp-invalid";
+  if (error.kind !== "bad-request" && error.kind !== "validation") return null;
+  if (error.code === "OTP_INVALID") return "otp-invalid";
+  if (error.code === "OTP_EXPIRED") return "otp-expired";
+  if (error.code === "OTP_NOT_REQUESTED") return "otp-not-requested";
+  // Today's ambiguous 400 `BAD_REQUEST` (wrong or expired code), or a 422 on the code.
+  return "otp-rejected";
+}
+
+/**
+ * `POST /api/auth/verify-email` `{ otp }` (Phase 21 A1; contract §7). The email comes only from the
+ * sealed verification-context cookie, never from the request. 200 → the context is cleared and the
+ * user signs in separately (EV-9: no session is created here). The session cookie is never touched.
+ */
+export async function handleVerifyEmail(request: Request, deps: BffDeps): Promise<Response> {
+  if (!isSameOriginJsonPost(request, deps.publicOrigin)) {
+    return fail("rejected", "invalid-request", 403);
+  }
+  const parsed = verifyInput.safeParse(await readJson(request));
+  if (!parsed.success) return fail("rejected", "invalid-input", 400);
+  const now = (deps.now ?? Date.now)();
+
+  const context = readVerifyContext(deps.cookies, deps.verifyKey, now);
+  if (!context) return fail("rejected", "no-context");
+
+  try {
+    // 200 means verified or already verified (interim contract).
+    await deps.client.verifyEmail({ email: context.email, otp: parsed.data.otp });
+    clearVerifyContext(deps.cookies);
+    return respond({ ok: true } satisfies BffResult);
+  } catch (error) {
+    if (error instanceof BackendError) {
+      const reason = otpRejection(error);
+      if (reason) return fail("rejected", reason);
+    }
+    return fail("unavailable", "unavailable");
   }
 }
 

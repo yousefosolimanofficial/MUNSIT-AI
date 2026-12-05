@@ -36,6 +36,7 @@ export async function ResetPasswordScreen({
     "invalid-credentials": unavailable,
     "invalid-link": unavailable,
     "expired-link": unavailable,
+    "email-not-verified": unavailable,
   };
 
   const copy: ResetPasswordFormCopy = {

@@ -18,9 +18,8 @@ import { isAuthBffEnabled } from "./bff";
  * - Reads `__Host-munsit_verify` on the server, unseals it with its own key and returns only the
  *   masked string: the full email never reaches the browser.
  * - Read-only: a Server Component cannot write cookies, so an invalid or expired cookie is treated as
- *   absent here and cleared later by the Increment A1 routes.
- * - Nothing sets this cookie until Increment A1 (Register and Login hooks), so in practice the page
- *   shows the fallback form today.
+ *   absent here and cleared by the next BFF verify request (A1).
+ * - Set by the BFF on Register 201 and Login 403 (A1).
  */
 export async function readMaskedVerifyEmail(): Promise<string | null> {
   if (!isAuthBffEnabled()) return null;

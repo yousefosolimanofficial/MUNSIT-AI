@@ -17,7 +17,21 @@ export type AuthFailure =
   /** The password-reset link is invalid or already used. */
   | "invalid-link"
   /** The password-reset link has expired. */
-  | "expired-link";
+  | "expired-link"
+  /** Sign-in refused because the email is not verified yet (Phase 21 A1, EV-8). */
+  | "email-not-verified";
+
+/**
+ * Result of submitting a verification code (Phase 21 A1). Invalid, expired and "not requested"
+ * codes share one state: the approved copy covers them together and no other text is invented.
+ */
+export type VerifyEmailOutcome =
+  | "verified"
+  | "invalid-code"
+  | "rate-limited"
+  /** No usable verification context: the page shows the fallback form. */
+  | "no-context"
+  | "unavailable";
 
 export type AuthResult =
   { readonly ok: true } | { readonly ok: false; readonly failure: AuthFailure };

@@ -42,6 +42,8 @@ export interface LoginFormCopy {
   forgot: string;
   submit: string;
   submitting: string;
+  /** Link to Verify Email under the "email not verified" message (Phase 21 A1, EV-8). */
+  verifyEmail: string;
   validation: Record<LoginValidationKey, string>;
   /** Form-level message per adapter failure (resolved by the screen). */
   failures: Record<AuthFailure, string>;
@@ -153,6 +155,12 @@ export function LoginForm({
         </div>
       </div>
       <AuthErrorBanner id={bannerId} message={failure ? copy.failures[failure] : null} />
+      {failure === "email-not-verified" ? (
+        // EV-8: the BFF has stored the email in the verification context; the link continues there.
+        <p className="-mt-4 flex justify-start" data-login-verify-link="">
+          <AuthTextLink href={ROUTES["auth.verifyEmail"]}>{copy.verifyEmail}</AuthTextLink>
+        </p>
+      ) : null}
       <AuthSubmitButton loading={isSubmitting} loadingLabel={copy.submitting}>
         {copy.submit}
       </AuthSubmitButton>

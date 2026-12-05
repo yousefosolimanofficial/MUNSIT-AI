@@ -32,6 +32,7 @@ export async function ForgotPasswordScreen({
     "invalid-credentials": unavailable,
     "invalid-link": unavailable,
     "expired-link": unavailable,
+    "email-not-verified": unavailable,
   };
 
   const copy: ForgotPasswordFormCopy = {

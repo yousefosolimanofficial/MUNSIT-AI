@@ -38,6 +38,8 @@ export async function LoginScreen({
     rejected: unavailable,
     "invalid-link": unavailable,
     "expired-link": unavailable,
+    // Phase 21 A1 (EV-8): only the development BFF produces it, from a backend 403.
+    "email-not-verified": t("errors.emailNotVerified"),
   };
 
   const copy: LoginFormCopy = {
@@ -50,6 +52,7 @@ export async function LoginScreen({
     forgot: t("login.forgot"),
     submit: t("login.submit"),
     submitting: t("login.submitting"),
+    verifyEmail: t("login.verifyEmail"),
     validation: {
       "validation.emailRequired": t("validation.emailRequired"),
       "validation.emailInvalid": t("validation.emailInvalid"),

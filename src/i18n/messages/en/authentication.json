@@ -36,7 +36,8 @@
     "submit": "Sign in",
     "submitting": "Signing in...",
     "noAccount": "Don't have an account yet?",
-    "register": "Create an account"
+    "register": "Create an account",
+    "verifyEmail": "Verify email"
   },
   "register": {
     "heading": "Start your journey with Munsit",
@@ -123,6 +124,7 @@
   },
   "errors": {
     "invalidCredentials": "The email or password is incorrect. Try again.",
+    "emailNotVerified": "Your email isn't verified yet. Verify it to sign in.",
     "failed": {
       "register": "We couldn't create your account. Try again.",
       "forgot": "We couldn't send the reset link. Try again.",

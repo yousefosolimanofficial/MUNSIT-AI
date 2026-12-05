@@ -36,6 +36,7 @@ const COPY: LoginFormCopy = {
   forgot: arAuth.login.forgot,
   submit: arAuth.login.submit,
   submitting: arAuth.login.submitting,
+  verifyEmail: arAuth.login.verifyEmail,
   validation: {
     "validation.emailRequired": arAuth.validation.emailRequired,
     "validation.emailInvalid": arAuth.validation.emailInvalid,
@@ -47,6 +48,7 @@ const COPY: LoginFormCopy = {
     rejected: UNAVAILABLE,
     "invalid-link": UNAVAILABLE,
     "expired-link": UNAVAILABLE,
+    "email-not-verified": arAuth.errors.emailNotVerified,
   },
 };
 
@@ -268,6 +270,35 @@ describe("LoginForm", () => {
     await bad.user.click(bad.submit);
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(onFailed).not.toHaveBeenCalled();
+  });
+
+  it("email-not-verified (A1, EV-8): the approved message and a link to Verify Email, fields not marked", async () => {
+    const onSignedIn = vi.fn();
+    const { user, email, password, submit, view } = renderForm(
+      adapterWith(() => Promise.resolve({ ok: false, failure: "email-not-verified" })),
+      onSignedIn,
+    );
+    await user.type(email, "ahmed@example.com");
+    await user.type(password, "x");
+    await user.click(submit);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe(arAuth.errors.emailNotVerified);
+    const link = screen.getByRole("link", { name: arAuth.login.verifyEmail });
+    expect(link.getAttribute("href")).toContain("/verify-email");
+    expect(email.getAttribute("aria-invalid")).not.toBe("true");
+    expect(onSignedIn).not.toHaveBeenCalled();
+    expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
+  });
+
+  it("no Verify Email link for other failures", async () => {
+    const { user, email, password, submit } = renderForm(
+      adapterWith(() => Promise.resolve({ ok: false, failure: "invalid-credentials" })),
+    );
+    await user.type(email, "ahmed@example.com");
+    await user.type(password, "x");
+    await user.click(submit);
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("link", { name: arAuth.login.verifyEmail })).toBeNull();
   });
 
   it("has no axe violations in Default and with errors", async () => {

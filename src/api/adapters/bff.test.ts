@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createBffAuthAdapter, getSessionView, signOut } from "./bff";
+import { createBffAuthAdapter, getSessionView, signOut, verifyEmail } from "./bff";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -147,5 +147,66 @@ describe("getSessionView (browser, display only)", () => {
       response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
     );
     await expect(getSessionView(fetchMock as unknown as typeof fetch)).resolves.toBeNull();
+  });
+});
+
+describe("verifyEmail (browser, Phase 21 A1)", () => {
+  const call = async (response: Response | Error, otp = "012345") => {
+    const fetchMock = vi.fn(() =>
+      response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
+    );
+    const outcome = await verifyEmail(otp, fetchMock as unknown as typeof fetch);
+    return { outcome, fetchMock };
+  };
+
+  it("same-origin JSON POST of { otp } only, as a string with leading zeroes", async () => {
+    const { outcome, fetchMock } = await call(json(200, { ok: true }), "000123");
+    expect(outcome).toBe("verified");
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/auth/verify-email");
+    expect(init).toMatchObject({
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+    });
+    expect(String(init.body)).toBe('{"otp":"000123"}');
+  });
+
+  it.each([
+    ["otp-rejected", "invalid-code"],
+    ["otp-invalid", "invalid-code"],
+    ["otp-expired", "invalid-code"],
+    ["otp-not-requested", "invalid-code"],
+    ["rate-limited", "rate-limited"],
+    ["no-context", "no-context"],
+    ["unavailable", "unavailable"],
+    ["something-new", "unavailable"],
+  ])("reason %s → %s", async (reason, expected) => {
+    const failure = reason === "unavailable" ? "unavailable" : "rejected";
+    const { outcome } = await call(json(200, { ok: false, failure, reason }));
+    expect(outcome).toBe(expected);
+  });
+
+  it("400 invalid-input → invalid-code", async () => {
+    const { outcome } = await call(
+      json(400, { ok: false, failure: "rejected", reason: "invalid-input" }),
+    );
+    expect(outcome).toBe("invalid-code");
+  });
+
+  it.each([
+    ["404 (BFF disabled)", new Response(null, { status: 404 })],
+    [
+      "403 (CSRF rejected)",
+      json(403, { ok: false, failure: "rejected", reason: "invalid-request" }),
+    ],
+    ["500", json(500, { ok: true })],
+    ["non-JSON 200", new Response("<html>", { status: 200 })],
+    ["200 with an unexpected body", json(200, { ok: "yes" })],
+    ["network error", new TypeError("failed")],
+  ])("%s → unavailable, never verified", async (_name, response) => {
+    const { outcome } = await call(response);
+    expect(outcome).toBe("unavailable");
   });
 });

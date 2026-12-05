@@ -108,6 +108,14 @@ export const BACKEND_ERROR_CODES = [
   "INTERNAL_SERVER_ERROR",
   "VALIDATION_ERROR",
   "API_ERROR",
+  // Planned distinct codes (interim contract confirmed by the owner, 2026-12-05). NOT assumed to be
+  // deployed: they are only recognised when a response carries them, and every caller also handles
+  // the current generic codes above.
+  "EMAIL_NOT_VERIFIED",
+  "OTP_INVALID",
+  "OTP_EXPIRED",
+  "OTP_NOT_REQUESTED",
+  "OTP_ATTEMPTS_EXCEEDED",
 ] as const;
 export type BackendErrorCode = (typeof BACKEND_ERROR_CODES)[number];
 

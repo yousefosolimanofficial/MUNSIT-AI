@@ -52,6 +52,7 @@ const COPY: ForgotPasswordFormCopy = {
     "invalid-credentials": UNAVAILABLE,
     "invalid-link": UNAVAILABLE,
     "expired-link": UNAVAILABLE,
+    "email-not-verified": UNAVAILABLE,
   },
 };
 

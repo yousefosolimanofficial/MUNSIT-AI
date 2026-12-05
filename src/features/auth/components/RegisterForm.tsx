@@ -74,6 +74,11 @@ export interface RegisterFormProps {
   copy: RegisterFormCopy;
   /** Defaults to the fail-closed placeholder. Only the development preview passes a fixture. */
   adapter?: AuthAdapter;
+  /**
+   * Called once after a successful registration instead of showing the Success view (Phase 21
+   * development BFF wiring only: it navigates to Verify Email). The placeholder never succeeds.
+   */
+  onRegistered?: () => void;
 }
 
 type Outcome = "idle" | "unavailable" | "rejected" | "success";
@@ -82,7 +87,11 @@ function outcomeOf(failure: AuthFailure): Outcome {
   return failure === "rejected" ? "rejected" : "unavailable";
 }
 
-export function RegisterForm({ copy, adapter = placeholderAuthAdapter }: RegisterFormProps) {
+export function RegisterForm({
+  copy,
+  adapter = placeholderAuthAdapter,
+  onRegistered,
+}: RegisterFormProps) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>("idle");
@@ -135,7 +144,10 @@ export function RegisterForm({ copy, adapter = placeholderAuthAdapter }: Registe
     setOutcome("idle");
     try {
       const result = await adapter.register({ name, email, password: value });
-      setOutcome(result.ok ? "success" : outcomeOf(result.failure));
+      // Phase 21 A1 (EV-7, EV-14): with the development BFF, success continues to Verify Email and
+      // the standalone Success view is not shown.
+      if (result.ok && onRegistered) onRegistered();
+      else setOutcome(result.ok ? "success" : outcomeOf(result.failure));
     } catch {
       // Fail closed: an unexpected adapter error is shown as "unavailable", never as success.
       setOutcome("unavailable");
