@@ -1,7 +1,9 @@
 import { getTranslations } from "next-intl/server";
 
 import type { DashboardHomeState } from "../model/home-state";
+import type { ProgressSummaryState } from "../model/progress-summary";
 import { FirstTimeState } from "./FirstTimeState";
+import { ProgressSummary } from "./ProgressSummary";
 import { QuickActions } from "./QuickActions";
 import { UnavailableNotice } from "./UnavailableNotice";
 import { WelcomeHero } from "./WelcomeHero";
@@ -16,6 +18,9 @@ import { WelcomeHero } from "./WelcomeHero";
  *   - `unavailable` (owner decisions D1-3, D1-4): the neutral subtitle, which claims no progress,
  *     and the non-blocking data-unavailable notice below the Hero row.
  *   - `default` (confirmed data, and the isolated preview): the Figma progress subtitle.
+ * - Progress Summary (D3): rendered only when `progress` is given. The production route passes
+ *   none (no statistics contract), so it shows no numbers; the development fixture passes the
+ *   labelled sample, loading and unavailable states. Never shown with First-Time.
  * - `first-time`: the full-width Welcome Hero with the First-Time subtitle, then the First-Time
  *   Empty State (Figma `2482:1599` / `2482:2146` / `2482:2677`: no Quick Actions or Motivation Card).
  *
@@ -28,12 +33,19 @@ export interface DashboardHomeProps {
   sessionEnabled: boolean;
   /** Development fixture only. */
   previewName?: string;
+  /** Progress Summary state from a data source. Omitted in production until a contract exists. */
+  progress?: ProgressSummaryState;
 }
 
 const STACK = "flex flex-col gap-[20px] rail:gap-[24px]";
 const HERO_ROW = "flex flex-col gap-[20px] xl:flex-row";
 
-export async function DashboardHome({ state, sessionEnabled, previewName }: DashboardHomeProps) {
+export async function DashboardHome({
+  state,
+  sessionEnabled,
+  previewName,
+  progress,
+}: DashboardHomeProps) {
   const t = await getTranslations("dashboard");
   const firstTime = state === "first-time";
   const unavailable = state === "unavailable";
@@ -83,6 +95,21 @@ export async function DashboardHome({ state, sessionEnabled, previewName }: Dash
         />
       </div>
       {unavailable ? <UnavailableNotice message={t("unavailableNotice")} /> : null}
+      {progress ? (
+        <ProgressSummary
+          state={progress}
+          copy={{
+            title: t("progress.title"),
+            labels: {
+              lecturesStudied: t("progress.labels.lecturesStudied"),
+              quizAverage: t("progress.labels.quizAverage"),
+              aiQuestions: t("progress.labels.aiQuestions"),
+              weakPoints: t("progress.labels.weakPoints"),
+            },
+            unavailable: t("unavailableNotice"),
+          }}
+        />
+      ) : null}
     </div>
   );
 }

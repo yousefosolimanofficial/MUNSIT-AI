@@ -23,5 +23,14 @@
     "addFirst": "Add first lecture",
     "record": "Record a live lecture",
     "footnote": "You can upload an audio recording or a PDF file"
+  },
+  "progress": {
+    "title": "Your progress summary",
+    "labels": {
+      "lecturesStudied": "Lectures studied",
+      "quizAverage": "Average quiz score",
+      "aiQuestions": "Questions asked to the AI",
+      "weakPoints": "Weak points to review"
+    }
   }
 }

@@ -1283,3 +1283,24 @@ bottom navigation) is the Phase 05 shell, unchanged.
 **Image (provisional).** The MUNSIT AI Figma connection has no edit access, so the 1264 × 848 source
 could not be exported. `public/images/dashboard/welcome-student.png` is Figma's 340 × 222 render of
 `2217:173`. It is exact at 1×; the original replaces it when exported.
+
+**D3 — Progress Summary and Statistic Card (read-only Figma, 2026-12-06).** Section
+`2219:149` / `2224:475` / `2238:823`; component set `Statistic Card` `2210:187`.
+
+- Section: header "ملخص تقدمك" (`Dashboard/Title M`), then the Stat Cards, gap 14.
+- Grid: Desktop one row of four, gap 20 (275 wide at 1440); Tablet 2 × 2, gap 20 (314 × 144);
+  Mobile 2 × 2, gap 12 (169 wide). Cards align to the top and grow with a wrapped label (Mobile
+  166). Each instance is 144 high: a 4 top padding reserves the Hover lift.
+- `State=Default` card: Obsidian 88%, 1px Sky 12%, radius 18 (local constant), padding 16,
+  column gap 10.
+- Top Row (justify-between): Icon Tile 40, radius 12, Sky 12% (Coral 12% for weak points), icon 20
+  (`book`, `target`, `message`, `alert`); Delta Chip px 8, py 3, radius 8, tone 12% with
+  `Dashboard/Caption` in the tone (Success Green, Info Blue, Coral Pulse).
+- Text Stack: value `Dashboard/Stat` (primary), label `Dashboard/Body` (secondary).
+- `State=Hover`: lift 4, Graphite 95%, 1px Sky 42%, shadow 0 8 24 Sky 16%. Implemented as a
+  decorative hover (the card is static); no lift or transition under reduced motion.
+- `State=Intro` draws the same as Default; no entry animation is implemented.
+- Loading: skeleton blocks inside the same card at the loaded geometry (tile 40, chip 72 × 24,
+  value 48 × 24 in its 34 line, label 70% in its 22 line).
+- Unavailable: the D1-4 look (surface Card with the ErrorCard `section` layout) and the approved
+  unavailable message. No loading copy exists; the busy region is labelled by the section title.

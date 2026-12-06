@@ -33,9 +33,17 @@ Single resume point. A new session starts by reading this file, the latest phase
       outage and refresh hardening, the bfcache safeguard and the built-app BFF suite. Status:
       **FRONTEND IMPLEMENTED — MOCK-TESTED** (not live-tested, not production-ready). B-3 and B-4
       stay open.
+    - PR #111, Increment A5 (`2b8ffa6`, from the owner-approved head `af912c1`): full mocked
+      Authentication journeys on the built app (tests only). Status: **IMPLEMENTED — MOCK-TESTED**.
+  - **Status (owner, 2026-12-06):** A1, A3, A4 and A5 COMPLETE (mock-tested). A2 (Resend
+    Verification) BLOCKED. Live integration BLOCKED. Production readiness BLOCKED. Authentication
+    is **FRONTEND-COMPLETE within the confirmed contract, NOT production-ready**. Phase 21 stays
+    IN PROGRESS (not closed). Open: B-3, B-4, B-9, A2, the planned OTP codes, an HTTPS backend,
+    Swagger, test accounts and test OTP access, and real Safari/WebKit HTTPS validation. No new
+    Authentication PR without a confirmed requirement or a real defect.
   - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619,
-    46622268567, 46764933219, 47208848109, 47231980855, 47259778499, 47267312283, 47570025881
-    and 47588584817).
+    46622268567, 46764933219, 47208848109, 47231980855, 47259778499, 47267312283, 47570025881,
+    47588584817, 47599654724 and 47603662422).
   - **Production stays blocked:** `AUTHENTICATION_AVAILABLE = false` and the BFF is disabled.
     Blockers: [ADR-005](decisions/ADR-005-auth-bff-sessions.md);
     backend list: [BACKEND-HANDOFF.md](api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md).
@@ -346,7 +354,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 06  | Shared states & overlay/guard infra | Done (CLOSED 2026-11-19; production QA outstanding) |
 | 07  | Landing Page                        | In progress (Increment 0 complete)                  |
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)    |
-| 09  | Dashboard                           | Not started                                         |
+| 09  | Dashboard                           | In progress (D1 merged; D3 draft)                   |
 | 10  | Lecture Management                  | Not started                                         |
 | 11  | Lecture Details                     | Not started                                         |
 | 12  | Live Recording                      | Not started                                         |
@@ -358,7 +366,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 18  | Favorites                           | Not started                                         |
 | 19  | My Folders                          | Not started                                         |
 | 20  | Profile & Settings                  | Not started                                         |
-| 21  | API integration                     | In progress (dev only; A1, A3, A4 merged; A5 draft) |
+| 21  | API integration                     | In progress (dev only; A1+A3-A5 merged; A2 blocked) |
 | 22  | Testing & hardening                 | Not started                                         |
 | 23  | Deployment preparation              | Not started                                         |
 
@@ -430,6 +438,19 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-06:** Phase 09 Dashboard Increment **D3** (Progress Summary and Statistic Cards) is in a
+draft PR. "UI-complete, not functional".
+
+- `StatCard` (Dashboard-scoped, owner decision 2026-12-06) and `ProgressSummary` in
+  `src/features/dashboard`. Figma `Statistic Card` `2210:187` (Default and Hover); values in
+  [design-values.md](design-values.md) §18 (D3).
+- States: `ready`, `loading` (skeletons at the loaded geometry) and `unavailable`.
+- **Production shows no statistics:** no Dashboard statistics contract exists, so `/dashboard` stays
+  in the D1 `unavailable` state. The Figma sample values appear only on the labelled development
+  fixture (`/dev/fixtures/dashboard?state=default&stats=sample|loading|unavailable`).
+- English labels are PROPOSED. Phase 09 stays IN PROGRESS; Mariam's packages (M-01 to M-03) are
+  untouched, and PR #107 (v8 log, SENT / AWAITING IMPLEMENTATION) merged as `eddd469`.
 
 **2026-12-06:** Phase 21 Increment **A5** (full mocked Authentication journeys) is in a draft PR.
 It adds no product code. `tests/e2e-bff/auth-journeys.bff.spec.ts` runs the real pages, the BFF and

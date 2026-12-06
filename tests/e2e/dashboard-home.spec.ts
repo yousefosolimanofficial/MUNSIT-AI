@@ -292,3 +292,126 @@ for (const { prefix, dir, copy, nav } of LOCALES) {
     });
   });
 }
+
+/*
+ * Dashboard D3: Progress Summary and Statistic Cards (Figma 2219:149 / 2224:475 / 2238:823).
+ * Production shows no statistics (no contract); the sample, loading and unavailable looks are on
+ * the labelled fixture (`?stats=`). Card widths are Figma's at 1440 and 768; Mobile checks the
+ * 2 × 2 grid and gap, since a desktop browser's classic scrollbar narrows the 390 viewport.
+ */
+for (const { prefix, dir, copy } of LOCALES) {
+  test.describe(`Dashboard Progress Summary (${dir})`, () => {
+    const fixture = (stats: string) => `${prefix}${FIXTURE}?state=default&stats=${stats}`;
+    const cards = (page: Page) =>
+      page.locator("[data-dashboard-stat], [data-dashboard-stat-skeleton]").evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return {
+            x: Math.round(r.x),
+            y: Math.round(r.y),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+          };
+        }),
+      );
+
+    test("production route: no Progress Summary and no numbers", async ({ page }) => {
+      await open(page, `${prefix}/dashboard`, 1440);
+      await expect(page.locator("[data-dashboard-progress]")).toHaveCount(0);
+      await expect(page.getByText(copy.progress.title)).toHaveCount(0);
+    });
+
+    test("1440: one row of four 275 × 144 cards, gap 20, Figma order from the inline start", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const section = page.getByRole("region", { name: copy.progress.title });
+      await expect(section.getByRole("listitem")).toHaveCount(4);
+      const c = await cards(page);
+      expect(c.map((r) => [r.w, r.h])).toEqual(Array(4).fill([275, 144]));
+      expect(new Set(c.map((r) => r.y)).size).toBe(1);
+      const ordered = dir === "rtl" ? [...c].reverse() : c;
+      for (let i = 1; i < 4; i++) {
+        const prev = ordered[i - 1];
+        const cur = ordered[i];
+        if (!prev || !cur) throw new Error("missing card");
+        expect(cur.x - (prev.x + prev.w)).toBe(20);
+      }
+      const first = c[0];
+      if (!first) throw new Error("missing card");
+      expect(dir === "rtl" ? first.x > (c[3]?.x ?? 0) : first.x < (c[3]?.x ?? 0)).toBe(true);
+      await expect(section.getByText(copy.progress.labels.lecturesStudied)).toBeVisible();
+    });
+
+    test("768: 2 × 2 grid of 314 × 144 cards, gap 20", async ({ page }) => {
+      await open(page, fixture("sample"), 768);
+      const c = await cards(page);
+      expect(c.map((r) => [r.w, r.h])).toEqual(Array(4).fill([314, 144]));
+      const [a, b, d] = c;
+      if (!a || !b || !d) throw new Error("missing card");
+      expect(Math.abs(a.x - b.x) - 314).toBe(20);
+      expect(d.y - a.y - 144).toBe(20);
+    });
+
+    for (const width of [390, 320]) {
+      test(`${width}: 2 × 2 grid, gap 12, labels never truncated, no overflow`, async ({
+        page,
+      }) => {
+        await open(page, fixture("sample"), width);
+        expect(await noHorizontalOverflow(page)).toBe(true);
+        const c = await cards(page);
+        const [a, b] = c;
+        if (!a || !b) throw new Error("missing card");
+        expect(a.y).toBe(b.y);
+        expect(Math.abs(a.x - b.x) - a.w).toBe(12);
+        const clipped = await page
+          .locator("[data-dashboard-stat] *")
+          .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+        expect(clipped).toBe(0);
+      });
+    }
+
+    test("loading: skeletons at the loaded geometry (no layout shift)", async ({ page }) => {
+      await open(page, fixture("sample"), 1440);
+      const loaded = await cards(page);
+      await open(page, fixture("loading"), 1440);
+      await expect(page.locator("[aria-busy='true'] [data-dashboard-stat-skeleton]")).toHaveCount(
+        4,
+      );
+      expect(await cards(page)).toEqual(loaded);
+    });
+
+    test("unavailable: the approved message, no values", async ({ page }) => {
+      await open(page, fixture("unavailable"), 1440);
+      const section = page.locator("[data-dashboard-progress='unavailable']");
+      await expect(section.getByRole("status")).toHaveText(copy.unavailableNotice);
+      await expect(section.locator("[data-dashboard-stat]")).toHaveCount(0);
+    });
+
+    test("hover: lifts 4 inside the reserved space; the row does not move", async ({ page }) => {
+      await open(page, fixture("sample"), 1440);
+      const li = page.locator("[data-dashboard-stat]").first();
+      const before = await li.boundingBox();
+      await li.hover();
+      await expect
+        .poll(() =>
+          li.evaluate((el) => getComputedStyle(el.firstElementChild as Element).translate),
+        )
+        .toBe("0px -4px");
+      expect(await li.boundingBox()).toEqual(before);
+    });
+
+    test("axe (WCAG 2.2 AA): sample, loading and unavailable at 1440 and 390", async ({ page }) => {
+      for (const stats of ["sample", "loading", "unavailable"]) {
+        for (const width of [1440, 390]) {
+          await open(page, fixture(stats), width);
+          const results = await new AxeBuilder({ page })
+            .include("[data-dashboard-progress]")
+            .withTags(WCAG_TAGS)
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      }
+    });
+  });
+}
