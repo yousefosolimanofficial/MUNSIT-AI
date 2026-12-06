@@ -80,6 +80,9 @@ export function isExpired(session: SessionData, now: number): boolean {
 }
 
 export function needsRefresh(session: SessionData, now: number): boolean {
+  // Once the access token lasts until the absolute expiry, a refresh cannot extend anything: it
+  // would only mint more tokens on every request in the session's last minute (A4).
+  if (session.accessExpiresAt >= session.expiresAt) return false;
   return session.accessExpiresAt - now < REFRESH_MARGIN_MS;
 }
 

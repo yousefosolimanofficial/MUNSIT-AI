@@ -26,9 +26,12 @@ Single resume point. A new session starts by reading this file, the latest phase
     - PR #108, Increment A1 (`cb11582`, from the approved head `1b4c5f5`): Register → Verify Email
       → Login through the development BFF. Status: **FRONTEND/BFF IMPLEMENTED — MOCK-TESTED** (not
       live-tested, not production).
+    - PR #109, Increment A3 (`6e79dc5`, from the owner-approved head `bbd3e4e`): OTP password
+      recovery through the development BFF. Status: **FRONTEND/BFF IMPLEMENTED — MOCK-TESTED** (not
+      live-tested, not production-ready). Backend enumeration risk B-9 stays open.
   - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619,
-    46622268567, 46764933219, 47208848109, 47231980855, 47259778499, 47267312283 and
-    47570025881).
+    46622268567, 46764933219, 47208848109, 47231980855, 47259778499, 47267312283, 47570025881
+    and 47588584817).
   - **Production stays blocked:** `AUTHENTICATION_AVAILABLE = false` and the BFF is disabled.
     Blockers: [ADR-005](decisions/ADR-005-auth-bff-sessions.md);
     backend list: [BACKEND-HANDOFF.md](api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md).
@@ -351,7 +354,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 18  | Favorites                           | Not started                                         |
 | 19  | My Folders                          | Not started                                         |
 | 20  | Profile & Settings                  | Not started                                         |
-| 21  | API integration                     | In progress (development only; A1 merged; A3 draft) |
+| 21  | API integration                     | In progress (dev only; A1, A3 merged; A4 draft)     |
 | 22  | Testing & hardening                 | Not started                                         |
 | 23  | Deployment preparation              | Not started                                         |
 
@@ -424,9 +427,47 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
+**2026-12-06:** Phase 21 Increment **A4** (session, refresh, route guards and logout verification)
+is in a draft PR. The audit reused ADR-005 and rebuilt nothing. The existing implementation already
+covers:
+
+- sealed `HttpOnly` sessions with an absolute 7-day expiry;
+- clearing tampered, other-key and expired cookies;
+- the proxy guard on every page load and client navigation;
+- the admin role re-checked with the backend;
+- the same-origin JSON check on logout, and logout that clears the cookie whatever the backend
+  answers;
+- 404 in production.
+
+Frontend-owned fixes:
+
+- **Cached protected pages (found by a built-app probe):** with `next start`, a signed-in protected
+  page was served with `s-maxage=31536000`, and Back after logout showed it again without passing
+  the guard. Protected and guest-only pages now get `Cache-Control: private, no-store` from the
+  proxy (only when the guard is active). Public pages are unchanged.
+- **Session view during an outage:** `GET /api/auth/session` kept reporting a signed-in user when
+  the refresh failed and the access token had already expired. It now signs out as the guard does,
+  and keeps the cookie for a later retry.
+- **Refresh in the last minute:** once the access token is capped at the absolute expiry, no
+  further refresh is attempted. Before, every request in the session's last minute minted new
+  tokens.
+
+Backend-dependent blockers (unchanged, BACKEND-HANDOFF):
+
+- **B-3:** logout revokes only the access token.
+- **B-4:** refresh does not revoke the old refresh token. Concurrent refreshes are safe today only
+  because of this. If the backend adds strict reuse detection, parallel requests could sign the
+  user out, so the reuse policy must allow for concurrent refreshes or the BFF needs shared state
+  (an ADR decision).
+- **B-9:** recovery enumeration.
+
+Status: mock-tested only. `AUTHENTICATION_AVAILABLE = false`; Phase 21 stays IN PROGRESS.
+
 **2026-12-06:** Phase 21 Increment **A3** (Forgot → Reset Password with the emailed six-digit code,
-development BFF) is in a draft PR. Owner decision 2026-12-05: password recovery uses the backend's
-OTP model, and the backend contract (`abb0713`) is authoritative.
+development BFF) merged as PR #109 (`6e79dc5`, owner-approved head `bbd3e4e`; post-merge CI
+47588584817 passed). Status: **FRONTEND/BFF IMPLEMENTED — MOCK-TESTED**, not live-tested, not
+production-ready. Owner decision 2026-12-05: password recovery uses the backend's OTP model, and the
+backend contract (`abb0713`) is authoritative.
 
 - **BFF:** `POST /api/auth/forgot-password` `{ email }` and `POST /api/auth/reset-password`
   `{ otp, password }`, with the email held in a sealed `HttpOnly` reset-context cookie
@@ -447,9 +488,9 @@ OTP model, and the backend contract (`abb0713`) is authoritative.
 - **Remaining backend risk (B-9):** the backend still answers 404 for an unknown email, and response
   timing may differ. The BFF hides the difference from the browser response only; it does not
   remove account enumeration at the backend.
-- **Status:** mock-tested only (no live backend). The layout change needs owner visual approval
-  before merge. `AUTHENTICATION_AVAILABLE = false`; Phase 21 stays IN PROGRESS. A2 (Resend) stays
-  blocked on its backend contract.
+- **Status:** mock-tested only (no live backend). Owner visual approval granted 2026-12-06.
+  `AUTHENTICATION_AVAILABLE = false`; Phase 21 stays IN PROGRESS. A2 (Resend) stays blocked on its
+  backend contract.
 
 **2026-12-05:** Authentication Completion Sprint (owner decision): Authentication is the main
 workstream; new Dashboard work in the main workstream is paused (Mariam's packages continue).

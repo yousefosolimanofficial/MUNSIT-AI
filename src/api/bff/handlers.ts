@@ -409,9 +409,13 @@ export async function handleSession(_request: Request, deps: BffDeps): Promise<R
       session = refreshSession(session, token, now);
       writeSession(deps, session, now);
     } catch (error) {
-      // A rejected refresh ends the session; an outage keeps it until the access token is used.
       if (error instanceof BackendError && error.kind === "unauthorized") {
+        // A rejected refresh ends the session.
         clearSession(deps);
+        session = null;
+      } else if (now >= session.accessExpiresAt) {
+        // Outage with an expired access token: signed out, as in the proxy guard (no stale
+        // proof). The cookie stays, so the refresh can be retried once the backend is back.
         session = null;
       }
     }

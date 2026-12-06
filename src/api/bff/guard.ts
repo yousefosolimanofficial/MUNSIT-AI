@@ -52,7 +52,16 @@ export interface CookieWrite {
 }
 
 export type GuardResult =
-  | { readonly type: "pass"; readonly cookie?: CookieWrite }
+  | {
+      readonly type: "pass";
+      readonly cookie?: CookieWrite;
+      /**
+       * The page depends on the session (protected or guest-only): it must never be stored by a
+       * shared cache, the browser cache or the back/forward cache, or a signed-out user could see
+       * it again without passing the guard (A4).
+       */
+      readonly private?: true;
+    }
   | { readonly type: "redirect"; readonly location: string; readonly cookie?: CookieWrite };
 
 const CLEAR: CookieWrite = { value: "", maxAge: 0 };
@@ -191,7 +200,7 @@ export async function guardRequest(
   const decision = authorize(session, access, requiredRole);
   const withCookie = loaded.cookie ? { cookie: loaded.cookie } : {};
 
-  if (decision === "allow") return { type: "pass", ...withCookie };
+  if (decision === "allow") return { type: "pass", private: true, ...withCookie };
   if (decision === "sign-in") {
     const next = safeNextPath(`${split.path}${url.search}`, config.routes);
     const login = localize(split.locale, config.loginPath);

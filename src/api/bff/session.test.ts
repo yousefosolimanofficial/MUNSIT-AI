@@ -46,6 +46,15 @@ describe("session model", () => {
     expect(r).toMatchObject({ accessToken: "a2", refreshToken: "r2", userId: 7 });
   });
 
+  it("no refresh once the access token already lasts until the session ends (no refresh storm)", () => {
+    const s = createSession(TOKEN, USER, NOW);
+    const later = s.expiresAt - 60_000;
+    const r = refreshSession(s, { ...TOKEN, access_token: "a2", refresh_token: "r2" }, later);
+    // Capped at the absolute expiry: refreshing again could not extend anything.
+    expect(needsRefresh(r, later)).toBe(false);
+    expect(needsRefresh(r, r.expiresAt - 1)).toBe(false);
+  });
+
   it("expiry, refresh margin and cookie max-age", () => {
     const s = createSession(TOKEN, USER, NOW);
     expect(isExpired(s, NOW)).toBe(false);
