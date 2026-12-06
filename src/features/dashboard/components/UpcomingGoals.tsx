@@ -21,9 +21,10 @@ import { goalProgress, type UpcomingGoalsState } from "../model/activity-goals";
  * - Item: padding 10 / 12, radius 12, gap 12; label `Dashboard/Body`. Indicator 24, radius 11:
  *   open = 1.5px Sky 45% ring; done (`State=Checked`) = Success Green with a 14 `check` in Void
  *   Black, label muted-readable.
- * - Completion is shown, not editable: no goal action is approved. Each item carries a visually
- *   hidden, always-disabled native checkbox so assistive technology announces checked / not
- *   checked without new copy. `State=Hover` (Sky 6%) is not implemented, for the same reason as
+ * - Completion is informational, never interactive (owner decision 2026-12-06): no control, no
+ *   interactive role, no tab stop. The 24 indicator is decorative; each goal's list item ends with
+ *   a visually hidden status ("مكتمل" / "غير مكتمل"; en "Completed" / "Not completed"), so it is
+ *   read with its own goal. `State=Hover` (Sky 6%) is not implemented, for the same reason as
  *   Recent Activity.
  */
 
@@ -32,6 +33,8 @@ const ITEM = "flex items-center gap-[12px] rounded-[12px] px-[12px] py-[10px]";
 export interface UpcomingGoalsCopy {
   title: string;
   unavailable: string;
+  /** Visually hidden goal status (screen readers only). */
+  status: { done: string; open: string };
 }
 
 export function UpcomingGoals({
@@ -102,30 +105,24 @@ export function UpcomingGoals({
                   data-dashboard-goal={goal.done ? "done" : "open"}
                   className={ITEM}
                 >
-                  <label className="contents">
-                    <input
-                      type="checkbox"
-                      checked={goal.done}
-                      disabled
-                      readOnly
-                      className="sr-only"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className={
-                        goal.done
-                          ? "flex size-[24px] shrink-0 items-center justify-center rounded-[11px] bg-accent-success-green text-surface-void-black"
-                          : "size-[24px] shrink-0 rounded-[11px] border-[1.5px] border-accent-electric-sky/45"
-                      }
-                    >
-                      {goal.done ? <Icon name="check" size={14} /> : null}
-                    </span>
-                    <span
-                      className={`min-w-0 flex-1 text-dashboard-body ${goal.done ? "text-text-muted-readable" : "text-text-primary"}`}
-                    >
-                      {goal.label}
-                    </span>
-                  </label>
+                  <span
+                    aria-hidden="true"
+                    className={
+                      goal.done
+                        ? "flex size-[24px] shrink-0 items-center justify-center rounded-[11px] bg-accent-success-green text-surface-void-black"
+                        : "size-[24px] shrink-0 rounded-[11px] border-[1.5px] border-accent-electric-sky/45"
+                    }
+                  >
+                    {goal.done ? <Icon name="check" size={14} /> : null}
+                  </span>
+                  <span
+                    className={`min-w-0 flex-1 text-dashboard-body ${goal.done ? "text-text-muted-readable" : "text-text-primary"}`}
+                  >
+                    {goal.label}
+                  </span>
+                  <span data-dashboard-goal-status="" className="sr-only">
+                    {goal.done ? copy.status.done : copy.status.open}
+                  </span>
                 </li>
               ))}
             </ul>

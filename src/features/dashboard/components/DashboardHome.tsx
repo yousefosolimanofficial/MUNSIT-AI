@@ -130,7 +130,11 @@ export async function DashboardHome({
           />
           <UpcomingGoals
             state={goals}
-            copy={{ title: t("goals.title"), unavailable: t("unavailableNotice") }}
+            copy={{
+              title: t("goals.title"),
+              unavailable: t("unavailableNotice"),
+              status: { done: t("goals.status.done"), open: t("goals.status.open") },
+            }}
             className="xl:w-[500px] xl:shrink-0"
           />
         </div>

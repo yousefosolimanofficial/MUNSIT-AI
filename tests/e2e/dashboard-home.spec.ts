@@ -472,23 +472,39 @@ for (const { prefix, dir, copy } of LOCALES) {
       test(`${width}: no horizontal overflow, nothing clipped`, async ({ page }) => {
         await open(page, fixture("sample"), width);
         expect(await noHorizontalOverflow(page)).toBe(true);
-        const clipped = await page
-          .locator(`${ACTIVITY} *, ${GOALS} *`)
-          .evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).length);
+        const clipped = await page.locator(`${ACTIVITY} *, ${GOALS} *`).evaluateAll(
+          (els) =>
+            // Visually hidden status text (sr-only) is clipped by design.
+            els.filter(
+              (el) => !el.classList.contains("sr-only") && el.scrollWidth > el.clientWidth + 1,
+            ).length,
+        );
         expect(clipped).toBe(0);
       });
     }
 
-    test("goals: derived 1 / 4 chip; completion announced, never operable; no tab stops", async ({
+    test("goals: derived 1 / 4 chip; status read with each goal, never operable; no tab stops", async ({
       page,
     }) => {
       await open(page, fixture("sample"), 1440);
       const goals = page.getByRole("region", { name: copy.goals.title });
       await expect(goals.locator("[data-dashboard-goals-progress]")).toHaveText("1 / 4");
-      const boxes = goals.getByRole("checkbox");
-      await expect(boxes).toHaveCount(4);
-      for (const box of await boxes.all()) await expect(box).toBeDisabled();
-      await expect(boxes.nth(1)).toBeChecked();
+      // Status is informational: read with each goal, no control or interactive role.
+      const items = goals.getByRole("listitem");
+      await expect(items).toHaveCount(4);
+      await expect(items.nth(1).locator("[data-dashboard-goal-status]")).toHaveText(
+        copy.goals.status.done,
+      );
+      await expect(items.nth(0).locator("[data-dashboard-goal-status]")).toHaveText(
+        copy.goals.status.open,
+      );
+      await expect(goals.locator("input, label, button, a, [role='checkbox']")).toHaveCount(0);
+      // Visually hidden, so the 24 indicator and the label keep the Figma layout.
+      const statusBox = await items.nth(1).locator("[data-dashboard-goal-status]").boundingBox();
+      expect((statusBox?.width ?? 0) <= 1).toBe(true);
+      expect(
+        await items.nth(1).evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+      ).toBe(44);
       // Keyboard: nothing in the row is a tab stop (disabled inputs are skipped by Tab).
       const tabStops = await page
         .locator("[data-dashboard-activity-goals] *")

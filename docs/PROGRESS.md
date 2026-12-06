@@ -448,8 +448,9 @@ draft PR. "UI-complete, not functional".
 - **Production shows neither card:** no contract exists. The Figma examples appear only on the
   labelled development fixture (`/dev/fixtures/dashboard?state=default&row=sample|loading|unavailable`).
 - Not implemented, pending an approved interaction: the rows' `State=Hover` (Sky 6%) and any goal
-  action. Goal completion is shown and announced (always-disabled native checkbox), never editable.
-- English titles and fixture text are PROPOSED. Mariam's packages (M-01 to M-03) are untouched.
+  action. Goal completion is informational: a decorative indicator plus visually hidden status
+  text ("مكتمل" / "غير مكتمل"; en "Completed" / "Not completed"). No control, no tab stop.
+- English section titles are approved; the English fixture text is PROPOSED. Mariam's packages (M-01 to M-03) are untouched.
 
 **D3 merged** (PR #112, `101ac74`, from the owner-approved head `6882b67`; post-merge CI run
 47654307997 green): Progress Summary and Statistic Cards, **UI-COMPLETE / NOT DATA-INTEGRATED**.

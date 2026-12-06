@@ -37,6 +37,10 @@
     "title": "Recent activity"
   },
   "goals": {
-    "title": "Your upcoming goals"
+    "title": "Your upcoming goals",
+    "status": {
+      "done": "Completed",
+      "open": "Not completed"
+    }
   }
 }

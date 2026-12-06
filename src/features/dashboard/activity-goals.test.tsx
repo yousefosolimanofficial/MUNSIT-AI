@@ -25,12 +25,21 @@ const ACTIVITY_COPY = {
   title: arDashboard.activity.title,
   unavailable: arDashboard.unavailableNotice,
 };
-const GOALS_COPY = { title: arDashboard.goals.title, unavailable: arDashboard.unavailableNotice };
+const GOALS_COPY = {
+  title: arDashboard.goals.title,
+  unavailable: arDashboard.unavailableNotice,
+  status: arDashboard.goals.status,
+};
 
 describe("copy", () => {
   it("Arabic titles are verbatim from Figma (2220:369, 2220:343)", () => {
     expect(arDashboard.activity.title).toBe("النشاط الأخير");
     expect(arDashboard.goals.title).toBe("أهدافك القادمة");
+  });
+
+  it("goal status descriptions (owner decision 2026-12-06)", () => {
+    expect(arDashboard.goals.status).toEqual({ done: "مكتمل", open: "غير مكتمل" });
+    expect(enDashboard.goals.status).toEqual({ done: "Completed", open: "Not completed" });
   });
 
   it("English has the same keys", () => {
@@ -110,7 +119,7 @@ describe("RecentActivity", () => {
 });
 
 describe("UpcomingGoals", () => {
-  it("ready: chip 1 / 4 (derived), one done goal announced as checked, nothing operable", async () => {
+  it("ready: chip 1 / 4 (derived), each goal announced with its status, nothing operable", async () => {
     const { container } = render(
       <UpcomingGoals
         state={{ status: "ready", items: UPCOMING_GOALS_FIXTURE.ar }}
@@ -119,10 +128,24 @@ describe("UpcomingGoals", () => {
     );
     const section = screen.getByRole("region", { name: "أهدافك القادمة" });
     expect(section.querySelector("[data-dashboard-goals-progress]")?.textContent).toBe("1 / 4");
-    const boxes = within(section).getAllByRole("checkbox");
-    expect(boxes.map((b) => (b as HTMLInputElement).checked)).toEqual([false, true, false, false]);
-    for (const box of boxes) expect((box as HTMLInputElement).disabled).toBe(true);
-    expect(within(section).getByRole("checkbox", { name: "حل اختبار للمحاضرة 4" })).toBeTruthy();
+    // Each goal is read with its own status (visually hidden text in the same list item).
+    const items = within(section).getAllByRole("listitem");
+    expect(items.map((li) => li.textContent)).toEqual([
+      "إنهاء المحاضرة 5: AVL Treesغير مكتمل",
+      "حل اختبار للمحاضرة 4مكتمل",
+      "مراجعة نقاط الضعفغير مكتمل",
+      "رفع المحاضرة 6غير مكتمل",
+    ]);
+    for (const li of items) {
+      const status = li.querySelector("[data-dashboard-goal-status]");
+      expect(status?.className).toContain("sr-only");
+      // The 24 indicator stays decorative.
+      expect(li.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
+    }
+    // Read-only: no control, no interactive role.
+    expect(container.querySelectorAll("input, label, button, a, [role], [tabindex]")).toHaveLength(
+      0,
+    );
     expect(container.querySelectorAll("a, button, [tabindex]")).toHaveLength(0);
     const img = container.querySelector("img");
     expect(img?.getAttribute("alt")).toBe("");
@@ -133,7 +156,7 @@ describe("UpcomingGoals", () => {
     const { container } = render(<UpcomingGoals state={{ status: "loading" }} copy={GOALS_COPY} />);
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
     expect(container.querySelector("[data-dashboard-goals-progress]")).toBeNull();
-    expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    expect(container.querySelectorAll("[data-dashboard-goal-status]")).toHaveLength(0);
     expect(await violations(container)).toEqual([]);
   });
 
