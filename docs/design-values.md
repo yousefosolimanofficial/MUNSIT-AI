@@ -1332,3 +1332,40 @@ could not be exported. `public/images/dashboard/welcome-student.png` is Figma's 
   geometry; Unavailable uses the D1-4 ErrorCard `section` layout and the approved message.
 - Card content is 2px narrower than Figma's (the Card's 1px border sits inside the box, as for all
   `surface` Cards): the Goals list measures 338 against Figma's 340.
+
+**D6 — Needs Attention and Performance Chart (read-only Figma, 2026-12-06).** Row `2220:270` /
+`2224:491` / `2238:839`; chart component sets Desktop `2222:407` (`Week=7` `2222:339`, `Week=4`
+`2222:373`), Tablet `2222:409`, Mobile `2222:479`.
+
+- Row: Desktop horizontal, gap 20: Needs Attention (540, inline start) and the Performance Chart
+  (fills), both 462. Tablet: stacked, Needs Attention first, gap 20 (462, then 358). Mobile:
+  stacked (516, then 338). Heights are content-driven, never fixed.
+- Needs Attention: the `surface` Card, gap 16. Title "يحتاج إلى اهتمام" `Dashboard/Title M`; Count
+  Chip "أهم {count} مواضيع" (Coral, Coral 12%, padding 5 / 12, radius 10). Topic row: White 3%,
+  1px Sky 8%, radius 14, padding 14, gap 12; Icon Tile 40 (radius 12, tone 12%, `alert` 20); name
+  `Dashboard/Body Medium`; course `Dashboard/Meta` Geist Mono muted-readable; Understanding row
+  (gap 10): the shared ProgressBar and the percentage `Dashboard/Stat Small` in the tone; Status
+  pill (padding 3 / 10, radius 8, tone 14%, `Dashboard/Caption`): "ضعيف" Coral, "متوسط" Semantic
+  Warning. Smart Review: the shared Primary Button "ابدأ المراجعة الذكية", full width, unavailable.
+- Owner decisions: at most three topics, in source order; the fill follows the percentage (Figma's
+  equal fills are not authoritative); the component never classifies a level.
+- Performance Chart: the `surface` Card, gap 16. Title "مخطط الأداء" over "درجات الاختبارات"
+  (`Dashboard/Caption` secondary, gap 2); Range Chip "آخر {count} أسابيع" (Sky, Sky 10%, padding
+  5 / 12, radius 10). Plot (Desktop and Tablet): 250 high; Y labels 36 wide; grid x 44 → W − 12,
+  y 14 (100) → 206 (40), 1px White 7%; points x 60 → W − 28; week labels "أسبوع n" 56 wide at 226. Mobile: 230 high; Y labels 22; grid x 30; points x 46; grid y 14 → 186; labels are the digit
+  only, at 206. Line 3px Sky (monotone, no overshoot); area Sky 32% → 0%; points 8 (Ink, 2px Sky);
+  selected: halo 26 Sky 22%, dot 12 white with 3px Sky, dashed 1px Sky 45% (4 / 4) guide, Sky
+  label. Tooltip 66 × 60 min (Graphite, 1px Sky 50%, radius 10, padding 8 / 12, shadow 0 6 16
+  Void Black 45%), 78 above the point, kept inside the plot.
+- Owner decisions: time runs left to right in both locales; the default selection is the most
+  recent week (week 7 is a development reference only); the domain is explicit (40–100 for the
+  fixture) and an out-of-domain value makes the card Unavailable, never clamped.
+- Measured (Chromium, Arabic): 1440 → 540 × 460 and 585 × 460; 768 → 460 then 358; 390 (full
+  content width) → 514 then 338; 320 → 624 then 338. The 2px against Figma is the Card's inside
+  border, as for D5. With a desktop browser's classic 15px scrollbar at 390, the content is 375 and
+  the topic text wraps, so the card grows to 554: legitimate wrapping, not a layout error.
+- English (PROPOSED copy) is longer: 390 → 536; 320 → 660, and the chart header wraps (368). In
+  the ~90px text column at 320, long words such as "Programming" break inside the word rather than
+  overflow (`overflow-wrap: break-word`).
+- Not in Figma: no Empty, loading or error frames. Loading uses skeletons at the loaded geometry;
+  Unavailable uses the D1-4 ErrorCard `section` layout and the approved message.

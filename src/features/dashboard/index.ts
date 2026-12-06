@@ -1,5 +1,6 @@
 /*
- * Dashboard feature (Roadmap Phase 09). D1: Home Foundation and First-Time UI; D3: Progress Summary; D5: Recent Activity and Upcoming Goals.
+ * Dashboard feature (Roadmap Phase 09). D1: Home Foundation and First-Time UI; D3: Progress Summary; D5: Recent Activity and Upcoming Goals;
+ * D6: Needs Attention and Performance Chart.
  * "UI-complete, not functional": no Dashboard data source exists; the route renders the
  * `unavailable` state and never infers an empty account from missing data.
  */
@@ -31,3 +32,18 @@ export {
 } from "./model/activity-goals";
 /** DEVELOPMENT FIXTURE ONLY: Figma sample activity and goals for the labelled fixture page. */
 export { RECENT_ACTIVITY_FIXTURE, UPCOMING_GOALS_FIXTURE } from "./model/activity-goals.fixture";
+export {
+  isDrawableSeries,
+  MAX_ATTENTION_TOPICS,
+  type AttentionTopic,
+  type NeedsAttentionState,
+  type PerformancePoint,
+  type PerformanceSeries,
+  type PerformanceState,
+  type TopicLevel,
+} from "./model/attention-performance";
+/** DEVELOPMENT FIXTURE ONLY: Figma sample topics and scores for the labelled fixture page. */
+export {
+  NEEDS_ATTENTION_FIXTURE,
+  PERFORMANCE_FIXTURE,
+} from "./model/attention-performance.fixture";

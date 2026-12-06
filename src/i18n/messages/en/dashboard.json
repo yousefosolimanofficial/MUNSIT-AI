@@ -42,5 +42,22 @@
       "done": "Completed",
       "open": "Not completed"
     }
+  },
+  "attention": {
+    "title": "Needs attention",
+    "countChip": "Top {count} topics",
+    "levels": {
+      "weak": "Weak",
+      "medium": "Medium"
+    },
+    "smartReview": "Start smart review"
+  },
+  "performance": {
+    "title": "Performance chart",
+    "subtitle": "Quiz scores",
+    "rangeChip": "Last {count} weeks",
+    "weekLabel": "Week {week}",
+    "tableWeek": "Week",
+    "tableScore": "Score"
   }
 }
