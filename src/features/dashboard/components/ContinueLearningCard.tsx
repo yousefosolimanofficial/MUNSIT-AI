@@ -37,7 +37,7 @@ import { UNAVAILABLE_ACTION } from "./unavailable-action";
  * - Action: the shared primary Button, `aria-disabled="true"`, no handler, no link, with the
  *   Dashboard unavailable look (D1-6, P0-3). Focusable; its focus ring is unchanged.
  * - Text: heading on one line, course truncated to one line at the end of its LTR text (also in
- *   RTL), title clamped to two lines (the full text stays in the DOM). The title keeps `dir="auto"` and `text-align: start` as written.
+ *   RTL), title clamped to two lines (the full text stays in the DOM). The title aligns to the inline start of the page; its text is a `dir="auto"` isolate.
  *
  * Tailwind reads class names from source text, so every class below is written in full.
  */
@@ -192,8 +192,13 @@ export function ContinueLearningCard({
               </bdi>
             </p>
           ) : null}
-          <p id={titleId} data-cl-title="" dir="auto" className={TITLE}>
-            {lectureTitle}
+          {/*
+           * Integration fix (owner decision 2026-12-06): the paragraph keeps the page direction, so
+           * the title aligns to the inline start (right in Arabic, left in English); the inner
+           * `<bdi dir="auto">` keeps a Latin title in its LTR reading order and punctuation.
+           */}
+          <p id={titleId} data-cl-title="" className={TITLE}>
+            <bdi dir="auto">{lectureTitle}</bdi>
           </p>
           {percent !== null ? (
             <div data-cl-progress="" className="flex items-center gap-sm">

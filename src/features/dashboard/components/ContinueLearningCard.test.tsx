@@ -289,14 +289,16 @@ describe("9. the action is described by the lecture title", () => {
 });
 
 describe("10. direction", () => {
-  it("course, percent, time and chip are LTR isolates; the title has dir=auto", () => {
+  it("course, percent, time and chip are LTR isolates; the title text is a dir=auto isolate", () => {
     const { container } = renderCard();
     const ltr = (selector: string) => q(container, `${selector} bdi[dir='ltr']`)?.textContent;
     expect(ltr("[data-cl-course]")).toBe(SAMPLE.courseLabel);
     expect(ltr("[data-cl-progress]")).toBe("65%");
     expect(ltr("[data-cl-duration]")).toBe(SAMPLE.durationLabel);
     expect(ltr("[data-cl-thumbnail]")).toBe(SAMPLE.durationLabel);
-    expect(title(container).getAttribute("dir")).toBe("auto");
+    // Integration fix: the paragraph inherits the page direction; the text is the isolate.
+    expect(title(container).hasAttribute("dir")).toBe(false);
+    expect(title(container).querySelector("bdi")?.getAttribute("dir")).toBe("auto");
   });
 
   it("the course truncates on its LTR bdi, not on the line (so RTL keeps the start visible)", () => {

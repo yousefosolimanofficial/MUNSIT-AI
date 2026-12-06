@@ -839,6 +839,26 @@ for (const { prefix, dir, copy } of LOCALES) {
       });
     }
 
+    test("Latin title: LTR reading order, aligned to the page's inline start", async ({ page }) => {
+      for (const width of [1440, 768, 390]) {
+        await open(page, fixture("sample"), width);
+        const box = await page.locator(`${CARD} [data-cl-title]`).evaluate((el) => {
+          const p = el.getBoundingClientRect();
+          const text = (el.querySelector("bdi") as HTMLElement).getBoundingClientRect();
+          return {
+            dir: getComputedStyle(el).direction,
+            textDir: getComputedStyle(el.querySelector("bdi") as HTMLElement).direction,
+            startGap: Math.round(
+              getComputedStyle(el).direction === "rtl" ? p.right - text.right : text.left - p.left,
+            ),
+          };
+        });
+        expect(box.dir).toBe(dir);
+        expect(box.textDir).toBe("ltr");
+        expect(box.startGap).toBe(0);
+      }
+    });
+
     test("the action is unavailable: no navigation, no request", async ({ page }) => {
       const api = trackApiRequests(page);
       await open(page, fixture("sample"), 1440);
