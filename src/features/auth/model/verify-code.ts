@@ -9,6 +9,12 @@
 /** Approved visual default (six boxes). Configurable everywhere; not a backend contract. */
 export const VERIFY_CODE_LENGTH = 6;
 
+/**
+ * Password-reset code length (Phase 21 A3): six digits, confirmed by the backend contract
+ * (`reset-password` `otp (6)`, CONTRACT.md §2) and the owner's A3 decision.
+ */
+export const RESET_CODE_LENGTH = 6;
+
 /** One code character: a single ASCII digit (current backend source: a numeric code). */
 const DIGIT = /^[0-9]$/;
 

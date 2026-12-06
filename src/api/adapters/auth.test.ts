@@ -17,7 +17,7 @@ const INPUTS = {
   signIn: { email: "ahmed@example.com", password: "Secret123" },
   register: { name: "أحمد محمد", email: "ahmed@example.com", password: "Secret123" },
   requestPasswordReset: { email: "ahmed@example.com" },
-  resetPassword: { token: "opaque-token", password: "Secret123" },
+  resetPassword: { otp: "012345", password: "Secret123" },
 } as const;
 
 describe("placeholderAuthAdapter (fails closed)", () => {

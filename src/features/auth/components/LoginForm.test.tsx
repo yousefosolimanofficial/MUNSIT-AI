@@ -49,6 +49,10 @@ const COPY: LoginFormCopy = {
     "invalid-link": UNAVAILABLE,
     "expired-link": UNAVAILABLE,
     "email-not-verified": arAuth.errors.emailNotVerified,
+    "rate-limited": UNAVAILABLE,
+    "invalid-code": UNAVAILABLE,
+    "password-rejected": UNAVAILABLE,
+    "no-context": UNAVAILABLE,
   },
 };
 

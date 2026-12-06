@@ -95,9 +95,10 @@ email, an expired OTP or a wrong OTP.
 
 ## 6. Frontend consequences
 
-- **Password reset:** it is OTP-based (`email` + `otp` + `new_password`). The approved Reset UI
-  expects a link token (Invalid link and Expired link views), so Recovery stays on the placeholder
-  adapter until the design and contract agree.
+- **Password reset:** it is OTP-based (`email` + `otp` + `new_password`). Owner decision
+  2026-12-05: the frontend adopts this model (Phase 21 A3). Forgot and Reset go through the
+  development BFF, and the email stays in a sealed reset-context cookie. The link views remain for
+  the development preview only.
 - **Email verification:** no OTP screen is designed (I-03). New accounts cannot sign in through
   the UI until one exists.
 - **Duplicate email:** the 400 and 409 responses map to the existing Register "Failed" state

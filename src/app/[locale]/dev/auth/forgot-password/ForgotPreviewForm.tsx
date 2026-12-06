@@ -15,7 +15,8 @@ import {
  */
 
 /** The preview states (the list of query values lives in `page.tsx`, a Server Component). */
-export type ForgotPreviewState = "default" | "empty" | "invalid" | "loading" | "failed" | "sent";
+export type ForgotPreviewState =
+  "default" | "empty" | "invalid" | "loading" | "failed" | "rate-limited" | "sent";
 
 const SAMPLE_EMAIL = "ahmed@example.com";
 
@@ -51,6 +52,14 @@ const FIXTURES: Record<
   },
   loading: { adapter: loadingAdapter, initialState: { values: { email: SAMPLE_EMAIL } } },
   failed: { adapter: failedAdapter, initialState: { values: { email: SAMPLE_EMAIL } } },
+  /** Phase 21 A3: the request answers `rate-limited` (backend 429). */
+  "rate-limited": {
+    adapter: {
+      ...placeholderAuthAdapter,
+      requestPasswordReset: () => Promise.resolve({ ok: false, failure: "rate-limited" }),
+    },
+    initialState: { values: { email: SAMPLE_EMAIL } },
+  },
   sent: { adapter: sentAdapter, initialState: { values: { email: SAMPLE_EMAIL } } },
 };
 

@@ -43,6 +43,26 @@ for (const { path, key } of AUTH_ROUTES) {
   }
 }
 
+// ADR-005: the development BFF does not exist in production. A valid-looking same-origin JSON POST
+// to every BFF route (Phase 21 A3 recovery routes included) answers 404 and sets no cookie.
+for (const path of [
+  "/api/auth/login",
+  "/api/auth/register",
+  "/api/auth/verify-email",
+  "/api/auth/forgot-password",
+  "/api/auth/reset-password",
+  "/api/auth/logout",
+]) {
+  test(`POST ${path}: 404 in production, no cookie`, async ({ request, baseURL }) => {
+    const response = await request.post(path, {
+      headers: { Origin: baseURL ?? "", "Content-Type": "application/json" },
+      data: { email: "fixture@example.test", otp: "012345", password: "Fixture1a" },
+    });
+    expect(response.status()).toBe(404);
+    expect(response.headers()["set-cookie"]).toBeUndefined();
+  });
+}
+
 test("/ar/login redirects to the unprefixed URL, which is 404", async ({ request }) => {
   const response = await request.get("/ar/login");
   expect(new URL(response.url()).pathname).toBe("/login");

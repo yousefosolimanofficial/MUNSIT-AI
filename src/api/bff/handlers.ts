@@ -17,6 +17,7 @@ import {
   refreshSession,
   type SessionData,
 } from "./session";
+import { clearResetContext, readResetContext, writeResetContext } from "./reset-context";
 import { clearVerifyContext, readVerifyContext, writeVerifyContext } from "./verify-context";
 
 /*
@@ -36,6 +37,8 @@ export interface BffDeps {
   readonly key: Buffer;
   /** The verification-context key (`deriveVerifyKey`), never the session key. */
   readonly verifyKey: Buffer;
+  /** The reset-context key (`deriveResetKey`), never the session or verification key. */
+  readonly resetKey: Buffer;
   /** The app's public origin; POSTs from any other origin are rejected. */
   readonly publicOrigin: string;
   readonly now?: () => number;
@@ -57,7 +60,9 @@ export type BffReason =
   /** Verify Email, planned distinct codes (or an unknown email, which must look the same). */
   | "otp-invalid"
   | "otp-expired"
-  | "otp-not-requested";
+  | "otp-not-requested"
+  /** Reset Password: the backend refused the new password (422). */
+  | "password-rejected";
 
 export type BffResult =
   | { readonly ok: true }
@@ -154,6 +159,16 @@ const loginInput = z.object({
 /** Exactly six ASCII digits as a string (interim contract): leading zeroes are kept. */
 const verifyInput = z.object({
   otp: z.string().regex(/^[0-9]{6}$/),
+});
+
+const forgotInput = z.object({
+  email: z.email().max(254),
+});
+
+/** The code as six ASCII digits (string) and the new password; the email comes from the cookie. */
+const resetInput = z.object({
+  otp: z.string().regex(/^[0-9]{6}$/),
+  password: z.string().min(8).max(128),
 });
 
 const registerInput = z.object({
@@ -279,6 +294,80 @@ export async function handleVerifyEmail(request: Request, deps: BffDeps): Promis
     if (error instanceof BackendError) {
       const reason = otpRejection(error);
       if (reason) return fail("rejected", reason);
+    }
+    return fail("unavailable", "unavailable");
+  }
+}
+
+/**
+ * `POST /api/auth/forgot-password` `{ email }` (Phase 21 A3; backend `POST /forgot-password`).
+ *
+ * 200 (code emailed) and 404 (no such account) give the SAME browser response, `{ ok: true }`, and
+ * both write the reset context, so the next step looks identical either way. This removes the
+ * difference from the BFF response only: the backend's own 404 and any timing difference remain
+ * (docs/api/backend/v1-auth-2026-11-30/BACKEND-HANDOFF.md, B-9). 429 → rate-limited (the context is left as it was).
+ * Never creates or touches a session.
+ */
+export async function handleForgotPassword(request: Request, deps: BffDeps): Promise<Response> {
+  if (!isSameOriginJsonPost(request, deps.publicOrigin)) {
+    return fail("rejected", "invalid-request", 403);
+  }
+  const parsed = forgotInput.safeParse(await readJson(request));
+  if (!parsed.success) return fail("rejected", "invalid-input", 400);
+  const now = (deps.now ?? Date.now)();
+
+  try {
+    await deps.client.forgotPassword({ email: parsed.data.email });
+  } catch (error) {
+    const neutral = error instanceof BackendError && error.kind === "not-found";
+    if (!neutral) {
+      if (error instanceof BackendError && error.kind === "rate-limited") {
+        return fail("rate-limited", "rate-limited");
+      }
+      return fail("unavailable", "unavailable");
+    }
+  }
+  if (!writeResetContext(deps.cookies, deps.resetKey, parsed.data.email, now)) {
+    return fail("unavailable", "unavailable");
+  }
+  return respond({ ok: true } satisfies BffResult);
+}
+
+/**
+ * `POST /api/auth/reset-password` `{ otp, password }` (Phase 21 A3; backend `POST /reset-password`
+ * `{ email, otp, new_password }`). The email comes only from the sealed reset context.
+ *
+ * - 200 → the context is cleared; no session is created (the user signs in separately).
+ * - 400 (no, expired or wrong code) and 404 (no such account) → the same `invalid-code` response.
+ * - 429 (attempt limit) → rate-limited. 422 → password-rejected (the backend policy, which equals
+ *   the UI rules; no field-level reason is inferred). Anything else → unavailable.
+ */
+export async function handleResetPassword(request: Request, deps: BffDeps): Promise<Response> {
+  if (!isSameOriginJsonPost(request, deps.publicOrigin)) {
+    return fail("rejected", "invalid-request", 403);
+  }
+  const parsed = resetInput.safeParse(await readJson(request));
+  if (!parsed.success) return fail("rejected", "invalid-input", 400);
+  const now = (deps.now ?? Date.now)();
+
+  const context = readResetContext(deps.cookies, deps.resetKey, now);
+  if (!context) return fail("no-context", "no-context");
+
+  try {
+    await deps.client.resetPassword({
+      email: context.email,
+      otp: parsed.data.otp,
+      new_password: parsed.data.password,
+    });
+    clearResetContext(deps.cookies);
+    return respond({ ok: true } satisfies BffResult);
+  } catch (error) {
+    if (error instanceof BackendError) {
+      if (error.kind === "rate-limited") return fail("rate-limited", "rate-limited");
+      if (error.kind === "bad-request" || error.kind === "not-found") {
+        return fail("invalid-code", "otp-rejected");
+      }
+      if (error.kind === "validation") return fail("password-rejected", "password-rejected");
     }
     return fail("unavailable", "unavailable");
   }

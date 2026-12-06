@@ -70,6 +70,8 @@ const FIGMA_DESCRIPTION_LINES: Record<string, number> = {
 };
 const LINE = 27; // `Landing/Body/Large` line box
 const RULES_ROW = 18;
+/** The form gap between the code row and the next item (`gap-7`). */
+const CODE_ROW_GAP = 28;
 // Reset Fields use the Figma gap of 14 (owner decision, 2026-11-28), so Reset form cards match
 // the Figma heights with no gap compensation.
 
@@ -93,17 +95,37 @@ async function expectCardHeight(
     const header = el.querySelector("h1")?.parentElement;
     const description = header?.querySelector("p");
     const rules = el.querySelector("[data-password-rules]");
+    const code = el.querySelector("[data-auth-code]");
+    const box = el.querySelector("[data-auth-code-box]")?.getBoundingClientRect();
     return {
       width: Math.round(el.getBoundingClientRect().width),
       height: Math.round(el.getBoundingClientRect().height),
       heading: el.querySelector("h1")?.textContent ?? "",
       descriptionHeight: Math.round(description?.getBoundingClientRect().height ?? 0),
       rulesHeight: rules ? Math.round(rules.getBoundingClientRect().height) : null,
+      code: code
+        ? {
+            height: Math.round(code.getBoundingClientRect().height),
+            label: Math.round(code.querySelector("p")?.getBoundingClientRect().height ?? 0),
+            boxWidth: Math.round(box?.width ?? 0),
+            boxHeight: Math.round(box?.height ?? 0),
+          }
+        : null,
     };
   });
   const figmaLines = FIGMA_DESCRIPTION_LINES[m.heading] ?? 1;
   const extraLines = Math.round(m.descriptionHeight / LINE) - figmaLines;
   const extraRules = m.rulesHeight === null ? 0 : m.rulesHeight - RULES_ROW;
+  // Phase 21 A3: the Reset code row is not in the Phase 08 Figma frames. Its geometry is the Verify
+  // Email `Auth / Code Box` group (design-values §17.8): label, gap 8, square boxes (60 at 480),
+  // then the form gap of 28. It is checked here and added; the rest still matches Figma.
+  let extraCode = 0;
+  if (m.code) {
+    expect(m.code.boxHeight, "square code boxes").toBe(m.code.boxWidth);
+    if (m.width === 480) expect(m.code.boxWidth, "60 px boxes at 480").toBe(60);
+    expect(m.code.height, "label + 8 + box").toBe(m.code.label + 8 + m.code.boxHeight);
+    extraCode = m.code.height + CODE_ROW_GAP;
+  }
   expect(extraLines, "description lines beyond Figma").toBeGreaterThanOrEqual(0);
   expect(extraLines, "at most one extra description line").toBeLessThanOrEqual(1);
   expect(extraRules, "at most one extra rules row (18 + gap 4)").toBeLessThanOrEqual(22);
@@ -111,7 +133,7 @@ async function expectCardHeight(
     expect(extraRules, "the rules row fits on one line at 480").toBe(0);
     if (!allowWrapAt480) expect(extraLines, "no extra description line at 480").toBe(0);
   }
-  const expected = figmaHeight + extraLines * LINE + extraRules;
+  const expected = figmaHeight + extraLines * LINE + extraRules + extraCode;
   expect(
     Math.abs(m.height - expected),
     `card height ${m.height} vs Figma ${figmaHeight} + wrap ${expected - figmaHeight}`,
@@ -425,6 +447,12 @@ function resetFields(page: Page, auth: typeof arAuth = arAuth) {
   };
 }
 
+/** Phase 21 A3: types a code into the boxes (focus moves box to box, as on Verify Email). */
+async function fillResetCode(page: Page, code = "012345") {
+  await page.locator("[data-auth-code-box]").first().click();
+  await page.keyboard.type(code);
+}
+
 async function ruleStates(page: Page) {
   return page
     .locator("[data-password-rule]")
@@ -443,11 +471,15 @@ test.describe("Reset Password (/reset-password, development)", () => {
     expect(await ruleStates(page)).toEqual(["neutral", "neutral", "neutral"]);
 
     await submit.click();
-    await expect(password).toBeFocused();
+    // The code comes first: an incomplete code takes focus (no message); the passwords are checked.
+    await expect(page.locator("[data-auth-code-box]").first()).toBeFocused();
     await expect(page.getByText(arAuth.validation.newPasswordRequired)).toBeVisible();
     await expect(page.getByText(arAuth.validation.confirmNewRequired)).toBeVisible();
     await expect(submit).toBeEnabled();
     await expectCardHeight(page, 486);
+    await fillResetCode(page);
+    await submit.click();
+    await expect(password).toBeFocused();
 
     await password.fill("abcD");
     expect(await ruleStates(page)).toEqual(["error", "valid", "error"]);
@@ -482,7 +514,12 @@ test.describe("Reset Password (/reset-password, development)", () => {
       page.getByRole("button", { name: arAuth.password.show }).first(),
       page.getByRole("button", { name: arAuth.password.show }).last(),
     ];
-    await password.focus();
+    // The first code box has focus on load: the code is typed from the keyboard.
+    await expect(page.locator("[data-auth-code-box]").first()).toBeFocused();
+    await page.keyboard.type("012345");
+    await expect(page.locator("[data-auth-code-box]").last()).toHaveValue("5");
+    await page.keyboard.press("Tab");
+    await expect(password).toBeFocused();
     await page.keyboard.type(PASSWORD);
     await page.keyboard.press("Tab");
     await expect(newToggle).toBeFocused();
@@ -525,6 +562,7 @@ test.describe("Reset Password (/reset-password, development)", () => {
       if (r.method() !== "GET") requests.push(`${r.method()} ${r.url()}`);
     });
     const { password, confirm, submit } = resetFields(page);
+    await fillResetCode(page);
     await password.fill(PASSWORD);
     await confirm.fill(PASSWORD);
     await submit.click();
@@ -613,6 +651,40 @@ test.describe("Reset Password preview (/dev/auth/reset-password, development onl
       const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(results.violations).toEqual([]);
     });
+
+    test(`invalid-code ${width}: the helper under the code boxes, no banner (A3)`, async ({
+      page,
+    }) => {
+      await open(page, "/dev/auth/reset-password?state=invalid-code", width);
+      await hydrated(page, "reset");
+      await resetFields(page).submit.click();
+      const helper = page.locator("[data-auth-code] p").last();
+      await expect(helper).toHaveText(arAuth.errors.invalidCode);
+      await expect(page.locator("[data-auth-status-banner]")).toHaveCount(0);
+      await expect(page.locator("[data-auth-code-box][aria-invalid='true']")).toHaveCount(6);
+      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(results.violations).toEqual([]);
+    });
+
+    for (const [state, text] of [
+      ["rate-limited", arAuth.errors.rateLimited],
+      ["password-rejected", arAuth.validation.passwordRules],
+    ] as const) {
+      test(`${state} ${width}: the status banner above the code (A3)`, async ({ page }) => {
+        await open(page, `/dev/auth/reset-password?state=${state}`, width);
+        await hydrated(page, "reset");
+        await resetFields(page).submit.click();
+        const banner = page.locator("[data-auth-status-banner]");
+        await expect(banner).toHaveText(text);
+        const [bannerBox, codeBox] = await Promise.all([
+          banner.boundingBox(),
+          page.locator("[data-auth-code]").boundingBox(),
+        ]);
+        expect(bannerBox?.y ?? 0).toBeLessThan(codeBox?.y ?? 0);
+        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        expect(results.violations).toEqual([]);
+      });
+    }
 
     for (const { state, tone, heading, primary, href, footer, height } of [
       {

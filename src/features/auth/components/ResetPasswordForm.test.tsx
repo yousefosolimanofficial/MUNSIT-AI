@@ -23,7 +23,7 @@ import {
 
 const AXE_OPTIONS = { rules: { "color-contrast": { enabled: false } } };
 const PASSWORD = "Secret-123";
-const TOKEN = "opaque-token-value";
+const CODE = "012345";
 
 afterEach(() => {
   cleanup();
@@ -36,6 +36,8 @@ const FAILED = arAuth.errors.failed.reset;
 const COPY: ResetPasswordFormCopy = {
   heading: arAuth.reset.heading,
   description: arAuth.reset.description,
+  codeLabel: arAuth.reset.codeLabel,
+  boxLabel: arAuth.verify.boxLabel,
   password: arAuth.reset.password,
   confirm: arAuth.reset.confirm,
   passwordPlaceholderHidden: arAuth.placeholders.password,
@@ -63,11 +65,19 @@ const COPY: ResetPasswordFormCopy = {
     "invalid-link": UNAVAILABLE,
     "expired-link": UNAVAILABLE,
     "email-not-verified": UNAVAILABLE,
+    "rate-limited": arAuth.errors.rateLimited,
+    "invalid-code": arAuth.errors.invalidCode,
+    "password-rejected": arAuth.validation.passwordRules,
+    "no-context": UNAVAILABLE,
   },
 };
 
 function renderForm(
-  options: { adapter?: AuthAdapter; token?: string; initialState?: ResetPasswordInitialState } = {},
+  options: {
+    adapter?: AuthAdapter;
+    initialState?: ResetPasswordInitialState;
+    onMissingContext?: () => void;
+  } = {},
 ) {
   const user = userEvent.setup();
   const view = render(
@@ -93,7 +103,19 @@ function ruleStates() {
   );
 }
 
+function codeBoxes(): HTMLInputElement[] {
+  return [...document.querySelectorAll<HTMLInputElement>("[data-auth-code-box]")];
+}
+
+async function fillCode(user: ReturnType<typeof userEvent.setup>, code = CODE) {
+  const first = codeBoxes()[0];
+  if (!first) throw new Error("the code boxes must render");
+  await user.click(first);
+  await user.paste(code);
+}
+
 async function fillValid(user: ReturnType<typeof userEvent.setup>, a: HTMLElement, b: HTMLElement) {
+  await fillCode(user);
   await user.type(a, PASSWORD);
   await user.type(b, PASSWORD);
 }
@@ -198,15 +220,25 @@ describe("ResetPasswordForm", () => {
     expect(screen.queryByText(COPY.validation["validation.mismatch"])).toBeNull();
   });
 
-  it("submit with errors: both shown, focus on the first invalid field, button enabled", async () => {
+  it("submit with errors: incomplete code takes focus first, then the first invalid field", async () => {
     const reset = vi.fn(placeholderAuthAdapter.resetPassword);
     const { user, password, confirm, submit } = renderForm({ adapter: adapterWith(reset) });
     await user.click(submit);
+    // The passwords are checked too, but focus goes to the first empty code box; no code message.
     expect(await screen.findByText(COPY.validation["validation.newPasswordRequired"])).toBeTruthy();
     expect(screen.getByText(COPY.validation["validation.confirmNewRequired"])).toBeTruthy();
-    expect(document.activeElement).toBe(password);
+    expect(document.activeElement).toBe(codeBoxes()[0]);
+    expect(screen.queryByText(COPY.failures["invalid-code"])).toBeNull();
     expect(submit.hasAttribute("disabled")).toBe(false);
     expect(ruleStates()).toEqual(["neutral", "neutral", "neutral"]);
+
+    await fillCode(user, "012");
+    await user.click(submit);
+    expect(document.activeElement).toBe(codeBoxes()[3]);
+
+    await fillCode(user, CODE);
+    await user.click(submit);
+    expect(document.activeElement).toBe(password);
 
     await user.type(password, PASSWORD);
     await user.click(submit);
@@ -214,37 +246,96 @@ describe("ResetPasswordForm", () => {
     expect(reset).not.toHaveBeenCalled();
   });
 
-  it("calls the adapter once with { token ?? '', password }, never the confirmation", async () => {
+  it("calls the adapter once with { otp, password }: leading zero kept, never the confirmation", async () => {
     const reset = vi.fn((): Promise<AuthResult> =>
       Promise.resolve({ ok: false, failure: "unavailable" }),
     );
     const spaced = ` ${PASSWORD} `;
-    const noToken = renderForm({ adapter: adapterWith(reset) });
-    await fillValid(noToken.user, noToken.password, noToken.confirm);
-    await noToken.user.clear(noToken.password);
-    await noToken.user.clear(noToken.confirm);
-    await noToken.user.type(noToken.password, spaced);
-    await noToken.user.type(noToken.confirm, spaced);
-    await noToken.user.click(noToken.submit);
+    const { user, password, confirm, submit, view } = renderForm({ adapter: adapterWith(reset) });
+    await fillValid(user, password, confirm);
+    await user.clear(password);
+    await user.clear(confirm);
+    await user.type(password, spaced);
+    await user.type(confirm, spaced);
+    await user.click(submit);
     await screen.findByRole("alert");
     expect(reset).toHaveBeenCalledTimes(1);
-    expect(reset).toHaveBeenCalledWith({ token: "", password: spaced });
-    noToken.view.unmount();
-
-    const withToken = renderForm({ adapter: adapterWith(reset), token: TOKEN });
-    await fillValid(withToken.user, withToken.password, withToken.confirm);
-    await withToken.user.click(withToken.submit);
-    await screen.findByRole("alert");
-    expect(reset).toHaveBeenLastCalledWith({ token: TOKEN, password: PASSWORD });
+    expect(reset).toHaveBeenCalledWith({ otp: "012345", password: spaced });
     const [input] = reset.mock.lastCall as unknown as [Record<string, unknown>];
-    expect(Object.keys(input).sort()).toEqual(["password", "token"]);
-    // RC-4: the token is never shown.
-    expect(withToken.view.container.innerHTML).not.toContain(TOKEN);
+    expect(Object.keys(input).sort()).toEqual(["otp", "password"]);
+    expect(view.container.innerHTML).not.toContain("Secret-123");
+  });
+
+  it("code boxes: six, left to right, labelled, digits only; the first box takes focus", () => {
+    renderForm();
+    const boxes = codeBoxes();
+    expect(boxes).toHaveLength(6);
+    expect(document.activeElement).toBe(boxes[0]);
+    expect(screen.getByRole("group", { name: COPY.codeLabel }).getAttribute("dir")).toBe("ltr");
+    expect(boxes[0]?.getAttribute("aria-label")).toBe("الرقم 1 من 6");
+    expect(boxes[0]?.getAttribute("autocomplete")).toBe("one-time-code");
+    expect(boxes[0]?.getAttribute("inputmode")).toBe("numeric");
+  });
+
+  it("keyboard: with a partial code, Tab leaves the code group for the new password", async () => {
+    const { user, password } = renderForm();
+    await user.keyboard("0123");
+    expect(document.activeElement).toBe(codeBoxes()[4]);
+    await user.tab();
+    expect(document.activeElement).toBe(password);
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(codeBoxes()[4]);
+  });
+
+  it("invalid-code: the helper under the boxes (no banner), cleared when the code changes", async () => {
+    const { user, password, confirm, submit, view } = renderForm({
+      adapter: adapterWith(() => Promise.resolve({ ok: false, failure: "invalid-code" })),
+    });
+    await fillValid(user, password, confirm);
+    await user.click(submit);
+    expect(await screen.findByText(COPY.failures["invalid-code"])).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    for (const box of codeBoxes()) expect(box.getAttribute("aria-invalid")).toBe("true");
+    expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
+    const last = codeBoxes()[5];
+    if (!last) throw new Error("six boxes");
+    await user.click(last);
+    await user.keyboard("{Backspace}");
+    expect(screen.queryByText(COPY.failures["invalid-code"])).toBeNull();
+  });
+
+  it.each([
+    ["rate-limited", arAuth.errors.rateLimited],
+    ["password-rejected", arAuth.validation.passwordRules],
+  ] as const)("%s: the status banner", async (failure, text) => {
+    const { user, password, confirm, submit } = renderForm({
+      adapter: adapterWith(() => Promise.resolve({ ok: false, failure })),
+    });
+    await fillValid(user, password, confirm);
+    await user.click(submit);
+    expect((await screen.findByRole("alert")).textContent).toBe(text);
+    expect(screen.getByRole("button", { name: COPY.submit })).toBe(submit);
+  });
+
+  it("no-context: calls onMissingContext; without it, fails closed as unavailable", async () => {
+    const adapter = adapterWith(() => Promise.resolve({ ok: false, failure: "no-context" }));
+    const onMissingContext = vi.fn();
+    const routed = renderForm({ adapter, onMissingContext });
+    await fillValid(routed.user, routed.password, routed.confirm);
+    await routed.user.click(routed.submit);
+    await vi.waitFor(() => expect(onMissingContext).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alert")).toBeNull();
+    routed.view.unmount();
+
+    const plain = renderForm({ adapter });
+    await fillValid(plain.user, plain.password, plain.confirm);
+    await plain.user.click(plain.submit);
+    expect((await screen.findByRole("alert")).textContent).toBe(UNAVAILABLE);
   });
 
   it("placeholder adapter: the unavailable banner above the fields, label unchanged, nothing logged", async () => {
     const spies = [vi.spyOn(console, "log"), vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
-    const { user, password, confirm, submit, view } = renderForm({ token: TOKEN });
+    const { user, password, confirm, submit } = renderForm();
     await fillValid(user, password, confirm);
     await user.click(submit);
     const banner = await screen.findByRole("alert");
@@ -257,12 +348,11 @@ describe("ResetPasswordForm", () => {
     expect(screen.getByRole("button", { name: COPY.submit })).toBe(submit);
     for (const spy of spies) {
       for (const call of spy.mock.calls) {
-        expect(JSON.stringify(call)).not.toMatch(/Secret-123|opaque-token-value/);
+        expect(JSON.stringify(call)).not.toMatch(/Secret-123|012345/);
       }
     }
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
-    expect(view.container.innerHTML).not.toContain(TOKEN);
   });
 
   it("Loading: the Loading label, aria-busy, and no second submit", async () => {
@@ -403,6 +493,7 @@ describe("ResetPasswordForm", () => {
     expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
     await user.clear(confirm);
     await user.type(confirm, PASSWORD);
+    await fillCode(user);
     await user.click(submit);
     await screen.findByRole("alert");
     expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);

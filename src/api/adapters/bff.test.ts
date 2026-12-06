@@ -65,18 +65,46 @@ describe("BFF auth adapter (browser)", () => {
     });
   });
 
-  it("Recovery stays on the placeholder (no request)", async () => {
+  it("requestPasswordReset: posts only the email to /api/auth/forgot-password (A3)", async () => {
     const { adapter, fetchMock } = adapterWith(json(200, { ok: true }));
     await expect(adapter.requestPasswordReset({ email: "a@b.test" })).resolves.toEqual({
-      ok: false,
-      failure: "unavailable",
+      ok: true,
     });
-    await expect(adapter.resetPassword({ token: "t", password: "p" })).resolves.toEqual({
-      ok: false,
-      failure: "unavailable",
-    });
-    expect(fetchMock).not.toHaveBeenCalled();
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/auth/forgot-password");
+    expect(init).toMatchObject({ method: "POST", credentials: "same-origin", redirect: "error" });
+    expect(JSON.parse(String(init.body))).toEqual({ email: "a@b.test" });
   });
+
+  it("resetPassword: posts the code as a string (leading zero kept) and the password only", async () => {
+    const { adapter, fetchMock } = adapterWith(json(200, { ok: true }));
+    await expect(adapter.resetPassword({ otp: "004219", password: "Fixture1a" })).resolves.toEqual({
+      ok: true,
+    });
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/api/auth/reset-password");
+    expect(String(init.body)).toBe('{"otp":"004219","password":"Fixture1a"}');
+  });
+
+  it.each(["rate-limited", "invalid-code", "password-rejected", "no-context"])(
+    "passes through the A3 failure %s",
+    async (failure) => {
+      const { adapter } = adapterWith(json(200, { ok: false, failure, reason: "x" }));
+      await expect(
+        adapter.resetPassword({ otp: "123456", password: "Fixture1a" }),
+      ).resolves.toEqual({ ok: false, failure });
+    },
+  );
+
+  it.each(["invalid-link", "expired-link"])(
+    "the legacy link failure %s fails closed (the BFF never sends it)",
+    async (failure) => {
+      const { adapter } = adapterWith(json(200, { ok: false, failure }));
+      await expect(
+        adapter.resetPassword({ otp: "123456", password: "Fixture1a" }),
+      ).resolves.toEqual({ ok: false, failure: "unavailable" });
+    },
+  );
 });
 
 describe("signOut (browser)", () => {

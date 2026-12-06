@@ -14,12 +14,22 @@ export type AuthFailure =
   | "invalid-credentials"
   /** The operation failed for another reason (Register, Forgot, Reset "Failed" states). */
   | "rejected"
-  /** The password-reset link is invalid or already used. */
+  /**
+   * Legacy link-based reset states (Phase 08). The OTP recovery journey (Phase 21 A3) never produces
+   * them; they stay reachable only through the development preview.
+   */
   | "invalid-link"
-  /** The password-reset link has expired. */
   | "expired-link"
   /** Sign-in refused because the email is not verified yet (Phase 21 A1, EV-8). */
-  | "email-not-verified";
+  | "email-not-verified"
+  /** Too many requests or attempts (Phase 21 A3: Forgot 429, Reset attempt limit). */
+  | "rate-limited"
+  /** Reset: the code is wrong, expired or was never requested (one state; Phase 21 A3). */
+  | "invalid-code"
+  /** Reset: the backend refused the new password (422, password policy; Phase 21 A3). */
+  | "password-rejected"
+  /** Reset: no usable reset context; the user must request a code again (Phase 21 A3). */
+  | "no-context";
 
 /**
  * Result of submitting a verification code (Phase 21 A1). Invalid, expired and "not requested"

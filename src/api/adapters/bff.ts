@@ -10,20 +10,22 @@ import { placeholderAuthAdapter, type AuthAdapter } from "./auth";
  * Fails closed: any status, network error or body it does not recognise resolves to
  * `unavailable`, never to success. A disabled BFF answers 404, which is also `unavailable`.
  *
- * Scope: Login, Register, Verify Email (Phase 21 A1), Sign out and the session view (User menu
- * header). Recovery stays on the
- * placeholder (the backend reset is OTP-based; the approved UI expects a link token).
+ * Scope: Login, Register, Verify Email (Phase 21 A1), Forgot and Reset Password with the emailed
+ * code (A3), Sign out and the session view (User menu header).
  */
 
 const UNAVAILABLE: AuthResult = Object.freeze({ ok: false, failure: "unavailable" });
 
+/** Failures the BFF sends. The legacy link failures are not among them: they fail closed. */
 const FAILURES: readonly AuthFailure[] = [
   "unavailable",
   "invalid-credentials",
   "rejected",
-  "invalid-link",
-  "expired-link",
   "email-not-verified",
+  "rate-limited",
+  "invalid-code",
+  "password-rejected",
+  "no-context",
 ];
 
 /** BFF verify reasons that mean "the code was not accepted" (one shared UI state). */
@@ -178,6 +180,10 @@ export function createBffAuthAdapter(doFetch: typeof fetch = (...a) => fetch(...
     signIn: ({ email, password }) => post("/api/auth/login", { email, password }, doFetch),
     register: ({ name, email, password }) =>
       post("/api/auth/register", { name, email, password }, doFetch),
+    requestPasswordReset: ({ email }) => post("/api/auth/forgot-password", { email }, doFetch),
+    // The code stays a string (leading zeroes kept); the email stays in the reset context.
+    resetPassword: ({ otp, password }) =>
+      post("/api/auth/reset-password", { otp, password }, doFetch),
   };
   return Object.freeze(adapter);
 }

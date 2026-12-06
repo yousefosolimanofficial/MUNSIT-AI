@@ -40,6 +40,11 @@ export async function LoginScreen({
     "expired-link": unavailable,
     // Phase 21 A1 (EV-8): only the development BFF produces it, from a backend 403.
     "email-not-verified": t("errors.emailNotVerified"),
+    // Recovery-only failures (Phase 21 A3): Login never receives them.
+    "rate-limited": unavailable,
+    "invalid-code": unavailable,
+    "password-rejected": unavailable,
+    "no-context": unavailable,
   };
 
   const copy: LoginFormCopy = {

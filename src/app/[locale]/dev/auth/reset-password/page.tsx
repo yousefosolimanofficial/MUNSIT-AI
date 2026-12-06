@@ -9,10 +9,11 @@ import { ResetPreviewForm, type ResetPreviewState } from "./ResetPreviewForm";
 /*
  * Development-only preview of the Reset Password states (Phase 08 Recovery UI, RC-2; D-08-4). Like
  * every `/dev/*` route it returns 404 in production builds. Query `state` = shown-both | shown-new
- * | shown-confirm | required | mismatch | loading | error | invalid-link | expired-link | updated
- * (default: the real placeholder behaviour). Visibility, Required and Mismatch show at once; for
- * the result states the fields are prefilled with fixtures: submit to see the state. No token is
- * passed (RC-4). It is not evidence of working authentication. Preview labels are development
+ * | shown-confirm | required | mismatch | loading | error | invalid-code | rate-limited |
+ * password-rejected | invalid-link | expired-link | updated (default: the real placeholder
+ * behaviour). Visibility, Required and Mismatch show at once; for the result states the code and
+ * fields are prefilled with fixtures: submit to see the state. invalid-link and expired-link are the
+ * legacy Phase 08 views, outside the OTP journey (Phase 21 A3). It is not evidence of working authentication. Preview labels are development
  * fixtures, kept here (not product copy).
  */
 
@@ -28,6 +29,9 @@ const RESET_PREVIEW_STATES: readonly ResetPreviewState[] = [
   "mismatch",
   "loading",
   "error",
+  "invalid-code",
+  "rate-limited",
+  "password-rejected",
   "invalid-link",
   "expired-link",
   "updated",

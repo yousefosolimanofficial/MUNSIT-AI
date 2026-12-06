@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { createBackendClient } from "@/api/backend/client";
 import type { BffDeps, CookieJar } from "@/api/bff/handlers";
 import { deriveSessionKey } from "@/api/bff/seal";
+import { deriveResetKey } from "@/api/bff/reset-context";
 import { deriveVerifyKey } from "@/api/bff/verify-context";
 import { getBackendConfig } from "@/config/backend";
 import { publicEnv } from "@/config/env";
@@ -33,6 +34,7 @@ export async function bffDeps(): Promise<BffDeps | null> {
     cookies: jar,
     key: deriveSessionKey(session.secret),
     verifyKey: deriveVerifyKey(session.secret),
+    resetKey: deriveResetKey(session.secret),
     publicOrigin: session.publicOrigin,
   };
 }

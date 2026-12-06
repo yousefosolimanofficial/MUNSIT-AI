@@ -57,20 +57,21 @@
   },
   "forgot": {
     "heading": "Forgot your password?",
-    "description": "Don't worry. Enter your email and we will send you a link to reset your password.",
+    "description": "If an account exists for this email, we'll send a password reset code.",
     "email": "Email",
-    "submit": "Send reset link",
+    "submit": "Send reset code",
     "submitting": "Sending...",
     "back": "Back to sign in",
     "sent": {
-      "heading": "Link sent!",
-      "body": "We sent the reset link to your email. Check your inbox, and your spam folder if you can't find it.",
-      "resend": "Resend link"
+      "heading": "Check your email",
+      "body": "If an account exists for this email, we'll send a password reset code.",
+      "resend": "Resend code"
     }
   },
   "reset": {
     "heading": "Reset your password",
-    "description": "Enter your new password and confirm it to continue.",
+    "description": "Enter the code from your email and your new password.",
+    "codeLabel": "Reset code",
     "password": "New password",
     "confirm": "Confirm new password",
     "submit": "Change password",
@@ -127,7 +128,7 @@
     "emailNotVerified": "Your email isn't verified yet. Verify it to sign in.",
     "failed": {
       "register": "We couldn't create your account. Try again.",
-      "forgot": "We couldn't send the reset link. Try again.",
+      "forgot": "We couldn't send the reset code. Try again.",
       "reset": "Something went wrong while changing your password. Try again."
     },
     "unavailable": {

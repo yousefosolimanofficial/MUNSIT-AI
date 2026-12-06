@@ -122,6 +122,14 @@ describe("failure messages (D-08-4)", () => {
       "بريدك الإلكتروني لسه متأكدش. أكّده علشان تقدر تسجّل دخولك.",
     );
     expect(failureMessageKey("forgot", "email-not-verified")).toBe("errors.unavailable.forgot");
+    // Phase 21 A3 (OTP recovery): existing approved copy only.
+    expect(failureMessageKey("forgot", "rate-limited")).toBe("errors.rateLimited");
+    expect(failureMessageKey("reset", "invalid-code")).toBe("errors.invalidCode");
+    expect(failureMessageKey("reset", "password-rejected")).toBe("validation.passwordRules");
+    expect(failureMessageKey("reset", "no-context")).toBe("errors.unavailable.reset");
+    for (const key of ["errors.rateLimited", "errors.invalidCode", "reset.codeLabel"]) {
+      expect(typeof resolve(key), key).toBe("string");
+    }
     for (const op of ["register", "forgot", "reset"] as const) {
       expect(typeof resolve(`errors.failed.${op}`), op).toBe("string");
     }
