@@ -47,3 +47,9 @@ export {
   NEEDS_ATTENTION_FIXTURE,
   PERFORMANCE_FIXTURE,
 } from "./model/attention-performance.fixture";
+export {
+  ContinueLearningCard,
+  type ContinueLearningCardProps,
+  type ContinueLearningCopy,
+  type ContinueLearningThumbnail,
+} from "./components/ContinueLearningCard";
