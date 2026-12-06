@@ -445,6 +445,14 @@ Frontend-owned fixes:
   page was served with `s-maxage=31536000`, and Back after logout showed it again without passing
   the guard. Protected and guest-only pages now get `Cache-Control: private, no-store` from the
   proxy (only when the guard is active). Public pages are unchanged.
+  - **bfcache safeguard:** `no-store` does not guarantee eviction in every browser (Safari has
+    kept such pages). While the guard is active, a protected page restored from the back/forward
+    cache reloads, so the guard checks the session again.
+  - **Committed regression:** `tests/e2e-bff/session-cache.bff.spec.ts` runs on a built app
+    (`next build` + `next start`) with the development BFF and a mock backend, through
+    `corepack pnpm test:e2e:bff` and a step in the CI `e2e` job. It runs in Chromium and Firefox.
+    WebKit is excluded because Playwright's WebKit does not send the `Secure` cookie over HTTP on
+    localhost; its bfcache case is covered by the safeguard and a simulated-restore test.
 - **Session view during an outage:** `GET /api/auth/session` kept reporting a signed-in user when
   the refresh failed and the access token had already expired. It now signs out as the guard does,
   and keeps the cookie for a later retry.

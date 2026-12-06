@@ -3,8 +3,10 @@ out/
 coverage/
 playwright-report/
 playwright-report-production/
+playwright-report-bff/
 test-results/
 test-results-production/
+test-results-bff/
 pnpm-lock.yaml
 next-env.d.ts
 
