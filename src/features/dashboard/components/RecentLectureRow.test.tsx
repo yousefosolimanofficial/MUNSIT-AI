@@ -289,9 +289,11 @@ describe("8. three rows in one list", () => {
 });
 
 describe("9. direction", () => {
-  it("the title has dir=auto; the course is inside bdi", () => {
+  it("the title text is a dir=auto isolate; the course is inside bdi", () => {
     const { container } = renderRows([props()]);
-    expect(q(container, "[data-rl-title]")?.getAttribute("dir")).toBe("auto");
+    // Integration fix: the paragraph inherits the page direction; the text is the isolate.
+    expect(q(container, "[data-rl-title]")?.hasAttribute("dir")).toBe(false);
+    expect(q(container, "[data-rl-title] bdi")?.getAttribute("dir")).toBe("auto");
     expect(q(container, "[data-rl-course] > bdi")?.textContent).toBe(SAMPLE.courseLabel);
   });
 

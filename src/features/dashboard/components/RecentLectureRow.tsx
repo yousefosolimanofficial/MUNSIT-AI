@@ -28,7 +28,7 @@ import { UNAVAILABLE_ACTION } from "./unavailable-action";
  *     `{course} · {date}` in one wrapping run. Its wrapper is `display: contents` in Wide, so the
  *     course sits under the title and the date takes its own column. Every text is in the DOM once.
  *   - `size="auto"` (default) is Compact below 720 and Wide from `rail:` (CSS only, no JS).
- * - Text: title `Dashboard/Body Medium`, clamped to 2 lines, `dir="auto"`, `text-align: start`.
+ * - Text: title `Dashboard/Body Medium`, clamped to 2 lines, aligned to the page's inline start; its text is a `dir="auto"` isolate.
  *   Course and date `Dashboard/Caption` Text Secondary. Wide: course on 1 line with an ellipsis at
  *   the END of its text (the `<bdi>` is the truncating box, so an LTR course in RTL keeps its start
  *   visible), date on 1 line. Compact: the meta text wraps and clamps to 2 lines.
@@ -163,13 +163,17 @@ export function RecentLectureRow({
       data-size={size}
       className={cx(ROW[size], className)}
     >
+      {/*
+       * Integration fix (owner decision 2026-12-06, as for M-01): the paragraph keeps the page
+       * direction, so the title aligns to the inline start (right in Arabic, left in English); the
+       * inner `<bdi dir="auto">` keeps a Latin title in its LTR reading order and punctuation.
+       */}
       <p
         id={titleId}
         data-rl-title=""
-        dir="auto"
         className={cx(TITLE_BASE, (hasCourse ? TITLE : TITLE_ALONE)[size])}
       >
-        {title}
+        <bdi dir="auto">{title}</bdi>
       </p>
 
       {hasCourse || hasDate ? (
