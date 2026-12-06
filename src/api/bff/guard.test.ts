@@ -124,9 +124,34 @@ describe("anonymous access", () => {
   );
 });
 
+describe("session-dependent pages are never cached (A4)", () => {
+  it("an allowed protected page is marked private (no shared cache, no restore after logout)", async () => {
+    expect(await run("/dashboard", cookieOf(student()))).toEqual({ type: "pass", private: true });
+  });
+
+  it("guest-only pages are marked private too: their answer depends on the session", async () => {
+    expect(await run("/login")).toEqual({ type: "pass", private: true });
+    expect(await run("/en/register")).toEqual({ type: "pass", private: true });
+  });
+
+  it.each(["/", "/en", "/dev/tokens", "/no-such-page", "/ar/dashboard"])(
+    "%s does not depend on the session and is not marked",
+    async (path) => {
+      expect(await run(path, cookieOf(student()))).toEqual({ type: "pass" });
+    },
+  );
+
+  it("fail-closed mode marks guest-only pages private as well", async () => {
+    expect(await guardFailClosed(new URL("http://localhost:3000/login"), CONFIG)).toEqual({
+      type: "pass",
+      private: true,
+    });
+  });
+});
+
 describe("signed-in access", () => {
   it("student → protected page allowed", async () => {
-    expect(await run("/dashboard", cookieOf(student()))).toEqual({ type: "pass" });
+    expect(await run("/dashboard", cookieOf(student()))).toMatchObject({ type: "pass" });
   });
 
   it("student → admin-only route → Dashboard, after the backend confirms the role", async () => {
@@ -140,7 +165,10 @@ describe("signed-in access", () => {
 
   it("admin → admin-only route allowed when the backend confirms admin", async () => {
     const c = client({ me: vi.fn(() => Promise.resolve({ ...USER, role: "admin" })) });
-    expect(await run("/admin-fixture", cookieOf(admin()), c)).toEqual({ type: "pass" });
+    expect(await run("/admin-fixture", cookieOf(admin()), c)).toEqual({
+      type: "pass",
+      private: true,
+    });
   });
 
   it("a cookie that says admin is not enough: the backend says student → denied", async () => {

@@ -46,8 +46,10 @@ export default defineConfig([
     "coverage/**",
     "playwright-report/**",
     "playwright-report-production/**",
+    "playwright-report-bff/**",
     "test-results/**",
     "test-results-production/**",
+    "test-results-bff/**",
     "next-env.d.ts",
   ]),
 ]);

@@ -83,6 +83,8 @@ export default async function proxy(request: NextRequest) {
     return response;
   }
   const response = intl(request);
+  // Session-dependent pages: never cached anywhere, so Back after logout reaches the guard again.
+  if (result.private) response.headers.set("Cache-Control", "private, no-store");
   writeCookie(response, result.cookie);
   return response;
 }

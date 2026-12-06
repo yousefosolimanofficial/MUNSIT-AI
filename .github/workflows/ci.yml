@@ -2,7 +2,8 @@
 # - check: the repository's CI-equivalent script (`pnpm check`): typecheck, ESLint,
 #   dependency-cruiser boundaries, Prettier, unit tests and the production build.
 # - e2e: the full Playwright suite in Chromium, plus the cross-browser guard spec in Firefox
-#   and WebKit (R-3). A flaky test (passes only on a
+#   and WebKit (R-3), the production smoke suite and the built-app BFF security suite
+#   (development BFF + mock backend). A flaky test (passes only on a
 #   retry) fails the job (`failOnFlakyTests` in playwright.config.ts); the report
 #   and traces are uploaded when the job fails.
 # No secrets are used and nothing is deployed.
@@ -115,6 +116,11 @@ jobs:
         # production gates (Authentication, Pricing, English) on the real production server.
         run: pnpm test:e2e:prod
 
+      - name: Run the built-app BFF security suite (development BFF, next start, mock backend)
+        # playwright.bff.config.ts builds with the development BFF enabled against the local mock
+        # backend (random per-run secret, no live backend) and tests session caching after logout.
+        run: pnpm test:e2e:bff
+
       - name: Upload the Playwright report and traces (on failure)
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -125,5 +131,7 @@ jobs:
             test-results/
             playwright-report-production/
             test-results-production/
+            playwright-report-bff/
+            test-results-bff/
           retention-days: 7
           if-no-files-found: ignore

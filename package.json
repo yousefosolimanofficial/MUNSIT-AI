@@ -21,6 +21,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:prod": "playwright test --config playwright.production.config.ts",
+    "test:e2e:bff": "playwright test --config playwright.bff.config.ts",
     "check": "tsc --noEmit && eslint . && depcruise src --config .dependency-cruiser.cjs && prettier . --check && vitest run && next build"
   },
   "dependencies": {

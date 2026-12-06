@@ -636,6 +636,33 @@ describe("GET /api/auth/session", () => {
     expect(cookies.store.get(SESSION_COOKIE)).toBe("");
   });
 
+  it("refresh unavailable, access token already expired → signed out, cookie kept, no `me` (as the guard)", async () => {
+    const session = createSession(TOKEN, USER, NOW);
+    const cookie = sealed(session);
+    const cookies = jar(cookie);
+    const client = fakeClient({
+      refresh: vi.fn(() => Promise.reject(new BackendError("network", null))),
+    });
+    const response = await handleSession(get(), deps(client, cookies, session.accessExpiresAt + 1));
+    expect(await response.json()).toEqual({ authenticated: false, role: null, name: null });
+    expect(client.me).not.toHaveBeenCalled();
+    // Not cleared: the refresh token may still work once the backend is back.
+    expect(cookies.store.get(SESSION_COOKIE)).toBe(cookie);
+  });
+
+  it("refresh unavailable, access token still valid → still signed in until it expires", async () => {
+    const session = createSession(TOKEN, USER, NOW);
+    const cookies = jar(sealed(session));
+    const client = fakeClient({
+      refresh: vi.fn(() => Promise.reject(new BackendError("network", null))),
+    });
+    const response = await handleSession(
+      get(),
+      deps(client, cookies, session.accessExpiresAt - 5_000),
+    );
+    expect(await response.json()).toMatchObject({ authenticated: true });
+  });
+
   it("absolute expiry passed → cleared without calling the backend", async () => {
     const session = createSession(TOKEN, USER, NOW);
     const cookies = jar(sealed(session));

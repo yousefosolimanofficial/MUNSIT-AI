@@ -11,8 +11,10 @@ next-env.d.ts
 coverage/
 test-results/
 test-results-production/
+test-results-bff/
 playwright-report/
 playwright-report-production/
+playwright-report-bff/
 blob-report/
 playwright/.cache/
 
