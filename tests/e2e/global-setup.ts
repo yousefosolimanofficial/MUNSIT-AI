@@ -25,6 +25,8 @@ const ROUTES_OK = Object.values(ROUTES).flatMap((path) => {
  * registry). Phase 08 Increment 1: `/dev/auth` failed on a cold server without this.
  */
 const DEV_ROUTES = [
+  "/dev/fixtures/dashboard-recent-lecture-row",
+  "/en/dev/fixtures/dashboard-recent-lecture-row",
   "/dev/fixtures/dashboard-continue-learning",
   "/en/dev/fixtures/dashboard-continue-learning",
   "/dev/auth",
