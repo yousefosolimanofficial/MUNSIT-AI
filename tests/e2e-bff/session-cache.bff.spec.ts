@@ -1,6 +1,8 @@
 import { expect, test } from "../e2e/test";
 import type { Page, Response } from "@playwright/test";
 
+import { resetMock } from "./helpers";
+
 /*
  * Phase 21 A4 security regression (owner requirement 2026-12-06), on the BUILT app with the
  * development BFF enabled (playwright.bff.config.ts) and the mock backend.
@@ -15,6 +17,8 @@ import type { Page, Response } from "@playwright/test";
  * - the back/forward cache (bfcache): `no-store` does not guarantee eviction in every browser, so
  *   the test records `pageshow` events and fails if the Dashboard was ever restored from it.
  */
+
+test.beforeEach(resetMock);
 
 const SESSION = "__Host-munsit_session";
 const DASHBOARD = "/en/dashboard";
