@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { DashboardHome, type DashboardHomeState } from "@/features/dashboard";
+import {
+  DashboardHome,
+  PROGRESS_SUMMARY_FIXTURE,
+  type DashboardHomeState,
+  type ProgressSummaryState,
+} from "@/features/dashboard";
 
 /*
  * Development-only FIXTURE for the Dashboard home states (Dashboard D1, owner decision 2026-12-04:
@@ -13,6 +18,8 @@ import { DashboardHome, type DashboardHomeState } from "@/features/dashboard";
  *   not data: nothing here calls or simulates a backend.
  * - `?name=sample`: a labelled sample name ("أحمد" / "Ahmed", the Figma example) for the greeting.
  *   It is never used outside this fixture.
+ * - `?stats=` (Dashboard D3): `sample` (the Figma sample statistics, labelled fixture values) |
+ *   `loading` | `unavailable`. Omitted: no Progress Summary, exactly as in production.
  */
 
 export const metadata: Metadata = {
@@ -30,12 +37,21 @@ const BANNER = {
 export default async function DashboardFixturePage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; name?: string }>;
+  searchParams: Promise<{ state?: string; name?: string; stats?: string }>;
 }) {
   if (process.env.NODE_ENV === "production") notFound();
-  const [{ state: stateParam, name }, locale] = await Promise.all([searchParams, getLocale()]);
+  const [{ state: stateParam, name, stats }, locale] = await Promise.all([
+    searchParams,
+    getLocale(),
+  ]);
   const state = STATES.find((s) => s === stateParam) ?? "unavailable";
   const lang = locale === "en" ? "en" : "ar";
+  const progress: ProgressSummaryState | undefined =
+    stats === "sample"
+      ? { status: "ready", stats: PROGRESS_SUMMARY_FIXTURE[lang] }
+      : stats === "loading" || stats === "unavailable"
+        ? { status: stats }
+        : undefined;
 
   return (
     <div data-dashboard-fixture={state} className="flex flex-col gap-[16px]">
@@ -50,6 +66,7 @@ export default async function DashboardFixturePage({
         state={state}
         sessionEnabled={false}
         {...(name === "sample" ? { previewName: SAMPLE_NAME[lang] } : {})}
+        {...(progress ? { progress } : {})}
       />
     </div>
   );

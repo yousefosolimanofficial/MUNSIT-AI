@@ -1,5 +1,5 @@
 /*
- * Dashboard feature (Roadmap Phase 09). Increment D1: Home Foundation and First-Time UI.
+ * Dashboard feature (Roadmap Phase 09). D1: Home Foundation and First-Time UI; D3: Progress Summary.
  * "UI-complete, not functional": no Dashboard data source exists; the route renders the
  * `unavailable` state and never infers an empty account from missing data.
  */
@@ -12,3 +12,12 @@ export {
   type DashboardHomeState,
   type DashboardHomeSummary,
 } from "./model/home-state";
+export {
+  STAT_KINDS,
+  type DashboardStat,
+  type DashboardStatKind,
+  type DashboardStatTone,
+  type ProgressSummaryState,
+} from "./model/progress-summary";
+/** DEVELOPMENT FIXTURE ONLY: Figma sample statistics for the labelled fixture page. */
+export { PROGRESS_SUMMARY_FIXTURE } from "./model/progress-summary.fixture";

@@ -23,5 +23,14 @@
     "addFirst": "إضافة أول محاضرة",
     "record": "تسجيل محاضرة مباشرة",
     "footnote": "تقدر ترفع تسجيل صوتي أو ملف PDF"
+  },
+  "progress": {
+    "title": "ملخص تقدمك",
+    "labels": {
+      "lecturesStudied": "محاضرة تمت دراستها",
+      "quizAverage": "متوسط درجات الاختبارات",
+      "aiQuestions": "سؤال تم طرحه للـAI",
+      "weakPoints": "نقاط ضعف تحتاج مراجعة"
+    }
   }
 }
