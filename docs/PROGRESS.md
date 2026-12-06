@@ -354,7 +354,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 06  | Shared states & overlay/guard infra | Done (CLOSED 2026-11-19; production QA outstanding) |
 | 07  | Landing Page                        | In progress (Increment 0 complete)                  |
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)    |
-| 09  | Dashboard                           | In progress (D1 merged; D3 draft)                   |
+| 09  | Dashboard                           | In progress (D1, D3 merged; D5 draft)               |
 | 10  | Lecture Management                  | Not started                                         |
 | 11  | Lecture Details                     | Not started                                         |
 | 12  | Live Recording                      | Not started                                         |
@@ -439,18 +439,23 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
-**2026-12-06:** Phase 09 Dashboard Increment **D3** (Progress Summary and Statistic Cards) is in a
+**2026-12-06:** Phase 09 Dashboard Increment **D5** (Recent Activity and Upcoming Goals) is in a
 draft PR. "UI-complete, not functional".
 
-- `StatCard` (Dashboard-scoped, owner decision 2026-12-06) and `ProgressSummary` in
-  `src/features/dashboard`. Figma `Statistic Card` `2210:187` (Default and Hover); values in
-  [design-values.md](design-values.md) §18 (D3).
-- States: `ready`, `loading` (skeletons at the loaded geometry) and `unavailable`.
-- **Production shows no statistics:** no Dashboard statistics contract exists, so `/dashboard` stays
-  in the D1 `unavailable` state. The Figma sample values appear only on the labelled development
-  fixture (`/dev/fixtures/dashboard?state=default&stats=sample|loading|unavailable`).
-- English labels are PROPOSED. Phase 09 stays IN PROGRESS; Mariam's packages (M-01 to M-03) are
-  untouched, and PR #107 (v8 log, SENT / AWAITING IMPLEMENTATION) merged as `eddd469`.
+- `RecentActivity` and `UpcomingGoals` (Dashboard-scoped) render the whole `Row / Activity + Goals`
+  (Figma `2220:338` / `2224:544` / `2238:892`); values in [design-values.md](design-values.md) §18
+  (D5). States: `ready`, `loading`, `unavailable`. No Empty state: Figma defines none.
+- **Production shows neither card:** no contract exists. The Figma examples appear only on the
+  labelled development fixture (`/dev/fixtures/dashboard?state=default&row=sample|loading|unavailable`).
+- Not implemented, pending an approved interaction: the rows' `State=Hover` (Sky 6%) and any goal
+  action. Goal completion is informational: a decorative indicator plus visually hidden status
+  text ("مكتمل" / "غير مكتمل"; en "Completed" / "Not completed"). No control, no tab stop.
+- English section titles are approved; the English fixture text is PROPOSED. Mariam's packages (M-01 to M-03) are untouched.
+
+**D3 merged** (PR #112, `101ac74`, from the owner-approved head `6882b67`; post-merge CI run
+47654307997 green): Progress Summary and Statistic Cards, **UI-COMPLETE / NOT DATA-INTEGRATED**.
+The production Dashboard shows no statistics; the English copy is approved. Phase 09 stays IN
+PROGRESS.
 
 **2026-12-06:** Phase 21 Increment **A5** (full mocked Authentication journeys) is in a draft PR.
 It adds no product code. `tests/e2e-bff/auth-journeys.bff.spec.ts` runs the real pages, the BFF and

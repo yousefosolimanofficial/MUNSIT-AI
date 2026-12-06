@@ -32,5 +32,15 @@
       "aiQuestions": "Questions asked to the AI",
       "weakPoints": "Weak points to review"
     }
+  },
+  "activity": {
+    "title": "Recent activity"
+  },
+  "goals": {
+    "title": "Your upcoming goals",
+    "status": {
+      "done": "Completed",
+      "open": "Not completed"
+    }
   }
 }

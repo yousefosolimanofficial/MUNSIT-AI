@@ -1304,3 +1304,31 @@ could not be exported. `public/images/dashboard/welcome-student.png` is Figma's 
   value 48 × 24 in its 34 line, label 70% in its 22 line).
 - Unavailable: the D1-4 look (surface Card with the ErrorCard `section` layout) and the approved
   unavailable message. No loading copy exists; the busy region is labelled by the section title.
+
+**D5 — Recent Activity and Upcoming Goals (read-only Figma, 2026-12-06).** Row `2220:338` /
+`2224:544` / `2238:892`; component sets `Activity Item` `2210:276` (Default, Hover) and
+`Goal Item` `2210:289` (Default, Hover, Checked).
+
+- Row: Desktop horizontal, gap 20: Recent Activity (fills, inline start) and Upcoming Goals (500),
+  both stretched (374). Tablet and Mobile: stacked, Activity first, gap 20 (374, then 282).
+- Both cards: the `surface` Card (Obsidian 88%, 1px Sky 14%, radius 20, padding 20), gap 16;
+  titles `Dashboard/Title M` ("النشاط الأخير", "أهدافك القادمة").
+- Activity Item: padding 8 / 10, radius 14, gap 12. Indicator column (inline start, gap 6):
+  indicator 36, radius 18, tone 16%, icon 18; connector 2 × 18, radius 1, tone 25%, on all but the
+  last item. Text stack gap 2: title `Dashboard/Body Medium` (primary), subtitle
+  `Dashboard/Caption` (secondary). Time at the inline end: `Dashboard/Caption`, muted-readable, no
+  wrap. Kinds: lecture studied `play` Sky; quiz completed `check` Success Green; AI question
+  `message` Info Blue; summary downloaded `download` Sky. Heights 76 / 76 / 76 / 58.
+- Upcoming Goals header (justify-between): title, then the Progress Chip ("done / total",
+  `Dashboard/Meta` Geist Mono, Success Green, Green 12%, padding 5 / 12, radius 10; 60 × 28).
+- Goals body (gap 16, centred): the list (gap 6) at the inline start, the Goal Target Illustration
+  (104, `2220:345`, exported SVG `public/images/dashboard/goal-target.svg`) at the inline end;
+  the illustration is hidden on Mobile (`2238:906`).
+- Goal Item: padding 10 / 12, radius 12, gap 12, label `Dashboard/Body`; 44 high. Indicator 24,
+  radius 11: Default = 1.5px Sky 45% ring; Checked = Success Green fill, 14 `check` in Void Black
+  (stroke 1.75), label muted-readable.
+- Hover (both item sets): Sky 6% fill. Not implemented: no item action is approved.
+- No empty, loading or error frames exist for these cards. Loading uses skeletons at the item
+  geometry; Unavailable uses the D1-4 ErrorCard `section` layout and the approved message.
+- Card content is 2px narrower than Figma's (the Card's 1px border sits inside the box, as for all
+  `surface` Cards): the Goals list measures 338 against Figma's 340.

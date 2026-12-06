@@ -415,3 +415,135 @@ for (const { prefix, dir, copy } of LOCALES) {
     });
   });
 }
+
+/*
+ * Dashboard D5: Recent Activity and Upcoming Goals (Figma 2220:338 / 2224:544 / 2238:892).
+ * Production shows neither card (no contract); the sample, loading and unavailable looks are on
+ * the labelled fixture (`?row=`). Widths at 768 and 390 follow the main column (a desktop browser's
+ * classic scrollbar narrows it), so those checks use the column, not Figma's fixed numbers.
+ */
+for (const { prefix, dir, copy } of LOCALES) {
+  test.describe(`Dashboard Activity + Goals (${dir})`, () => {
+    const fixture = (row: string) => `${prefix}${FIXTURE}?state=default&row=${row}`;
+    const ACTIVITY = "[data-dashboard-activity]";
+    const GOALS = "[data-dashboard-goals]";
+
+    test("production route: no activity and no goals", async ({ page }) => {
+      await open(page, `${prefix}/dashboard`, 1440);
+      await expect(page.locator(`${ACTIVITY}, ${GOALS}`)).toHaveCount(0);
+      await expect(page.getByText(copy.activity.title)).toHaveCount(0);
+      await expect(page.getByText(copy.goals.title)).toHaveCount(0);
+    });
+
+    test("1440: one row, Activity 640 at the inline start, Goals 500, both 374 high", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const activity = await rect(page, ACTIVITY);
+      const goals = await rect(page, GOALS);
+      expect([activity.w, activity.h, goals.w, goals.h]).toEqual([640, 374, 500, 374]);
+      expect(activity.y).toBe(goals.y);
+      expect(dir === "rtl" ? activity.x > goals.x : activity.x < goals.x).toBe(true);
+      const gap =
+        dir === "rtl" ? activity.x - (goals.x + goals.w) : goals.x - (activity.x + activity.w);
+      expect(gap).toBe(20);
+      const items = await page
+        .locator("[data-dashboard-activity-item]")
+        .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+      expect(items).toEqual([76, 76, 76, 58]);
+      await expect(page.locator(`${GOALS} img`)).toBeVisible();
+    });
+
+    for (const width of [768, 390]) {
+      test(`${width}: stacked (Activity first), 374 + 282, gap 20`, async ({ page }) => {
+        await open(page, fixture("sample"), width);
+        const activity = await rect(page, ACTIVITY);
+        const goals = await rect(page, GOALS);
+        // Figma heights with the Arabic copy; longer English wraps and grows (content-driven).
+        if (dir === "rtl") expect([activity.h, goals.h]).toEqual([374, 282]);
+        else expect(activity.h).toBeGreaterThanOrEqual(374);
+        expect(goals.y - (activity.y + activity.h)).toBe(20);
+        expect(goals.w).toBe(activity.w);
+        await expect(page.locator(`${GOALS} img`)).toBeVisible({ visible: width >= 768 });
+      });
+    }
+
+    for (const width of [1440, 768, 390, 320]) {
+      test(`${width}: no horizontal overflow, nothing clipped`, async ({ page }) => {
+        await open(page, fixture("sample"), width);
+        expect(await noHorizontalOverflow(page)).toBe(true);
+        const clipped = await page.locator(`${ACTIVITY} *, ${GOALS} *`).evaluateAll(
+          (els) =>
+            // Visually hidden status text (sr-only) is clipped by design.
+            els.filter(
+              (el) => !el.classList.contains("sr-only") && el.scrollWidth > el.clientWidth + 1,
+            ).length,
+        );
+        expect(clipped).toBe(0);
+      });
+    }
+
+    test("goals: derived 1 / 4 chip; status read with each goal, never operable; no tab stops", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const goals = page.getByRole("region", { name: copy.goals.title });
+      await expect(goals.locator("[data-dashboard-goals-progress]")).toHaveText("1 / 4");
+      // Status is informational: read with each goal, no control or interactive role.
+      const items = goals.getByRole("listitem");
+      await expect(items).toHaveCount(4);
+      await expect(items.nth(1).locator("[data-dashboard-goal-status]")).toHaveText(
+        copy.goals.status.done,
+      );
+      await expect(items.nth(0).locator("[data-dashboard-goal-status]")).toHaveText(
+        copy.goals.status.open,
+      );
+      await expect(goals.locator("input, label, button, a, [role='checkbox']")).toHaveCount(0);
+      // Visually hidden, so the 24 indicator and the label keep the Figma layout.
+      const statusBox = await items.nth(1).locator("[data-dashboard-goal-status]").boundingBox();
+      expect((statusBox?.width ?? 0) <= 1).toBe(true);
+      expect(
+        await items.nth(1).evaluate((el) => Math.round(el.getBoundingClientRect().height)),
+      ).toBe(44);
+      // Keyboard: nothing in the row is a tab stop (disabled inputs are skipped by Tab).
+      const tabStops = await page
+        .locator("[data-dashboard-activity-goals] *")
+        .evaluateAll(
+          (els) =>
+            els.filter(
+              (el) =>
+                (el as HTMLElement).tabIndex >= 0 &&
+                !(el as HTMLInputElement).disabled &&
+                getComputedStyle(el).display !== "none",
+            ).length,
+        );
+      expect(tabStops).toBe(0);
+    });
+
+    test("loading and unavailable: no items, no counts", async ({ page }) => {
+      await open(page, fixture("loading"), 1440);
+      await expect(page.locator(`${ACTIVITY} [aria-busy='true']`)).toHaveCount(1);
+      await expect(page.locator(`${GOALS} [aria-busy='true']`)).toHaveCount(1);
+      await expect(
+        page.locator("[data-dashboard-activity-item], [data-dashboard-goal]"),
+      ).toHaveCount(0);
+      await open(page, fixture("unavailable"), 1440);
+      await expect(page.locator(`${ACTIVITY} [role='status']`)).toHaveText(copy.unavailableNotice);
+      await expect(page.locator(`${GOALS} [role='status']`)).toHaveText(copy.unavailableNotice);
+      await expect(page.locator("[data-dashboard-goals-progress]")).toHaveCount(0);
+    });
+
+    test("axe (WCAG 2.2 AA): sample, loading and unavailable at 1440 and 390", async ({ page }) => {
+      for (const row of ["sample", "loading", "unavailable"]) {
+        for (const width of [1440, 390]) {
+          await open(page, fixture(row), width);
+          const results = await new AxeBuilder({ page })
+            .include("[data-dashboard-activity-goals]")
+            .withTags(WCAG_TAGS)
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      }
+    });
+  });
+}
