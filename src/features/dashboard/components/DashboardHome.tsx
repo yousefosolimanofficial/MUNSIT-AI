@@ -5,6 +5,7 @@ import type { RecentActivityState, UpcomingGoalsState } from "../model/activity-
 import type { NeedsAttentionState, PerformanceState } from "../model/attention-performance";
 import type { ContinueLearningState } from "../model/continue-learning";
 import type { ProgressSummaryState } from "../model/progress-summary";
+import type { RecentLecturesState } from "../model/recent-lectures";
 import { ContinueLearningSection } from "./ContinueLearningSection";
 import { FirstTimeState } from "./FirstTimeState";
 import { NeedsAttention } from "./NeedsAttention";
@@ -12,6 +13,7 @@ import { PerformanceChart } from "./PerformanceChart";
 import { ProgressSummary } from "./ProgressSummary";
 import { QuickActions } from "./QuickActions";
 import { RecentActivity } from "./RecentActivity";
+import { RecentLecturesSection } from "./RecentLecturesSection";
 import { UnavailableNotice } from "./UnavailableNotice";
 import { UpcomingGoals } from "./UpcomingGoals";
 import { WelcomeHero } from "./WelcomeHero";
@@ -29,6 +31,9 @@ import { WelcomeHero } from "./WelcomeHero";
  * - Continue Learning (D2; card from package M-01): rendered only when `continueLearning` is
  *   given, below the Hero row (and its notice) and above Progress Summary, as in Figma. The
  *   production route passes none (no contract). Its action stays unavailable.
+ * - Recent Lectures (D2; rows from package M-02): rendered only when `recentLectures` is given,
+ *   after Continue Learning and before Progress Summary, as in Figma. The production route passes
+ *   none (no contract). Each row's "Open" action stays unavailable.
  * - Progress Summary (D3): rendered only when `progress` is given. The production route passes
  *   none (no statistics contract), so it shows no numbers; the development fixture passes the
  *   labelled sample, loading and unavailable states. Never shown with First-Time.
@@ -53,6 +58,8 @@ export interface DashboardHomeProps {
   previewName?: string;
   /** Continue Learning state. Omitted in production until a contract exists. */
   continueLearning?: ContinueLearningState;
+  /** Recent Lectures state. Omitted in production until a contract exists. */
+  recentLectures?: RecentLecturesState;
   /** Progress Summary state from a data source. Omitted in production until a contract exists. */
   progress?: ProgressSummaryState;
   /** Recent Activity and Upcoming Goals states. Omitted in production until a contract exists. */
@@ -73,6 +80,7 @@ export async function DashboardHome({
   sessionEnabled,
   previewName,
   continueLearning,
+  recentLectures,
   progress,
   activity,
   goals,
@@ -135,6 +143,22 @@ export async function DashboardHome({
           copy={{
             heading: t("continueLearning.heading"),
             actionLabel: t("continueLearning.action"),
+            unavailable: t("unavailableNotice"),
+          }}
+        />
+      ) : null}
+      {recentLectures ? (
+        <RecentLecturesSection
+          state={recentLectures}
+          copy={{
+            title: t("recentLectures.title"),
+            open: t("recentLectures.open"),
+            status: {
+              ready: t("recentLectures.status.ready"),
+              processing: t("recentLectures.status.processing"),
+              pending: t("recentLectures.status.pending"),
+              failed: t("recentLectures.status.failed"),
+            },
             unavailable: t("unavailableNotice"),
           }}
         />

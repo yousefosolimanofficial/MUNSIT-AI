@@ -62,3 +62,6 @@ export {
   type RecentLectureRowProps,
   type RecentLectureRowSize,
 } from "./components/RecentLectureRow";
+export type { RecentLecture, RecentLecturesState } from "./model/recent-lectures";
+/** DEVELOPMENT FIXTURE ONLY: the three Figma sample lectures for the labelled fixture page. */
+export { RECENT_LECTURES_FIXTURE } from "./model/recent-lectures.fixture";

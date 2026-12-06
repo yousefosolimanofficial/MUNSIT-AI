@@ -65,6 +65,7 @@
     "action": "Continue lecture"
   },
   "recentLectures": {
+    "title": "Recent lectures",
     "open": "Open",
     "status": {
       "ready": "Ready",

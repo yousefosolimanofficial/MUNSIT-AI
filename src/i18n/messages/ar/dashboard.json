@@ -65,6 +65,7 @@
     "action": "متابعة المحاضرة"
   },
   "recentLectures": {
+    "title": "آخر المحاضرات",
     "open": "فتح",
     "status": {
       "ready": "جاهزة",
