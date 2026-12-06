@@ -1,11 +1,14 @@
 import { getTranslations } from "next-intl/server";
 
 import type { DashboardHomeState } from "../model/home-state";
+import type { RecentActivityState, UpcomingGoalsState } from "../model/activity-goals";
 import type { ProgressSummaryState } from "../model/progress-summary";
 import { FirstTimeState } from "./FirstTimeState";
 import { ProgressSummary } from "./ProgressSummary";
 import { QuickActions } from "./QuickActions";
+import { RecentActivity } from "./RecentActivity";
 import { UnavailableNotice } from "./UnavailableNotice";
+import { UpcomingGoals } from "./UpcomingGoals";
 import { WelcomeHero } from "./WelcomeHero";
 
 /*
@@ -21,6 +24,9 @@ import { WelcomeHero } from "./WelcomeHero";
  * - Progress Summary (D3): rendered only when `progress` is given. The production route passes
  *   none (no statistics contract), so it shows no numbers; the development fixture passes the
  *   labelled sample, loading and unavailable states. Never shown with First-Time.
+ * - Row / Activity + Goals (D5): rendered only when `activity` and `goals` are given (the same
+ *   rule). Desktop: one row, Recent Activity at the inline start filling the width, Upcoming Goals
+ *   500 wide, equal heights; Tablet and Mobile: stacked, Activity first. Gap 20.
  * - `first-time`: the full-width Welcome Hero with the First-Time subtitle, then the First-Time
  *   Empty State (Figma `2482:1599` / `2482:2146` / `2482:2677`: no Quick Actions or Motivation Card).
  *
@@ -35,6 +41,9 @@ export interface DashboardHomeProps {
   previewName?: string;
   /** Progress Summary state from a data source. Omitted in production until a contract exists. */
   progress?: ProgressSummaryState;
+  /** Recent Activity and Upcoming Goals states. Omitted in production until a contract exists. */
+  activity?: RecentActivityState;
+  goals?: UpcomingGoalsState;
 }
 
 const STACK = "flex flex-col gap-[20px] rail:gap-[24px]";
@@ -45,6 +54,8 @@ export async function DashboardHome({
   sessionEnabled,
   previewName,
   progress,
+  activity,
+  goals,
 }: DashboardHomeProps) {
   const t = await getTranslations("dashboard");
   const firstTime = state === "first-time";
@@ -109,6 +120,20 @@ export async function DashboardHome({
             unavailable: t("unavailableNotice"),
           }}
         />
+      ) : null}
+      {activity && goals ? (
+        <div data-dashboard-activity-goals="" className="flex flex-col gap-[20px] xl:flex-row">
+          <RecentActivity
+            state={activity}
+            copy={{ title: t("activity.title"), unavailable: t("unavailableNotice") }}
+            className="xl:flex-1"
+          />
+          <UpcomingGoals
+            state={goals}
+            copy={{ title: t("goals.title"), unavailable: t("unavailableNotice") }}
+            className="xl:w-[500px] xl:shrink-0"
+          />
+        </div>
       ) : null}
     </div>
   );

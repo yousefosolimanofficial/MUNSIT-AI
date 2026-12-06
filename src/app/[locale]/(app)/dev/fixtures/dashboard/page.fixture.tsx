@@ -5,8 +5,12 @@ import { notFound } from "next/navigation";
 import {
   DashboardHome,
   PROGRESS_SUMMARY_FIXTURE,
+  RECENT_ACTIVITY_FIXTURE,
+  UPCOMING_GOALS_FIXTURE,
   type DashboardHomeState,
   type ProgressSummaryState,
+  type RecentActivityState,
+  type UpcomingGoalsState,
 } from "@/features/dashboard";
 
 /*
@@ -20,6 +24,8 @@ import {
  *   It is never used outside this fixture.
  * - `?stats=` (Dashboard D3): `sample` (the Figma sample statistics, labelled fixture values) |
  *   `loading` | `unavailable`. Omitted: no Progress Summary, exactly as in production.
+ * - `?row=` (Dashboard D5, Recent Activity and Upcoming Goals): `sample` | `loading` |
+ *   `unavailable`. Omitted: no row, exactly as in production.
  */
 
 export const metadata: Metadata = {
@@ -37,10 +43,10 @@ const BANNER = {
 export default async function DashboardFixturePage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; name?: string; stats?: string }>;
+  searchParams: Promise<{ state?: string; name?: string; stats?: string; row?: string }>;
 }) {
   if (process.env.NODE_ENV === "production") notFound();
-  const [{ state: stateParam, name, stats }, locale] = await Promise.all([
+  const [{ state: stateParam, name, stats, row }, locale] = await Promise.all([
     searchParams,
     getLocale(),
   ]);
@@ -51,6 +57,19 @@ export default async function DashboardFixturePage({
       ? { status: "ready", stats: PROGRESS_SUMMARY_FIXTURE[lang] }
       : stats === "loading" || stats === "unavailable"
         ? { status: stats }
+        : undefined;
+  const rowStatus = row === "loading" || row === "unavailable" ? row : null;
+  const activity: RecentActivityState | undefined =
+    row === "sample"
+      ? { status: "ready", items: RECENT_ACTIVITY_FIXTURE[lang] }
+      : rowStatus
+        ? { status: rowStatus }
+        : undefined;
+  const goals: UpcomingGoalsState | undefined =
+    row === "sample"
+      ? { status: "ready", items: UPCOMING_GOALS_FIXTURE[lang] }
+      : rowStatus
+        ? { status: rowStatus }
         : undefined;
 
   return (
@@ -67,6 +86,7 @@ export default async function DashboardFixturePage({
         sessionEnabled={false}
         {...(name === "sample" ? { previewName: SAMPLE_NAME[lang] } : {})}
         {...(progress ? { progress } : {})}
+        {...(activity && goals ? { activity, goals } : {})}
       />
     </div>
   );

@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="104" height="104" viewBox="0 0 104 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Goal Target Illustration">
+<path id="Vector" d="M52 102C79.6142 102 102 79.6142 102 52C102 24.3858 79.6142 2 52 2C24.3858 2 2 24.3858 2 52C2 79.6142 24.3858 102 52 102Z" fill="url(#paint0_radial_0_71)"/>
+<path id="Vector_2" d="M90 52C90 72.9868 72.9868 90 52 90C31.0132 90 14 72.9868 14 52C14 31.0132 31.0132 14 52 14C72.9868 14 90 31.0132 90 52Z" stroke-width="2" stroke="#63A1FF" stroke-opacity="0.45"/>
+<path id="Vector_3" d="M78 52C78 66.3594 66.3594 78 52 78C37.6406 78 26 66.3594 26 52C26 37.6406 37.6406 26 52 26C66.3594 26 78 37.6406 78 52Z" stroke-width="2" stroke="#63A1FF" stroke-opacity="0.7"/>
+<path id="Vector_4" d="M52 65C59.1797 65 65 59.1797 65 52C65 44.8203 59.1797 39 52 39C44.8203 39 39 44.8203 39 52C39 59.1797 44.8203 65 52 65Z" fill="#63A1FF"/>
+<path id="Vector_5" d="M52 52L84 20" stroke-width="3" stroke-linecap="round" stroke="#56C2FF"/>
+<path id="Vector_6" d="M84 31V20H73" stroke-width="3" stroke-linecap="round" stroke="#56C2FF"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_71" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(52 52) scale(50)">
+<stop stop-color="#63A1FF" stop-opacity="0.35"/>
+<stop offset="1" stop-color="#63A1FF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
