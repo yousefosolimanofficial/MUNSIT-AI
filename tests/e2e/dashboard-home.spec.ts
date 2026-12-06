@@ -794,3 +794,89 @@ for (const { prefix, dir, copy } of LOCALES) {
     });
   });
 }
+
+/*
+ * Dashboard D2: Continue Learning section (Figma 2217:178 / 2224:441 / 2238:790), hosting Mariam's
+ * ContinueLearningCard (M-01, tested by its own spec). Production shows nothing (no contract); the
+ * labelled fixture uses `?continue=`.
+ */
+for (const { prefix, dir, copy } of LOCALES) {
+  test.describe(`Dashboard Continue Learning section (${dir})`, () => {
+    const fixture = (cont: string) =>
+      `${prefix}${FIXTURE}?state=default&continue=${cont}&stats=sample`;
+    const CARD = "[data-dashboard-continue-learning]";
+
+    test("production route: no Continue Learning section", async ({ page }) => {
+      await open(page, `${prefix}/dashboard`, 1440);
+      await expect(page.locator(`${CARD}, [data-dashboard-continue-learning-state]`)).toHaveCount(
+        0,
+      );
+      await expect(page.getByText(copy.continueLearning.heading)).toHaveCount(0);
+      await expect(page.getByText("Lecture 4: Binary Search Trees")).toHaveCount(0);
+    });
+
+    test("1440: below the Hero row, above Progress Summary, full content width", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const hero = await rect(page, "[data-dashboard-hero]");
+      const card = await rect(page, CARD);
+      const progress = await rect(page, "[data-dashboard-progress]");
+      expect(card.y).toBeGreaterThan(hero.y + hero.h);
+      expect(progress.y).toBeGreaterThan(card.y + card.h);
+      expect(progress.y - (card.y + card.h)).toBe(24);
+      expect([card.w, card.h]).toEqual([1160, 218]);
+    });
+
+    for (const width of [1440, 768, 390, 320]) {
+      test(`${width}: no horizontal overflow; the card stays inside main`, async ({ page }) => {
+        await open(page, fixture("sample"), width);
+        expect(await noHorizontalOverflow(page)).toBe(true);
+        const main = await rect(page, "main");
+        const card = await rect(page, CARD);
+        expect(card.x).toBeGreaterThanOrEqual(main.x);
+        expect(card.x + card.w).toBeLessThanOrEqual(main.x + main.w);
+      });
+    }
+
+    test("the action is unavailable: no navigation, no request", async ({ page }) => {
+      const api = trackApiRequests(page);
+      await open(page, fixture("sample"), 1440);
+      const action = page.locator(CARD).getByRole("button", { name: copy.continueLearning.action });
+      await expect(action).toHaveAttribute("aria-disabled", "true");
+      const before = page.url();
+      await action.click({ force: true });
+      await action.press("Enter");
+      await page.waitForTimeout(300);
+      expect(page.url()).toBe(before);
+      expect(api).toEqual([]);
+    });
+
+    test("loading and unavailable: heading kept, no lecture, no action", async ({ page }) => {
+      await open(page, fixture("loading"), 1440);
+      const loading = page.locator("[data-dashboard-continue-learning-state='loading']");
+      await expect(loading.getByRole("heading", { level: 2 })).toHaveText(
+        copy.continueLearning.heading,
+      );
+      await expect(loading.locator("[aria-busy='true']")).toHaveCount(1);
+      await expect(page.locator(CARD)).toHaveCount(0);
+      await open(page, fixture("unavailable"), 1440);
+      const unavailable = page.locator("[data-dashboard-continue-learning-state='unavailable']");
+      await expect(unavailable.locator("[role='status']")).toHaveText(copy.unavailableNotice);
+      await expect(unavailable.getByRole("button")).toHaveCount(0);
+    });
+
+    test("axe (WCAG 2.2 AA): sample, loading and unavailable at 1440 and 390", async ({ page }) => {
+      for (const cont of ["sample", "loading", "unavailable"]) {
+        for (const width of [1440, 390]) {
+          await open(page, fixture(cont), width);
+          const results = await new AxeBuilder({ page })
+            .include(`${CARD}, [data-dashboard-continue-learning-state]`)
+            .withTags(WCAG_TAGS)
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      }
+    });
+  });
+}

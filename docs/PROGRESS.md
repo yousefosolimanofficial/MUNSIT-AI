@@ -354,7 +354,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 06  | Shared states & overlay/guard infra | Done (CLOSED 2026-11-19; production QA outstanding) |
 | 07  | Landing Page                        | In progress (Increment 0 complete)                  |
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)    |
-| 09  | Dashboard                           | In progress (D1, D3, D5 merged; D6 draft)           |
+| 09  | Dashboard                           | In progress (D1, D3, D5, D6 merged; M-01 draft)     |
 | 10  | Lecture Management                  | Not started                                         |
 | 11  | Lecture Details                     | Not started                                         |
 | 12  | Live Recording                      | Not started                                         |
@@ -439,20 +439,15 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
-**2026-12-06:** Phase 09 Dashboard Increment **D6** (Needs Attention and Performance Chart) is
-**IMPLEMENTED / DRAFT REVIEW**. "UI-complete, not functional".
+**2026-12-06:** Mariam's three Dashboard deliveries (M-01 Continue Learning, M-02 Recent Lecture
+Row, M-03 My Course Card; starter `05dd844`) are **ACCEPTED FOR INTEGRATION REVIEW**. **M-01** is
+integrated in a draft PR (delivery commit as received, then owner-side integration): the Continue
+Learning section (D2) sits below the Hero row, rendered only when a state is given, so production
+shows no lecture; the action stays unavailable. M-02 and M-03 follow in separate PRs. None is merged.
 
-- `NeedsAttention` and `PerformanceChart` (Dashboard-scoped) render the whole
-  `Row / Chart + Attention` (Figma `2220:270` / `2224:491` / `2238:839`); values in
-  [design-values.md](design-values.md) §18 (D6). States: `ready`, `loading`, `unavailable`.
-- **Production shows neither card:** no contract exists. The Figma examples appear only on the
-  labelled development fixture (`/dev/fixtures/dashboard?state=default&chart=sample|loading|unavailable`,
-  `&week=7` for the Figma reference selection).
-- At most three topics in source order; the fill follows the data; Smart Review is unavailable
-  (no action). The chart is a hand-written SVG (no library), time left to right in both locales,
-  keyboard / pointer / touch selection, and a visually hidden data table. Invalid series show
-  Unavailable, never clamped.
-- English copy is PROPOSED except the approved table headers ("Week" / "Score").
+**D6 merged** (PR #114, `1f74754`, from the owner-approved head `6ebee84`; post-merge CI run
+47682040784 green): Needs Attention and Performance Chart, **UI-COMPLETE / NOT DATA-INTEGRATED**.
+Production shows no weak topics or scores; Smart Review stays unavailable. English copy approved.
 
 **D5 merged** (PR #113, `4172f91`; post-merge CI run 47661911368 green): Recent Activity and
 Upcoming Goals, **UI-COMPLETE / NOT DATA-INTEGRATED**. Row hovers stay unimplemented; goal status is

@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import type { DashboardHomeState } from "../model/home-state";
 import type { RecentActivityState, UpcomingGoalsState } from "../model/activity-goals";
 import type { NeedsAttentionState, PerformanceState } from "../model/attention-performance";
+import type { ContinueLearningState } from "../model/continue-learning";
 import type { ProgressSummaryState } from "../model/progress-summary";
+import { ContinueLearningSection } from "./ContinueLearningSection";
 import { FirstTimeState } from "./FirstTimeState";
 import { NeedsAttention } from "./NeedsAttention";
 import { PerformanceChart } from "./PerformanceChart";
@@ -24,6 +26,9 @@ import { WelcomeHero } from "./WelcomeHero";
  *   - `unavailable` (owner decisions D1-3, D1-4): the neutral subtitle, which claims no progress,
  *     and the non-blocking data-unavailable notice below the Hero row.
  *   - `default` (confirmed data, and the isolated preview): the Figma progress subtitle.
+ * - Continue Learning (D2; card from package M-01): rendered only when `continueLearning` is
+ *   given, below the Hero row (and its notice) and above Progress Summary, as in Figma. The
+ *   production route passes none (no contract). Its action stays unavailable.
  * - Progress Summary (D3): rendered only when `progress` is given. The production route passes
  *   none (no statistics contract), so it shows no numbers; the development fixture passes the
  *   labelled sample, loading and unavailable states. Never shown with First-Time.
@@ -46,6 +51,8 @@ export interface DashboardHomeProps {
   sessionEnabled: boolean;
   /** Development fixture only. */
   previewName?: string;
+  /** Continue Learning state. Omitted in production until a contract exists. */
+  continueLearning?: ContinueLearningState;
   /** Progress Summary state from a data source. Omitted in production until a contract exists. */
   progress?: ProgressSummaryState;
   /** Recent Activity and Upcoming Goals states. Omitted in production until a contract exists. */
@@ -65,6 +72,7 @@ export async function DashboardHome({
   state,
   sessionEnabled,
   previewName,
+  continueLearning,
   progress,
   activity,
   goals,
@@ -121,6 +129,16 @@ export async function DashboardHome({
         />
       </div>
       {unavailable ? <UnavailableNotice message={t("unavailableNotice")} /> : null}
+      {continueLearning ? (
+        <ContinueLearningSection
+          state={continueLearning}
+          copy={{
+            heading: t("continueLearning.heading"),
+            actionLabel: t("continueLearning.action"),
+            unavailable: t("unavailableNotice"),
+          }}
+        />
+      ) : null}
       {progress ? (
         <ProgressSummary
           state={progress}

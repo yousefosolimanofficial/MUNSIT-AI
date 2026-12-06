@@ -53,3 +53,6 @@ export {
   type ContinueLearningCopy,
   type ContinueLearningThumbnail,
 } from "./components/ContinueLearningCard";
+export type { ContinueLearningLecture, ContinueLearningState } from "./model/continue-learning";
+/** DEVELOPMENT FIXTURE ONLY: Figma's sample lecture for the labelled fixture page. */
+export { CONTINUE_LEARNING_FIXTURE } from "./model/continue-learning.fixture";
