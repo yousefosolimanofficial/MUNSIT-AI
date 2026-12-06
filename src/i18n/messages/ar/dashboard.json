@@ -42,5 +42,22 @@
       "done": "مكتمل",
       "open": "غير مكتمل"
     }
+  },
+  "attention": {
+    "title": "يحتاج إلى اهتمام",
+    "countChip": "أهم {count} مواضيع",
+    "levels": {
+      "weak": "ضعيف",
+      "medium": "متوسط"
+    },
+    "smartReview": "ابدأ المراجعة الذكية"
+  },
+  "performance": {
+    "title": "مخطط الأداء",
+    "subtitle": "درجات الاختبارات",
+    "rangeChip": "آخر {count} أسابيع",
+    "weekLabel": "أسبوع {week}",
+    "tableWeek": "الأسبوع",
+    "tableScore": "الدرجة"
   }
 }

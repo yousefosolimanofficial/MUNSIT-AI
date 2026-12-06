@@ -354,7 +354,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 06  | Shared states & overlay/guard infra | Done (CLOSED 2026-11-19; production QA outstanding) |
 | 07  | Landing Page                        | In progress (Increment 0 complete)                  |
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)    |
-| 09  | Dashboard                           | In progress (D1, D3 merged; D5 draft)               |
+| 09  | Dashboard                           | In progress (D1, D3, D5 merged; D6 draft)           |
 | 10  | Lecture Management                  | Not started                                         |
 | 11  | Lecture Details                     | Not started                                         |
 | 12  | Live Recording                      | Not started                                         |
@@ -439,18 +439,24 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
-**2026-12-06:** Phase 09 Dashboard Increment **D5** (Recent Activity and Upcoming Goals) is in a
-draft PR. "UI-complete, not functional".
+**2026-12-06:** Phase 09 Dashboard Increment **D6** (Needs Attention and Performance Chart) is
+**IMPLEMENTED / DRAFT REVIEW**. "UI-complete, not functional".
 
-- `RecentActivity` and `UpcomingGoals` (Dashboard-scoped) render the whole `Row / Activity + Goals`
-  (Figma `2220:338` / `2224:544` / `2238:892`); values in [design-values.md](design-values.md) §18
-  (D5). States: `ready`, `loading`, `unavailable`. No Empty state: Figma defines none.
+- `NeedsAttention` and `PerformanceChart` (Dashboard-scoped) render the whole
+  `Row / Chart + Attention` (Figma `2220:270` / `2224:491` / `2238:839`); values in
+  [design-values.md](design-values.md) §18 (D6). States: `ready`, `loading`, `unavailable`.
 - **Production shows neither card:** no contract exists. The Figma examples appear only on the
-  labelled development fixture (`/dev/fixtures/dashboard?state=default&row=sample|loading|unavailable`).
-- Not implemented, pending an approved interaction: the rows' `State=Hover` (Sky 6%) and any goal
-  action. Goal completion is informational: a decorative indicator plus visually hidden status
-  text ("مكتمل" / "غير مكتمل"; en "Completed" / "Not completed"). No control, no tab stop.
-- English section titles are approved; the English fixture text is PROPOSED. Mariam's packages (M-01 to M-03) are untouched.
+  labelled development fixture (`/dev/fixtures/dashboard?state=default&chart=sample|loading|unavailable`,
+  `&week=7` for the Figma reference selection).
+- At most three topics in source order; the fill follows the data; Smart Review is unavailable
+  (no action). The chart is a hand-written SVG (no library), time left to right in both locales,
+  keyboard / pointer / touch selection, and a visually hidden data table. Invalid series show
+  Unavailable, never clamped.
+- English copy is PROPOSED except the approved table headers ("Week" / "Score").
+
+**D5 merged** (PR #113, `4172f91`; post-merge CI run 47661911368 green): Recent Activity and
+Upcoming Goals, **UI-COMPLETE / NOT DATA-INTEGRATED**. Row hovers stay unimplemented; goal status is
+informational text. Mariam's packages (M-01 to M-03) are untouched.
 
 **D3 merged** (PR #112, `101ac74`, from the owner-approved head `6882b67`; post-merge CI run
 47654307997 green): Progress Summary and Statistic Cards, **UI-COMPLETE / NOT DATA-INTEGRATED**.

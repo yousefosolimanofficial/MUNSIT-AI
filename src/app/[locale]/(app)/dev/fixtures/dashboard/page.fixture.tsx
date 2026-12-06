@@ -4,10 +4,14 @@ import { notFound } from "next/navigation";
 
 import {
   DashboardHome,
+  NEEDS_ATTENTION_FIXTURE,
+  PERFORMANCE_FIXTURE,
   PROGRESS_SUMMARY_FIXTURE,
   RECENT_ACTIVITY_FIXTURE,
   UPCOMING_GOALS_FIXTURE,
   type DashboardHomeState,
+  type NeedsAttentionState,
+  type PerformanceState,
   type ProgressSummaryState,
   type RecentActivityState,
   type UpcomingGoalsState,
@@ -26,6 +30,9 @@ import {
  *   `loading` | `unavailable`. Omitted: no Progress Summary, exactly as in production.
  * - `?row=` (Dashboard D5, Recent Activity and Upcoming Goals): `sample` | `loading` |
  *   `unavailable`. Omitted: no row, exactly as in production.
+ * - `?chart=` (Dashboard D6, Needs Attention and Performance Chart): `sample` | `loading` |
+ *   `unavailable`. Omitted: no row, exactly as in production. `&week=7` selects week 7, the Figma
+ *   reference frame; the default selection is the most recent week.
  */
 
 export const metadata: Metadata = {
@@ -43,10 +50,17 @@ const BANNER = {
 export default async function DashboardFixturePage({
   searchParams,
 }: {
-  searchParams: Promise<{ state?: string; name?: string; stats?: string; row?: string }>;
+  searchParams: Promise<{
+    state?: string;
+    name?: string;
+    stats?: string;
+    row?: string;
+    chart?: string;
+    week?: string;
+  }>;
 }) {
   if (process.env.NODE_ENV === "production") notFound();
-  const [{ state: stateParam, name, stats, row }, locale] = await Promise.all([
+  const [{ state: stateParam, name, stats, row, chart, week }, locale] = await Promise.all([
     searchParams,
     getLocale(),
   ]);
@@ -59,6 +73,20 @@ export default async function DashboardFixturePage({
         ? { status: stats }
         : undefined;
   const rowStatus = row === "loading" || row === "unavailable" ? row : null;
+  const chartStatus = chart === "loading" || chart === "unavailable" ? chart : null;
+  const attention: NeedsAttentionState | undefined =
+    chart === "sample"
+      ? { status: "ready", items: NEEDS_ATTENTION_FIXTURE }
+      : chartStatus
+        ? { status: chartStatus }
+        : undefined;
+  const performance: PerformanceState | undefined =
+    chart === "sample"
+      ? { status: "ready", series: PERFORMANCE_FIXTURE }
+      : chartStatus
+        ? { status: chartStatus }
+        : undefined;
+  const chartWeek = week === "7" ? 7 : undefined;
   const activity: RecentActivityState | undefined =
     row === "sample"
       ? { status: "ready", items: RECENT_ACTIVITY_FIXTURE[lang] }
@@ -87,6 +115,8 @@ export default async function DashboardFixturePage({
         {...(name === "sample" ? { previewName: SAMPLE_NAME[lang] } : {})}
         {...(progress ? { progress } : {})}
         {...(activity && goals ? { activity, goals } : {})}
+        {...(attention && performance ? { attention, performance } : {})}
+        {...(chartWeek !== undefined ? { chartWeek } : {})}
       />
     </div>
   );

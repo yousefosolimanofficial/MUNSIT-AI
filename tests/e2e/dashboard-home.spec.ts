@@ -547,3 +547,250 @@ for (const { prefix, dir, copy } of LOCALES) {
     });
   });
 }
+
+/*
+ * Dashboard D6: Needs Attention and Performance Chart (Figma 2220:270 / 2224:491 / 2238:839).
+ * Production shows neither card (no contract); the sample, loading and unavailable looks are on the
+ * labelled fixture (`?chart=`). Time runs left to right in both locales (owner decision).
+ */
+for (const { prefix, dir, copy } of LOCALES) {
+  test.describe(`Dashboard Needs Attention + Performance Chart (${dir})`, () => {
+    const fixture = (chart: string, extra = "") =>
+      `${prefix}${FIXTURE}?state=default&chart=${chart}${extra}`;
+    const ATTENTION = "[data-dashboard-attention]";
+    const CHART = "[data-dashboard-performance]";
+    const PLOT = "[data-dashboard-chart-plot]";
+    const TIP = "[data-dashboard-chart-tooltip]";
+
+    test("production route: no topics, no series, no Smart Review", async ({ page }) => {
+      await open(page, `${prefix}/dashboard`, 1440);
+      await expect(page.locator(`${ATTENTION}, ${CHART}`)).toHaveCount(0);
+      await expect(page.getByText(copy.attention.title)).toHaveCount(0);
+      await expect(page.getByText(copy.performance.title)).toHaveCount(0);
+      await expect(page.getByText("AVL Rotations")).toHaveCount(0);
+      await expect(page.locator("[data-dashboard-smart-review]")).toHaveCount(0);
+    });
+
+    test("1440: one row, Needs Attention 540 at the inline start, equal heights, gap 20", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const attention = await rect(page, ATTENTION);
+      const chart = await rect(page, CHART);
+      expect(attention.w).toBe(540);
+      expect(attention.h).toBe(chart.h);
+      expect(attention.y).toBe(chart.y);
+      expect(dir === "rtl" ? attention.x > chart.x : attention.x < chart.x).toBe(true);
+      const gap =
+        dir === "rtl" ? attention.x - (chart.x + chart.w) : chart.x - (attention.x + attention.w);
+      expect(gap).toBe(20);
+      const main = await rect(page, "[data-dashboard-attention-chart]");
+      expect(attention.w + chart.w + 20).toBe(main.w);
+    });
+
+    for (const width of [768, 390]) {
+      test(`${width}: stacked (Needs Attention first), gap 20, equal widths`, async ({ page }) => {
+        await open(page, fixture("sample"), width);
+        const attention = await rect(page, ATTENTION);
+        const chart = await rect(page, CHART);
+        expect(chart.y - (attention.y + attention.h)).toBe(20);
+        expect(chart.w).toBe(attention.w);
+        // Chart height is fixed by the plot geometry (Figma 358 / 338).
+        expect(chart.h).toBe(width >= 768 ? 358 : 338);
+      });
+    }
+
+    for (const width of [1440, 768, 390, 320]) {
+      test(`${width}: no horizontal overflow, nothing clipped, tooltip inside the plot`, async ({
+        page,
+      }) => {
+        await open(page, fixture("sample"), width);
+        expect(await noHorizontalOverflow(page)).toBe(true);
+        const clipped = await page.locator(`${ATTENTION} *, ${CHART} *`).evaluateAll((els) =>
+          els
+            .filter(
+              (el) =>
+                !el.closest(".sr-only") &&
+                // The plot is a graphic clipped to its own box (overflow hidden).
+                !el.closest("[data-dashboard-chart-plot]") &&
+                !el.querySelector("[data-dashboard-chart-plot]") &&
+                el.scrollWidth > el.clientWidth + 1,
+            )
+            .map((el) => el.outerHTML.slice(0, 120)),
+        );
+        expect(clipped).toEqual([]);
+        await page.locator(PLOT).scrollIntoViewIfNeeded();
+        for (const key of ["Home", "End"]) {
+          await page.locator(PLOT).press(key);
+          const plot = await rect(page, PLOT);
+          const tip = await rect(page, TIP);
+          expect(tip.x).toBeGreaterThanOrEqual(plot.x);
+          expect(tip.x + tip.w).toBeLessThanOrEqual(plot.x + plot.w + 1);
+          expect(tip.y).toBeGreaterThanOrEqual(plot.y);
+        }
+      });
+    }
+
+    test("topics: three in source order, derived chip, fills follow the data", async ({ page }) => {
+      await open(page, fixture("sample"), 1440);
+      const card = page.getByRole("region", { name: copy.attention.title });
+      await expect(card.getByRole("listitem")).toHaveCount(3);
+      await expect(card.locator("[data-dashboard-attention-count]")).toHaveText(
+        copy.attention.countChip.replace("{count}", "3"),
+      );
+      const bars = card.getByRole("progressbar");
+      await expect(bars.nth(0)).toHaveAccessibleName("AVL Rotations");
+      expect(
+        await bars.evaluateAll((els) => els.map((el) => el.getAttribute("aria-valuenow"))),
+      ).toEqual(["25", "50", "58"]);
+    });
+
+    test("Smart Review is unavailable: aria-disabled, no navigation, no request", async ({
+      page,
+    }) => {
+      const api = trackApiRequests(page);
+      await open(page, fixture("sample"), 1440);
+      const button = page.locator("[data-dashboard-smart-review]");
+      await expect(button).toHaveAttribute("aria-disabled", "true");
+      await expect(button).toHaveAccessibleName(copy.attention.smartReview);
+      const before = page.url();
+      await button.click({ force: true });
+      await button.press("Enter");
+      await page.waitForTimeout(300);
+      expect(page.url()).toBe(before);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      expect(api).toEqual([]);
+    });
+
+    test("chart: latest week by default; the dev reference selects week 7", async ({ page }) => {
+      await open(page, fixture("sample"), 1440);
+      const slider = page.getByRole("slider", { name: copy.performance.title });
+      await expect(slider).toHaveAttribute("aria-valuenow", "8");
+      await expect(page.locator(TIP)).toContainText("76%");
+      await open(page, fixture("sample", "&week=7"), 1440);
+      await expect(slider).toHaveAttribute("aria-valuenow", "7");
+      await expect(slider).toHaveAttribute(
+        "aria-valuetext",
+        `${copy.performance.weekLabel.replace("{week}", "7")}: 78%`,
+      );
+    });
+
+    test("chart keyboard: focus ring, ← / → chronological, Home / End, no navigation", async ({
+      page,
+    }) => {
+      const api = trackApiRequests(page);
+      await open(page, fixture("sample"), 1440);
+      const before = page.url();
+      const slider = page.locator(PLOT);
+      await slider.focus();
+      await page.keyboard.press("ArrowLeft");
+      expect(await slider.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+      expect(await slider.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+      await expect(slider).toHaveAttribute("aria-valuenow", "7");
+      await page.keyboard.press("ArrowRight");
+      await expect(slider).toHaveAttribute("aria-valuenow", "8");
+      await page.keyboard.press("Home");
+      await expect(slider).toHaveAttribute("aria-valuenow", "1");
+      await page.keyboard.press("End");
+      await expect(slider).toHaveAttribute("aria-valuenow", "8");
+      expect(page.url()).toBe(before);
+      expect(api).toEqual([]);
+    });
+
+    test(`chart direction: time runs left to right (${dir} page)`, async ({ page }) => {
+      await open(page, fixture("sample"), 1440);
+      const slider = page.locator(PLOT);
+      await expect(slider).toHaveAttribute("dir", "ltr");
+      await slider.scrollIntoViewIfNeeded();
+      await slider.press("Home");
+      const first = await rect(page, TIP);
+      await slider.press("End");
+      const last = await rect(page, TIP);
+      expect(first.x).toBeLessThan(last.x);
+      // Labels read in the page language: "أسبوع 1" / "Week 1".
+      await slider.press("Home");
+      await expect(page.locator(TIP)).toContainText(
+        copy.performance.weekLabel.replace("{week}", "1"),
+      );
+    });
+
+    test("chart pointer: hover and touch select the nearest week", async ({ page }) => {
+      await open(page, fixture("sample"), 1440);
+      const slider = page.locator(PLOT);
+      await slider.scrollIntoViewIfNeeded();
+      const plot = await rect(page, PLOT);
+      // Hover near the first point (x 60 inside the plot).
+      // Retried until hydration has attached the handlers.
+      await expect(async () => {
+        await page.mouse.move(plot.x + 64, plot.y + 120);
+        await page.mouse.move(plot.x + 62, plot.y + 121);
+        await expect(slider).toHaveAttribute("aria-valuenow", "1", { timeout: 500 });
+      }).toPass();
+      // Touch (pointerType touch) on the third point's column.
+      const step = (plot.w - 28 - 60) / 7;
+      await expect(async () => {
+        await slider.dispatchEvent("pointerdown", {
+          pointerType: "touch",
+          isPrimary: true,
+          clientX: plot.x + 60 + step * 2,
+          clientY: plot.y + 120,
+        });
+        await expect(slider).toHaveAttribute("aria-valuenow", "3", { timeout: 500 });
+      }).toPass();
+    });
+
+    test("reduced motion: no transitions or animations, selection still works", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, fixture("sample"), 1440);
+      const animated = await page.locator(`${PLOT}, ${PLOT} *`).evaluateAll(
+        (els) =>
+          els.filter((el) => {
+            const s = getComputedStyle(el);
+            return s.animationName !== "none" || parseFloat(s.transitionDuration) > 0;
+          }).length,
+      );
+      expect(animated).toBe(0);
+      await page.locator(PLOT).press("Home");
+      await expect(page.locator(PLOT)).toHaveAttribute("aria-valuenow", "1");
+    });
+
+    test("accessible table: caption, Week / Score headers, every point", async ({ page }) => {
+      await open(page, fixture("sample"), 1440);
+      const figure = page.getByRole("figure", { name: copy.performance.title });
+      const table = figure.getByRole("table", { name: copy.performance.title });
+      await expect(table.getByRole("columnheader")).toHaveText([
+        copy.performance.tableWeek,
+        copy.performance.tableScore,
+      ]);
+      await expect(table.locator("tbody tr")).toHaveCount(8);
+      await expect(figure.locator("svg")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    test("loading and unavailable: no topics, no plot, never 0%", async ({ page }) => {
+      await open(page, fixture("loading"), 1440);
+      await expect(page.locator(`${ATTENTION} [aria-busy='true']`)).toHaveCount(1);
+      await expect(page.locator(`${CHART} [aria-busy='true']`)).toHaveCount(1);
+      await expect(page.locator(`[data-dashboard-topic], ${PLOT}`)).toHaveCount(0);
+      await open(page, fixture("unavailable"), 1440);
+      await expect(page.locator(`${ATTENTION} [role='status']`)).toHaveText(copy.unavailableNotice);
+      await expect(page.locator(`${CHART} [role='status']`)).toHaveText(copy.unavailableNotice);
+      await expect(page.locator("[data-dashboard-attention-chart]")).not.toContainText("0%");
+      await expect(page.locator("[data-dashboard-smart-review]")).toHaveCount(0);
+    });
+
+    test("axe (WCAG 2.2 AA): sample, loading and unavailable at 1440 and 390", async ({ page }) => {
+      for (const chart of ["sample", "loading", "unavailable"]) {
+        for (const width of [1440, 390]) {
+          await open(page, fixture(chart), width);
+          const results = await new AxeBuilder({ page })
+            .include("[data-dashboard-attention-chart]")
+            .withTags(WCAG_TAGS)
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      }
+    });
+  });
+}

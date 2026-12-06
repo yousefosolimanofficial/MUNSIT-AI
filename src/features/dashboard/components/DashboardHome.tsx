@@ -2,8 +2,11 @@ import { getTranslations } from "next-intl/server";
 
 import type { DashboardHomeState } from "../model/home-state";
 import type { RecentActivityState, UpcomingGoalsState } from "../model/activity-goals";
+import type { NeedsAttentionState, PerformanceState } from "../model/attention-performance";
 import type { ProgressSummaryState } from "../model/progress-summary";
 import { FirstTimeState } from "./FirstTimeState";
+import { NeedsAttention } from "./NeedsAttention";
+import { PerformanceChart } from "./PerformanceChart";
 import { ProgressSummary } from "./ProgressSummary";
 import { QuickActions } from "./QuickActions";
 import { RecentActivity } from "./RecentActivity";
@@ -27,6 +30,10 @@ import { WelcomeHero } from "./WelcomeHero";
  * - Row / Activity + Goals (D5): rendered only when `activity` and `goals` are given (the same
  *   rule). Desktop: one row, Recent Activity at the inline start filling the width, Upcoming Goals
  *   500 wide, equal heights; Tablet and Mobile: stacked, Activity first. Gap 20.
+ * - Row / Chart + Attention (D6): rendered only when `attention` and `performance` are given (the
+ *   same rule), above Activity + Goals as in Figma. Desktop: one row, Needs Attention 540 at the
+ *   inline start, the Performance Chart filling the rest, equal heights; Tablet and Mobile:
+ *   stacked, Needs Attention first. Gap 20.
  * - `first-time`: the full-width Welcome Hero with the First-Time subtitle, then the First-Time
  *   Empty State (Figma `2482:1599` / `2482:2146` / `2482:2677`: no Quick Actions or Motivation Card).
  *
@@ -44,6 +51,11 @@ export interface DashboardHomeProps {
   /** Recent Activity and Upcoming Goals states. Omitted in production until a contract exists. */
   activity?: RecentActivityState;
   goals?: UpcomingGoalsState;
+  /** Needs Attention and Performance Chart states. Omitted in production until a contract exists. */
+  attention?: NeedsAttentionState;
+  performance?: PerformanceState;
+  /** Development fixture only: the chart's initially selected week (Figma reference: 7). */
+  chartWeek?: number;
 }
 
 const STACK = "flex flex-col gap-[20px] rail:gap-[24px]";
@@ -56,6 +68,9 @@ export async function DashboardHome({
   progress,
   activity,
   goals,
+  attention,
+  performance,
+  chartWeek,
 }: DashboardHomeProps) {
   const t = await getTranslations("dashboard");
   const firstTime = state === "first-time";
@@ -120,6 +135,35 @@ export async function DashboardHome({
             unavailable: t("unavailableNotice"),
           }}
         />
+      ) : null}
+      {attention && performance ? (
+        <div data-dashboard-attention-chart="" className="flex flex-col gap-[20px] xl:flex-row">
+          <NeedsAttention
+            state={attention}
+            copy={{
+              title: t("attention.title"),
+              countChip: t.raw("attention.countChip") as string,
+              levels: { weak: t("attention.levels.weak"), medium: t("attention.levels.medium") },
+              smartReview: t("attention.smartReview"),
+              unavailable: t("unavailableNotice"),
+            }}
+            className="xl:w-[540px] xl:shrink-0"
+          />
+          <PerformanceChart
+            state={performance}
+            copy={{
+              title: t("performance.title"),
+              subtitle: t("performance.subtitle"),
+              rangeChip: t.raw("performance.rangeChip") as string,
+              weekLabel: t.raw("performance.weekLabel") as string,
+              tableWeek: t("performance.tableWeek"),
+              tableScore: t("performance.tableScore"),
+              unavailable: t("unavailableNotice"),
+            }}
+            className="xl:flex-1"
+            {...(chartWeek !== undefined ? { initialWeek: chartWeek } : {})}
+          />
+        </div>
       ) : null}
       {activity && goals ? (
         <div data-dashboard-activity-goals="" className="flex flex-col gap-[20px] xl:flex-row">
