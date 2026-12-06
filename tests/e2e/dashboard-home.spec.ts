@@ -900,3 +900,124 @@ for (const { prefix, dir, copy } of LOCALES) {
     });
   });
 }
+
+/*
+ * Dashboard D2: Recent Lectures section (Figma 2482:1485; card 2482:1488 / 2482:1526 / 2482:1564),
+ * hosting Mariam's RecentLectureRow (M-02, tested by its own spec). Production shows nothing (no
+ * contract); the labelled fixture uses `?lectures=`.
+ */
+for (const { prefix, dir, copy } of LOCALES) {
+  test.describe(`Dashboard Recent Lectures section (${dir})`, () => {
+    const fixture = (lectures: string) =>
+      `${prefix}${FIXTURE}?state=default&continue=sample&lectures=${lectures}&stats=sample`;
+    const SECTION = "[data-dashboard-recent-lectures]";
+    const ROW = "[data-dashboard-recent-lecture]";
+
+    test("production route: no Recent Lectures section", async ({ page }) => {
+      await open(page, `${prefix}/dashboard`, 1440);
+      await expect(page.locator(`${SECTION}, ${ROW}`)).toHaveCount(0);
+      await expect(page.getByText(copy.recentLectures.title)).toHaveCount(0);
+      await expect(page.getByText("Lecture 2: Derivatives")).toHaveCount(0);
+    });
+
+    test("1440: after Continue Learning, before Progress Summary; three Wide rows", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const cont = await rect(page, "[data-dashboard-continue-learning]");
+      const section = await rect(page, SECTION);
+      const progress = await rect(page, "[data-dashboard-progress]");
+      expect(section.y - (cont.y + cont.h)).toBe(24);
+      expect(progress.y - (section.y + section.h)).toBe(24);
+      expect(section.w).toBe(1160);
+      const rows = page.locator(ROW);
+      await expect(rows).toHaveCount(3);
+      const boxes = await rows.evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { y: Math.round(r.y), h: Math.round(r.height) };
+        }),
+      );
+      // Rows 10 apart; heading 30 + gap 14 above the card.
+      expect((boxes[1]?.y ?? 0) - ((boxes[0]?.y ?? 0) + (boxes[0]?.h ?? 0))).toBe(10);
+      const heading = await rect(page, `${SECTION} h2`);
+      expect(heading.h).toBe(30);
+    });
+
+    for (const width of [1440, 768, 390, 320]) {
+      test(`${width}: no horizontal overflow; rows inside the card`, async ({ page }) => {
+        await open(page, fixture("sample"), width);
+        expect(await noHorizontalOverflow(page)).toBe(true);
+        const card = await rect(page, `${SECTION} > div`);
+        const rows = await page.locator(ROW).evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect();
+            return [Math.round(r.left), Math.round(r.right)];
+          }),
+        );
+        for (const [left, right] of rows) {
+          expect(left).toBeGreaterThanOrEqual(card.x);
+          expect(right).toBeLessThanOrEqual(card.x + card.w);
+        }
+      });
+    }
+
+    test("Latin titles: LTR reading order, aligned to the page's inline start", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const gaps = await page.locator(`${ROW} [data-rl-title]`).evaluateAll((els) =>
+        els.map((el) => {
+          const p = el.getBoundingClientRect();
+          const bdi = el.querySelector("bdi") as HTMLElement;
+          const t = bdi.getBoundingClientRect();
+          const rtl = getComputedStyle(el).direction === "rtl";
+          return {
+            dir: getComputedStyle(el).direction,
+            textDir: getComputedStyle(bdi).direction,
+            gap: Math.round(rtl ? p.right - t.right : t.left - p.left),
+          };
+        }),
+      );
+      for (const g of gaps) expect(g).toEqual({ dir, textDir: "ltr", gap: 0 });
+    });
+
+    test("Open is unavailable on every row: no navigation, no request", async ({ page }) => {
+      const api = trackApiRequests(page);
+      await open(page, fixture("sample"), 1440);
+      const buttons = page.locator(`${ROW} [data-rl-open]`);
+      await expect(buttons).toHaveCount(3);
+      const before = page.url();
+      for (let i = 0; i < 3; i++) {
+        await expect(buttons.nth(i)).toHaveAttribute("aria-disabled", "true");
+        await buttons.nth(i).click({ force: true });
+      }
+      await page.waitForTimeout(300);
+      expect(page.url()).toBe(before);
+      expect(api).toEqual([]);
+    });
+
+    test("loading and unavailable: heading kept, no rows", async ({ page }) => {
+      await open(page, fixture("loading"), 1440);
+      await expect(page.locator(`${SECTION} h2`)).toHaveText(copy.recentLectures.title);
+      await expect(page.locator(`${SECTION} [aria-busy='true']`)).toHaveCount(1);
+      await expect(page.locator(ROW)).toHaveCount(0);
+      await open(page, fixture("unavailable"), 1440);
+      await expect(page.locator(`${SECTION} [role='status']`)).toHaveText(copy.unavailableNotice);
+      await expect(page.locator(ROW)).toHaveCount(0);
+    });
+
+    test("axe (WCAG 2.2 AA): sample, loading and unavailable at 1440 and 390", async ({ page }) => {
+      for (const lectures of ["sample", "loading", "unavailable"]) {
+        for (const width of [1440, 390]) {
+          await open(page, fixture(lectures), width);
+          const results = await new AxeBuilder({ page })
+            .include(SECTION)
+            .withTags(WCAG_TAGS)
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      }
+    });
+  });
+}

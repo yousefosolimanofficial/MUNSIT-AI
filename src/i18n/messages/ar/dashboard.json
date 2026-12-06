@@ -63,5 +63,15 @@
   "continueLearning": {
     "heading": "تابع من حيث توقفت",
     "action": "متابعة المحاضرة"
+  },
+  "recentLectures": {
+    "title": "آخر المحاضرات",
+    "open": "فتح",
+    "status": {
+      "ready": "جاهزة",
+      "processing": "قيد المعالجة",
+      "pending": "في الانتظار",
+      "failed": "فشلت المعالجة"
+    }
   }
 }

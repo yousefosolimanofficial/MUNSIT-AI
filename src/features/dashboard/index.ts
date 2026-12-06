@@ -56,3 +56,12 @@ export {
 export type { ContinueLearningLecture, ContinueLearningState } from "./model/continue-learning";
 /** DEVELOPMENT FIXTURE ONLY: Figma's sample lecture for the labelled fixture page. */
 export { CONTINUE_LEARNING_FIXTURE } from "./model/continue-learning.fixture";
+export {
+  RecentLectureRow,
+  type RecentLectureRowCopy,
+  type RecentLectureRowProps,
+  type RecentLectureRowSize,
+} from "./components/RecentLectureRow";
+export type { RecentLecture, RecentLecturesState } from "./model/recent-lectures";
+/** DEVELOPMENT FIXTURE ONLY: the three Figma sample lectures for the labelled fixture page. */
+export { RECENT_LECTURES_FIXTURE } from "./model/recent-lectures.fixture";

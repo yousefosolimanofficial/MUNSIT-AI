@@ -63,5 +63,15 @@
   "continueLearning": {
     "heading": "Continue where you left off",
     "action": "Continue lecture"
+  },
+  "recentLectures": {
+    "title": "Recent lectures",
+    "open": "Open",
+    "status": {
+      "ready": "Ready",
+      "processing": "Processing",
+      "pending": "Pending",
+      "failed": "Failed"
+    }
   }
 }

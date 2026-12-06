@@ -7,6 +7,7 @@ import {
   DashboardHome,
   NEEDS_ATTENTION_FIXTURE,
   PERFORMANCE_FIXTURE,
+  RECENT_LECTURES_FIXTURE,
   PROGRESS_SUMMARY_FIXTURE,
   RECENT_ACTIVITY_FIXTURE,
   UPCOMING_GOALS_FIXTURE,
@@ -14,6 +15,7 @@ import {
   type DashboardHomeState,
   type NeedsAttentionState,
   type PerformanceState,
+  type RecentLecturesState,
   type ProgressSummaryState,
   type RecentActivityState,
   type UpcomingGoalsState,
@@ -33,6 +35,8 @@ import {
  * - `?row=` (Dashboard D5, Recent Activity and Upcoming Goals): `sample` | `loading` |
  *   `unavailable`. Omitted: no row, exactly as in production.
  * - `?continue=` (Dashboard D2, Continue Learning): `sample` | `loading` | `unavailable`. Omitted: no
+ *   section, exactly as in production.
+ * - `?lectures=` (Dashboard D2, Recent Lectures): `sample` | `loading` | `unavailable`. Omitted: no
  *   section, exactly as in production.
  * - `?chart=` (Dashboard D6, Needs Attention and Performance Chart): `sample` | `loading` |
  *   `unavailable`. Omitted: no row, exactly as in production. `&week=7` selects week 7, the Figma
@@ -62,10 +66,11 @@ export default async function DashboardFixturePage({
     chart?: string;
     week?: string;
     continue?: string;
+    lectures?: string;
   }>;
 }) {
   if (process.env.NODE_ENV === "production") notFound();
-  const [{ state: stateParam, name, stats, row, chart, week, continue: cont }, locale] =
+  const [{ state: stateParam, name, stats, row, chart, week, continue: cont, lectures }, locale] =
     await Promise.all([searchParams, getLocale()]);
   const state = STATES.find((s) => s === stateParam) ?? "unavailable";
   const lang = locale === "en" ? "en" : "ar";
@@ -90,6 +95,12 @@ export default async function DashboardFixturePage({
         ? { status: chartStatus }
         : undefined;
   const chartWeek = week === "7" ? 7 : undefined;
+  const recentLectures: RecentLecturesState | undefined =
+    lectures === "sample"
+      ? { status: "ready", items: RECENT_LECTURES_FIXTURE[lang] }
+      : lectures === "loading" || lectures === "unavailable"
+        ? { status: lectures }
+        : undefined;
   const continueLearning: ContinueLearningState | undefined =
     cont === "sample"
       ? { status: "ready", lecture: CONTINUE_LEARNING_FIXTURE }
@@ -127,6 +138,7 @@ export default async function DashboardFixturePage({
         {...(attention && performance ? { attention, performance } : {})}
         {...(chartWeek !== undefined ? { chartWeek } : {})}
         {...(continueLearning ? { continueLearning } : {})}
+        {...(recentLectures ? { recentLectures } : {})}
       />
     </div>
   );
