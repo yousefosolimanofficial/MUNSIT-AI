@@ -29,6 +29,10 @@ Single resume point. A new session starts by reading this file, the latest phase
     - PR #109, Increment A3 (`6e79dc5`, from the owner-approved head `bbd3e4e`): OTP password
       recovery through the development BFF. Status: **FRONTEND/BFF IMPLEMENTED — MOCK-TESTED** (not
       live-tested, not production-ready). Backend enumeration risk B-9 stays open.
+    - PR #110, Increment A4 (`6fbee7a`, from the owner-approved head `f759bfb`): session cache,
+      outage and refresh hardening, the bfcache safeguard and the built-app BFF suite. Status:
+      **FRONTEND IMPLEMENTED — MOCK-TESTED** (not live-tested, not production-ready). B-3 and B-4
+      stay open.
   - **Post-merge CI:** `check` and `e2e` passed on each merge (runs 46532665935, 46540888619,
     46622268567, 46764933219, 47208848109, 47231980855, 47259778499, 47267312283, 47570025881
     and 47588584817).
@@ -354,7 +358,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 18  | Favorites                           | Not started                                         |
 | 19  | My Folders                          | Not started                                         |
 | 20  | Profile & Settings                  | Not started                                         |
-| 21  | API integration                     | In progress (dev only; A1, A3 merged; A4 draft)     |
+| 21  | API integration                     | In progress (dev only; A1, A3, A4 merged; A5 draft) |
 | 22  | Testing & hardening                 | Not started                                         |
 | 23  | Deployment preparation              | Not started                                         |
 
@@ -427,9 +431,39 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
+**2026-12-06:** Phase 21 Increment **A5** (full mocked Authentication journeys) is in a draft PR.
+It adds no product code. `tests/e2e-bff/auth-journeys.bff.spec.ts` runs the real pages, the BFF and
+the sealed cookies on the built app (`next build` + `next start`) against the deterministic mock
+backend, in Chromium and Firefox. The mock in `tests/e2e-bff/mock-backend.mjs` now covers the whole
+Auth v1 contract.
+
+Journeys covered:
+
+- Register → Verify Email (wrong, expired, correct code) → Login;
+- unverified Login → Verify Email, in Arabic (RTL);
+- running out of verification attempts;
+- wrong credentials;
+- Forgot → Reset (wrong code, rate limit, rules, mismatch) → Login with the new password only;
+- privacy-identical Forgot responses for unknown and known emails;
+- Forgot rate limit, and Reset without a context;
+- a protected route with `next`;
+- guest-only redirects with unsafe `next` values;
+- refresh, and a rejected refresh;
+- a backend outage, which fails closed and recovers afterwards;
+- cross-site, non-JSON and oversized requests rejected.
+
+These checks also run in every journey: no session is created by Verify or Reset, and no URL
+carries a code, token or email. The status-by-status mapping stays in the unit tests, and the
+production 404s in `test:e2e:prod`.
+
+**Pre-production validation item:** real Safari/WebKit behaviour over HTTPS (session cookie and
+bfcache) is unverified. Playwright's WebKit cannot hold the `Secure` cookie over HTTP on localhost.
+The development safeguard is approved.
+
 **2026-12-06:** Phase 21 Increment **A4** (session, refresh, route guards and logout verification)
-is in a draft PR. The audit reused ADR-005 and rebuilt nothing. The existing implementation already
-covers:
+merged as PR #110 (`6fbee7a`, owner-approved head `f759bfb`). Status: **FRONTEND IMPLEMENTED —
+MOCK-TESTED**, not live-tested, not production-ready. The audit reused ADR-005 and rebuilt nothing.
+The existing implementation already covers:
 
 - sealed `HttpOnly` sessions with an absolute 7-day expiry;
 - clearing tampered, other-key and expired cookies;
