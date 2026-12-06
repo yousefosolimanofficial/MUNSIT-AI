@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import arDashboard from "@/i18n/messages/ar/dashboard.json";
 import enDashboard from "@/i18n/messages/en/dashboard.json";
 
-import { RecentLecturesSection } from "./components/RecentLecturesSection";
+import { MAX_RECENT_LECTURES, RecentLecturesSection } from "./components/RecentLecturesSection";
 import { RECENT_LECTURES_FIXTURE } from "./model/recent-lectures.fixture";
 
 /* Dashboard D2 integration tests: the parent section of Mariam's RecentLectureRow (M-02). */
@@ -58,6 +58,25 @@ describe("RecentLecturesSection", () => {
       expect(b.closest("a")).toBeNull();
     });
     expect(await violations(container)).toEqual([]);
+  });
+
+  it("shows at most three lectures: the first three in the order supplied", () => {
+    const five = [
+      ...RECENT_LECTURES_FIXTURE.ar,
+      { id: "x4", title: "Fourth", status: "failed" as const },
+      { id: "x5", title: "Fifth", status: "ready" as const },
+    ];
+    render(<RecentLecturesSection state={{ status: "ready", items: five }} copy={COPY} />);
+    const titles = screen
+      .getAllByRole("listitem")
+      .map((r) => r.querySelector("[data-rl-title]")?.textContent);
+    expect(MAX_RECENT_LECTURES).toBe(3);
+    expect(titles).toEqual([
+      "Lecture 2: Derivatives",
+      "Lecture 3: Inheritance",
+      "Lecture 5: AVL Trees",
+    ]);
+    expect(screen.getAllByRole("button")).toHaveLength(3);
   });
 
   it("ready with no lectures renders nothing (no empty design; never fabricated)", () => {

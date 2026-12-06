@@ -12,8 +12,9 @@ import { RecentLectureRow } from "./RecentLectureRow";
  * M-02), which is used unchanged for each row (`size="auto"`: Wide from 720, Compact below).
  *
  * - Section header "آخر المحاضرات" `Dashboard/Title M`, gap 14 to the card (as Progress Summary).
- * - Card: the `surface` Card with padding 16 (`p-md`, design-values D-C3); rows gap 10, in the
- *   data source's order.
+ * - Card: the `surface` Card with padding 16 (`p-md`, design-values D-C3); rows gap 10. At most
+ *   three lectures (owner decision 2026-12-07): the first three in the order supplied, never
+ *   re-sorted.
  * - Figma defines no loading, empty or error frame: loading shows three row skeletons inside the
  *   card, busy and labelled by the title; unavailable shows the D1-4 ErrorCard `section` layout.
  *   A ready state with no lectures renders nothing (no empty design exists; never fabricated).
@@ -28,6 +29,9 @@ export interface RecentLecturesSectionCopy {
 }
 
 const LIST = "flex flex-col gap-[10px]";
+
+/** Owner decision 2026-12-07: the Dashboard shows at most three recent lectures. */
+export const MAX_RECENT_LECTURES = 3;
 
 export function RecentLecturesSection({
   state,
@@ -70,7 +74,7 @@ export function RecentLecturesSection({
           <ErrorCard layout="section" title={copy.unavailable} headingLevel={3} />
         ) : (
           <ul className={LIST}>
-            {state.items.map((lecture) => (
+            {state.items.slice(0, MAX_RECENT_LECTURES).map((lecture) => (
               <RecentLectureRow
                 key={lecture.id}
                 copy={{ openLabel: copy.open, statusLabel: copy.status[lecture.status] }}
