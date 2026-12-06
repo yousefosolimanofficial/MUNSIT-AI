@@ -59,5 +59,9 @@
     "weekLabel": "أسبوع {week}",
     "tableWeek": "الأسبوع",
     "tableScore": "الدرجة"
+  },
+  "continueLearning": {
+    "heading": "تابع من حيث توقفت",
+    "action": "متابعة المحاضرة"
   }
 }

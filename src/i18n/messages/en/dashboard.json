@@ -59,5 +59,9 @@
     "weekLabel": "Week {week}",
     "tableWeek": "Week",
     "tableScore": "Score"
+  },
+  "continueLearning": {
+    "heading": "Continue where you left off",
+    "action": "Continue lecture"
   }
 }
