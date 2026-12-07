@@ -35,7 +35,9 @@ This is a different implementation from the FastAPI/JWT backend verified at `abb
 - **Register still reveals that an account exists** (409 `EMAIL_EXISTS`). The frontend cannot
   remove this; only the backend can (for example, always 201 and an email to the owner). Response
   timing is not addressed.
-- The BFF's browser responses carry the same `failure` for both register outcomes. Its `reason`
-  field still differs (`email-exists`, and `email-unverified` from the v1 backend).
+- **BFF mitigation (PR #119):** every duplicate-account answer (v2 409 `EMAIL_EXISTS`, v1 400,
+  v1 bare 409) gives one byte-identical public response (`rejected` / `email-exists`), so the
+  browser never learns whether an existing account is verified. This does **not** protect against
+  backend timing differences or the existence signal itself. B-9 stays open.
 
 Open questions: [BACKEND-HANDOFF.md](../v1-auth-2026-11-30/BACKEND-HANDOFF.md) §v2.

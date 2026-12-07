@@ -508,7 +508,7 @@ describe("POST /api/auth/register", () => {
 
   it.each([
     [new BackendError("bad-request", 400, "BAD_REQUEST"), "rejected", "email-exists"],
-    [new BackendError("conflict", 409, "CONFLICT"), "rejected", "email-unverified"],
+    [new BackendError("conflict", 409, "CONFLICT"), "rejected", "email-exists"],
     // Backend v2: 409 EMAIL_EXISTS means any existing account (verified or not).
     [new BackendError("conflict", 409, "EMAIL_EXISTS"), "rejected", "email-exists"],
     [new BackendError("validation", 422, "VALIDATION_ERROR"), "rejected", "invalid-input"],
@@ -518,6 +518,47 @@ describe("POST /api/auth/register", () => {
     const client = fakeClient({ register: vi.fn(() => Promise.reject(error)) });
     const response = await handleRegister(post("/api/auth/register", BODY), deps(client));
     expect(await response.json()).toEqual({ ok: false, failure, reason });
+  });
+});
+
+describe("POST /api/auth/register: duplicate-account privacy", () => {
+  const BODY = { name: "Fixture User", email: USER.email, password: "Fixture1a" };
+  it("v2 409 EMAIL_EXISTS, v1 400 and v1 bare 409 give byte-identical public responses", async () => {
+    const results: { status: number; body: string; cookies: number }[] = [];
+    for (const error of [
+      new BackendError("conflict", 409, "EMAIL_EXISTS"),
+      new BackendError("bad-request", 400, "BAD_REQUEST"),
+      new BackendError("conflict", 409, "CONFLICT"),
+      new BackendError("conflict", 409, null),
+    ]) {
+      const cookies = jar();
+      const client = fakeClient({ register: vi.fn(() => Promise.reject(error)) });
+      const response = await handleRegister(
+        post("/api/auth/register", BODY),
+        deps(client, cookies),
+      );
+      results.push({
+        status: response.status,
+        body: await response.text(),
+        cookies: cookies.writes.length,
+      });
+    }
+    expect(new Set(results.map((r) => JSON.stringify(r))).size).toBe(1);
+    expect(results[0]?.body).not.toContain("unverified");
+  });
+
+  it("validation and rate limits stay distinguishable from a duplicate account", async () => {
+    const bodyFor = async (error: BackendError) => {
+      const client = fakeClient({ register: vi.fn(() => Promise.reject(error)) });
+      return (await handleRegister(post("/api/auth/register", BODY), deps(client))).text();
+    };
+    const duplicate = await bodyFor(new BackendError("conflict", 409, "EMAIL_EXISTS"));
+    expect(await bodyFor(new BackendError("validation", 422, "VALIDATION_ERROR"))).not.toBe(
+      duplicate,
+    );
+    expect(await bodyFor(new BackendError("rate-limited", 429, "RATE_LIMIT_EXCEEDED"))).not.toBe(
+      duplicate,
+    );
   });
 });
 

@@ -50,7 +50,6 @@ export type BffReason =
   | "invalid-credentials"
   | "email-not-verified"
   | "email-exists"
-  | "email-unverified"
   | "rate-limited"
   | "unavailable"
   /** Verify Email: no readable verification context (the page shows the fallback form). */
@@ -241,14 +240,13 @@ export async function handleRegister(request: Request, deps: BffDeps): Promise<R
     return respond({ ok: true } satisfies BffResult);
   } catch (error) {
     if (error instanceof BackendError) {
-      // Backend v2: 409 `EMAIL_EXISTS` for any existing account. The previous backend used 400 for a
-      // verified duplicate and a bare 409 for an unverified one; that mapping is kept for a 409
-      // without the v2 code. Both reach the browser as the same `rejected` failure.
-      if (error.kind === "conflict" && error.code === "EMAIL_EXISTS") {
+      // Duplicate account: Backend v2 answers 409 `EMAIL_EXISTS`; the previous backend answered 400
+      // (verified) or a bare 409 (unverified). All three give ONE byte-identical public response, so
+      // the browser never learns whether an existing account is verified (PR #119 review). This does
+      // not remove backend enumeration (register still reveals existence; timing may differ; B-9).
+      if (error.kind === "conflict" || error.kind === "bad-request") {
         return fail("rejected", "email-exists");
       }
-      if (error.kind === "bad-request") return fail("rejected", "email-exists");
-      if (error.kind === "conflict") return fail("rejected", "email-unverified");
       if (error.kind === "validation") return fail("rejected", "invalid-input");
     }
     return infrastructure(error);
