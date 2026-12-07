@@ -73,5 +73,10 @@
       "pending": "في الانتظار",
       "failed": "فشلت المعالجة"
     }
+  },
+  "myCourses": {
+    "title": "مقرراتي",
+    "open": "فتح المقرر",
+    "lectures": "{count, plural, zero {{count} محاضرة} one {محاضرة واحدة} two {محاضرتان} few {{count} محاضرات} many {{count} محاضرة} other {{count} محاضرة}}"
   }
 }

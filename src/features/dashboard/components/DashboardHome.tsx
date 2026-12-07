@@ -4,10 +4,12 @@ import type { DashboardHomeState } from "../model/home-state";
 import type { RecentActivityState, UpcomingGoalsState } from "../model/activity-goals";
 import type { NeedsAttentionState, PerformanceState } from "../model/attention-performance";
 import type { ContinueLearningState } from "../model/continue-learning";
+import type { MyCoursesState } from "../model/my-courses";
 import type { ProgressSummaryState } from "../model/progress-summary";
 import type { RecentLecturesState } from "../model/recent-lectures";
 import { ContinueLearningSection } from "./ContinueLearningSection";
 import { FirstTimeState } from "./FirstTimeState";
+import { MyCoursesSection } from "./MyCoursesSection";
 import { NeedsAttention } from "./NeedsAttention";
 import { PerformanceChart } from "./PerformanceChart";
 import { ProgressSummary } from "./ProgressSummary";
@@ -37,6 +39,9 @@ import { WelcomeHero } from "./WelcomeHero";
  * - Progress Summary (D3): rendered only when `progress` is given. The production route passes
  *   none (no statistics contract), so it shows no numbers; the development fixture passes the
  *   labelled sample, loading and unavailable states. Never shown with First-Time.
+ * - My Courses (D4; cards from package M-03): rendered only when `myCourses` is given, after
+ *   Progress Summary and before the Chart + Attention row, as in Figma. The production route
+ *   passes none (no contract). Each card's "Open course" action stays unavailable.
  * - Row / Activity + Goals (D5): rendered only when `activity` and `goals` are given (the same
  *   rule). Desktop: one row, Recent Activity at the inline start filling the width, Upcoming Goals
  *   500 wide, equal heights; Tablet and Mobile: stacked, Activity first. Gap 20.
@@ -62,6 +67,8 @@ export interface DashboardHomeProps {
   recentLectures?: RecentLecturesState;
   /** Progress Summary state from a data source. Omitted in production until a contract exists. */
   progress?: ProgressSummaryState;
+  /** My Courses state. Omitted in production until a contract exists. */
+  myCourses?: MyCoursesState;
   /** Recent Activity and Upcoming Goals states. Omitted in production until a contract exists. */
   activity?: RecentActivityState;
   goals?: UpcomingGoalsState;
@@ -82,6 +89,7 @@ export async function DashboardHome({
   continueLearning,
   recentLectures,
   progress,
+  myCourses,
   activity,
   goals,
   attention,
@@ -175,6 +183,17 @@ export async function DashboardHome({
               weakPoints: t("progress.labels.weakPoints"),
             },
             unavailable: t("unavailableNotice"),
+          }}
+        />
+      ) : null}
+      {myCourses ? (
+        <MyCoursesSection
+          state={myCourses}
+          copy={{
+            title: t("myCourses.title"),
+            open: t("myCourses.open"),
+            unavailable: t("unavailableNotice"),
+            lectures: (count) => t("myCourses.lectures", { count }),
           }}
         />
       ) : null}

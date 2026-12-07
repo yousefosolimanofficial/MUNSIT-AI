@@ -8,7 +8,8 @@ import type { ComponentPropsWithRef } from "react";
  *   (`className`); the Figma master is 240 wide and every instance stretches to its container.
  * - Fill: radius 3, in one of the three colours the Figma instances use (`tone`):
  *   `sky` Accent / Electric Sky (Continue Learning, Course Card), `coral` Accent / Coral Pulse and
- *   `warning` Semantic / Warning (Needs Attention topics).
+ *   `warning` Semantic / Warning (Needs Attention topics); `info` Info Blue, `success` Success Green
+ *   and `cobalt` (Cobalt Edge → Electric Sky gradient) for the Course Card accent tones (M-03).
  * - Direction: the fill grows from the physical LEFT in Arabic and English, as drawn in every
  *   Figma frame (owner decision U-01, 2026-12-05). The track is `dir="ltr"` so the fill's start is
  *   always the left edge.
@@ -24,7 +25,7 @@ import type { ComponentPropsWithRef } from "react";
  */
 
 /** Fill colours used by the Figma instances. */
-export type ProgressBarTone = "sky" | "coral" | "warning";
+export type ProgressBarTone = "sky" | "coral" | "warning" | "info" | "success" | "cobalt";
 
 /** Rounded percentage 0–100, or `null` when the value cannot be shown (missing, NaN, out of range). */
 export function normalizeProgress(value: number | null | undefined): number | null {
@@ -69,6 +70,9 @@ const TONE_CLASSES: Record<ProgressBarTone, string> = {
   sky: "bg-accent-electric-sky",
   coral: "bg-accent-coral-pulse",
   warning: "bg-semantic-warning",
+  info: "bg-accent-info-blue",
+  success: "bg-accent-success-green",
+  cobalt: "bg-linear-to-r from-accent-cobalt-edge to-accent-electric-sky",
 };
 
 export function ProgressBar({ value, tone = "sky", className, ...rest }: ProgressBarProps) {

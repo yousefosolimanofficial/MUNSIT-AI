@@ -1021,3 +1021,203 @@ for (const { prefix, dir, copy } of LOCALES) {
     });
   });
 }
+
+/*
+ * Dashboard D4: My Courses section (Figma 2219:218 / 2224:483), hosting Mariam's CourseCard (M-03,
+ * tested by its own spec). Production shows nothing (no contract); the labelled fixture uses
+ * `?courses=`. Widths follow the main column (a desktop browser's classic scrollbar narrows it).
+ */
+for (const { prefix, dir, copy } of LOCALES) {
+  test.describe(`Dashboard My Courses section (${dir})`, () => {
+    const fixture = (courses: string) =>
+      `${prefix}${FIXTURE}?state=default&stats=sample&courses=${courses}&chart=sample`;
+    const SECTION = "[data-dashboard-my-courses]";
+    const CARD = "[data-dashboard-course-card]";
+
+    const cardBoxes = (page: Page) =>
+      page.locator(CARD).evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) };
+        }),
+      );
+
+    /*
+     * Deterministic readiness: CourseCard fades in (`@starting-style`, staggered), so contrast and
+     * colour checks wait until every card's opacity transition has finished (computed opacity 1 and
+     * no running transition), never a fixed timeout.
+     */
+    const introSettled = (page: Page) =>
+      expect
+        .poll(() =>
+          page
+            .locator(CARD)
+            .evaluateAll((els) =>
+              els.every(
+                (el) =>
+                  getComputedStyle(el).opacity === "1" &&
+                  el.getAnimations().every((a) => a.playState === "finished"),
+              ),
+            ),
+        )
+        .toBe(true);
+
+    test("production route: no My Courses section", async ({ page }) => {
+      await open(page, `${prefix}/dashboard`, 1440);
+      await expect(page.locator(`${SECTION}, ${CARD}`)).toHaveCount(0);
+      await expect(page.getByText(copy.myCourses.title)).toHaveCount(0);
+      await expect(page.getByText("MATH101")).toHaveCount(0);
+    });
+
+    test("1440: after Progress Summary, before Chart + Attention; four columns, gap 20", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const progress = await rect(page, "[data-dashboard-progress]");
+      const section = await rect(page, SECTION);
+      const chartRow = await rect(page, "[data-dashboard-attention-chart]");
+      expect(section.y - (progress.y + progress.h)).toBe(24);
+      expect(chartRow.y - (section.y + section.h)).toBe(24);
+      const boxes = await cardBoxes(page);
+      expect(boxes).toHaveLength(4);
+      expect(new Set(boxes.map((b) => b.y)).size).toBe(1);
+      expect(boxes.map((b) => b.w)).toEqual([275, 275, 275, 275]);
+      const xs = boxes.map((b) => b.x).sort((a, b) => a - b);
+      expect((xs[1] ?? 0) - (xs[0] ?? 0)).toBe(295);
+      // Source order runs from the inline start.
+      expect(
+        dir === "rtl"
+          ? (boxes[0]?.x ?? 0) > (boxes[3]?.x ?? 0)
+          : (boxes[0]?.x ?? 0) < (boxes[3]?.x ?? 0),
+      ).toBe(true);
+    });
+
+    test("768: two columns, gap 20; 390: one column, gap 12", async ({ page }) => {
+      await open(page, fixture("sample"), 768);
+      let boxes = await cardBoxes(page);
+      expect(new Set(boxes.map((b) => b.y)).size).toBe(2);
+      const row = boxes.filter((b) => b.y === boxes[0]?.y).sort((a, b) => a.x - b.x);
+      expect((row[1]?.x ?? 0) - ((row[0]?.x ?? 0) + (row[0]?.w ?? 0))).toBe(20);
+      await open(page, fixture("sample"), 390);
+      boxes = await cardBoxes(page);
+      expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
+      const heights = await page
+        .locator(CARD)
+        .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
+      expect((boxes[1]?.y ?? 0) - ((boxes[0]?.y ?? 0) + (heights[0] ?? 0))).toBe(12);
+    });
+
+    for (const width of [1440, 768, 390, 320]) {
+      test(`${width}: no horizontal overflow; cards inside main`, async ({ page }) => {
+        await open(page, fixture("sample"), width);
+        expect(await noHorizontalOverflow(page)).toBe(true);
+        const main = await rect(page, "main");
+        for (const b of await cardBoxes(page)) {
+          expect(b.x).toBeGreaterThanOrEqual(main.x);
+          expect(b.x + b.w).toBeLessThanOrEqual(main.x + main.w);
+        }
+      });
+    }
+
+    test("Latin course names: LTR reading order, aligned to the page's inline start", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      const gaps = await page.locator(`${CARD} [data-cc-name]`).evaluateAll((els) =>
+        els.map((el) => {
+          const h = el.getBoundingClientRect();
+          const bdi = el.querySelector("bdi") as HTMLElement;
+          const t = bdi.getBoundingClientRect();
+          const rtl = getComputedStyle(el).direction === "rtl";
+          return {
+            dir: getComputedStyle(el).direction,
+            textDir: getComputedStyle(bdi).direction,
+            gap: Math.round(rtl ? h.right - t.right : t.left - h.left),
+          };
+        }),
+      );
+      for (const g of gaps) expect(g).toEqual({ dir, textDir: "ltr", gap: 0 });
+    });
+
+    test("cards are non-interactive; Open course is unavailable: no navigation, no request", async ({
+      page,
+    }) => {
+      const api = trackApiRequests(page);
+      await open(page, fixture("sample"), 1440);
+      await expect(page.locator(`${CARD}[data-interactive='false']`)).toHaveCount(4);
+      const buttons = page.locator(`${CARD} [data-cc-open]`);
+      const before = page.url();
+      for (let i = 0; i < 4; i++) {
+        await expect(buttons.nth(i)).toHaveAttribute("aria-disabled", "true");
+        await buttons.nth(i).click({ force: true });
+      }
+      await page.waitForTimeout(300);
+      expect(page.url()).toBe(before);
+      expect(api).toEqual([]);
+      await expect(page.locator(`${SECTION} a`)).toHaveCount(0);
+    });
+
+    test("loading and unavailable: heading kept, no cards", async ({ page }) => {
+      await open(page, fixture("loading"), 1440);
+      await expect(page.locator(`${SECTION} h2`)).toHaveText(copy.myCourses.title);
+      await expect(page.locator(`${SECTION} [aria-busy='true']`)).toHaveCount(1);
+      await expect(page.locator(CARD)).toHaveCount(0);
+      await open(page, fixture("unavailable"), 1440);
+      await expect(page.locator(`${SECTION} [role='status']`)).toHaveText(copy.unavailableNotice);
+      await expect(page.locator(CARD)).toHaveCount(0);
+    });
+
+    test("axe (WCAG 2.2 AA): sample, loading and unavailable at 1440 and 390", async ({ page }) => {
+      for (const courses of ["sample", "loading", "unavailable"]) {
+        for (const width of [1440, 390]) {
+          await open(page, fixture(courses), width);
+          await introSettled(page);
+          const results = await new AxeBuilder({ page })
+            .include(SECTION)
+            .withTags(WCAG_TAGS)
+            .analyze();
+          expect(results.violations.map((v) => v.id)).toEqual([]);
+        }
+      }
+    });
+
+    test("accent tones from the data source: Sky, Info Blue, Success Green, Cobalt", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      await introSettled(page);
+      const tones = await page.locator(CARD).evaluateAll((els) =>
+        els.map((el) => ({
+          tone: el.getAttribute("data-tone"),
+          chip: getComputedStyle(el.querySelector("[data-cc-code]") as Element).color,
+          fill: getComputedStyle(el.querySelector("[data-progress-fill]") as Element)
+            .backgroundImage,
+        })),
+      );
+      expect(tones.map((t) => t.tone)).toEqual(["sky", "info", "success", "cobalt"]);
+      expect(new Set(tones.slice(0, 3).map((t) => t.chip)).size).toBe(3);
+      expect(tones[3]?.fill).toContain("gradient");
+      expect(await page.locator(`${CARD}[data-interactive='true']`).count()).toBe(0);
+    });
+
+    test("reduced motion: no stagger delay or movement; cards settle fully visible", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, fixture("sample"), 1440);
+      await introSettled(page);
+      const motion = await page.locator(CARD).evaluateAll((els) =>
+        els.map((el) => ({
+          distance: getComputedStyle(el).getPropertyValue("--motion-distance").trim(),
+          transform: getComputedStyle(el).transform,
+        })),
+      );
+      motion.forEach((m) => {
+        expect(m.distance).toBe("0");
+        expect(m.transform).toBe("none");
+      });
+      const results = await new AxeBuilder({ page }).include(SECTION).withTags(WCAG_TAGS).analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
+    });
+  });
+}

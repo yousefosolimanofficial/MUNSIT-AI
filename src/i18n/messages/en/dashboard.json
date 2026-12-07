@@ -73,5 +73,10 @@
       "pending": "Pending",
       "failed": "Failed"
     }
+  },
+  "myCourses": {
+    "title": "My courses",
+    "open": "Open course",
+    "lectures": "{count, plural, one {{count} lecture} other {{count} lectures}}"
   }
 }
