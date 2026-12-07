@@ -2,7 +2,7 @@ import { useId, type CSSProperties } from "react";
 
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
-import { normalizeProgress, ProgressBar } from "@/shared/ui/ProgressBar";
+import { normalizeProgress, ProgressBar, type ProgressBarTone } from "@/shared/ui/ProgressBar";
 
 import { UNAVAILABLE_ACTION } from "./unavailable-action";
 
@@ -64,6 +64,8 @@ export interface CourseCardProps {
   lecturesLabel?: string;
   /** Progress 0–100 from a confirmed source. Optional: absent or invalid hides the percent and the track. */
   progress?: number;
+  /** Accent tone of the tile, chip and progress fill (caller-chosen). Default `sky`. */
+  tone?: CourseCardTone;
   /** Enables the Hover look for later use. Default false; stays false while the action is unavailable (U-07). */
   interactive?: boolean;
   /** Position in its grid, for the optional intro stagger (0-based, capped at 4). */
@@ -111,10 +113,41 @@ const CARD_INTERACTIVE = [
 ].join(" ");
 
 const TOP_ROW = "flex h-[44px] items-center justify-between";
-const TILE =
-  "flex size-[44px] shrink-0 items-center justify-center rounded-[14px] bg-accent-electric-sky/14 text-accent-electric-sky";
-const CHIP =
-  "block min-w-0 max-w-[50%] rounded-sm bg-accent-electric-sky/12 px-[10px] py-xs font-mono text-dashboard-meta text-accent-electric-sky";
+const TILE = "flex size-[44px] shrink-0 items-center justify-center rounded-[14px]";
+const CHIP = "block min-w-0 max-w-[50%] rounded-sm px-[10px] py-xs font-mono text-dashboard-meta";
+
+/*
+ * Integration fix (owner decision 2026-12-07, PR #117 review): optional course accent tone, as on
+ * the Figma section instances (`2219:218`, `2224:483`): CS202 Info Blue, MATH101 Success Green,
+ * AI301 Cobalt. The tone is chosen by the caller, never derived from the course name or code.
+ * `sky` (default) is the delivered look. Tints mirror the default's 14% tile / 12% chip; the Cobalt
+ * tile and chip use Cobalt Edge with Electric Sky content, read from the Figma render (exact
+ * instance properties NOT re-verified: Figma was not reachable when this was written).
+ */
+export type CourseCardTone = "sky" | "info" | "success" | "cobalt";
+
+const TONE: Record<CourseCardTone, { tile: string; chip: string; bar: ProgressBarTone }> = {
+  sky: {
+    tile: "bg-accent-electric-sky/14 text-accent-electric-sky",
+    chip: "bg-accent-electric-sky/12 text-accent-electric-sky",
+    bar: "sky",
+  },
+  info: {
+    tile: "bg-accent-info-blue/14 text-accent-info-blue",
+    chip: "bg-accent-info-blue/12 text-accent-info-blue",
+    bar: "info",
+  },
+  success: {
+    tile: "bg-accent-success-green/14 text-accent-success-green",
+    chip: "bg-accent-success-green/12 text-accent-success-green",
+    bar: "success",
+  },
+  cobalt: {
+    tile: "bg-accent-cobalt-edge/40 text-accent-electric-sky",
+    chip: "bg-accent-cobalt-edge/30 text-accent-electric-sky",
+    bar: "cobalt",
+  },
+};
 const CHIP_TEXT = "block truncate";
 const NAME = "line-clamp-2 break-words text-start text-dashboard-stat-small text-text-primary";
 const META = "flex items-center justify-between";
@@ -132,6 +165,7 @@ export function CourseCard({
   icon,
   lecturesLabel,
   progress,
+  tone = "sky",
   interactive = false,
   index,
   className,
@@ -147,14 +181,15 @@ export function CourseCard({
       aria-labelledby={nameId}
       data-dashboard-course-card=""
       data-interactive={interactive ? "true" : "false"}
+      data-tone={tone}
       className={cx(CARD, interactive && CARD_INTERACTIVE, className)}
       style={style}
     >
       <div data-cc-top="" className={TOP_ROW}>
-        <span data-cc-icon="" aria-hidden="true" className={TILE}>
+        <span data-cc-icon="" aria-hidden="true" className={cx(TILE, TONE[tone].tile)}>
           <Icon name={icon} size={22} />
         </span>
-        <span data-cc-code="" className={CHIP}>
+        <span data-cc-code="" className={cx(CHIP, TONE[tone].chip)}>
           <bdi dir="ltr" className={CHIP_TEXT}>
             {code}
           </bdi>
@@ -185,7 +220,9 @@ export function CourseCard({
         </div>
       ) : null}
 
-      {percent !== null ? <ProgressBar value={progress} aria-labelledby={nameId} /> : null}
+      {percent !== null ? (
+        <ProgressBar value={progress} tone={TONE[tone].bar} aria-labelledby={nameId} />
+      ) : null}
 
       <Button
         variant="secondary"
