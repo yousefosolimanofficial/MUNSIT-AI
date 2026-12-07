@@ -65,3 +65,9 @@ export {
 export type { RecentLecture, RecentLecturesState } from "./model/recent-lectures";
 /** DEVELOPMENT FIXTURE ONLY: the three Figma sample lectures for the labelled fixture page. */
 export { RECENT_LECTURES_FIXTURE } from "./model/recent-lectures.fixture";
+export {
+  CourseCard,
+  type CourseCardCopy,
+  type CourseCardIcon,
+  type CourseCardProps,
+} from "./components/CourseCard";
