@@ -75,6 +75,7 @@
     }
   },
   "myCourses": {
+    "title": "My courses",
     "open": "Open course"
   }
 }

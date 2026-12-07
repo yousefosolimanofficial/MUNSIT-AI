@@ -71,3 +71,6 @@ export {
   type CourseCardIcon,
   type CourseCardProps,
 } from "./components/CourseCard";
+export type { MyCourse, MyCoursesState } from "./model/my-courses";
+/** DEVELOPMENT FIXTURE ONLY: the four Figma sample courses for the labelled fixture page. */
+export { MY_COURSES_FIXTURE } from "./model/my-courses.fixture";
