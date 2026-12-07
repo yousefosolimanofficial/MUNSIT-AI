@@ -344,31 +344,31 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 
 ## Phase status
 
-| #   | Phase                               | Status                                                     |
-| --- | ----------------------------------- | ---------------------------------------------------------- |
-| 01  | Project initialization & tooling    | Done                                                       |
-| 02  | Design System implementation        | Done                                                       |
-| 03  | Core UI primitives                  | Done                                                       |
-| 04  | Routing & navigation registry       | Done                                                       |
-| 05  | Shared App Shell                    | Done                                                       |
-| 06  | Shared states & overlay/guard infra | Done (CLOSED 2026-11-19; production QA outstanding)        |
-| 07  | Landing Page                        | In progress (Increment 0 complete)                         |
-| 08  | Authentication UI                   | UI complete; production release blocked (PR #89)           |
-| 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01, M-02 merged; M-03 draft) |
-| 10  | Lecture Management                  | Not started                                                |
-| 11  | Lecture Details                     | Not started                                                |
-| 12  | Live Recording                      | Not started                                                |
-| 13  | AI Virtual Tutor                    | Not started                                                |
-| 14  | My Summaries                        | Not started                                                |
-| 15  | AI Question Bank                    | Not started                                                |
-| 16  | My Notes                            | Not started                                                |
-| 17  | AI Flashcards                       | Not started                                                |
-| 18  | Favorites                           | Not started                                                |
-| 19  | My Folders                          | Not started                                                |
-| 20  | Profile & Settings                  | Not started                                                |
-| 21  | API integration                     | In progress (dev only; A1+A3-A5 merged; A2 blocked)        |
-| 22  | Testing & hardening                 | Not started                                                |
-| 23  | Deployment preparation              | Not started                                                |
+| #   | Phase                               | Status                                                 |
+| --- | ----------------------------------- | ------------------------------------------------------ |
+| 01  | Project initialization & tooling    | Done                                                   |
+| 02  | Design System implementation        | Done                                                   |
+| 03  | Core UI primitives                  | Done                                                   |
+| 04  | Routing & navigation registry       | Done                                                   |
+| 05  | Shared App Shell                    | Done                                                   |
+| 06  | Shared states & overlay/guard infra | Done (CLOSED 2026-11-19; production QA outstanding)    |
+| 07  | Landing Page                        | In progress (Increment 0 complete)                     |
+| 08  | Authentication UI                   | UI complete; production release blocked (PR #89)       |
+| 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
+| 10  | Lecture Management                  | Not started                                            |
+| 11  | Lecture Details                     | Not started                                            |
+| 12  | Live Recording                      | Not started                                            |
+| 13  | AI Virtual Tutor                    | Not started                                            |
+| 14  | My Summaries                        | Not started                                            |
+| 15  | AI Question Bank                    | Not started                                            |
+| 16  | My Notes                            | Not started                                            |
+| 17  | AI Flashcards                       | Not started                                            |
+| 18  | Favorites                           | Not started                                            |
+| 19  | My Folders                          | Not started                                            |
+| 20  | Profile & Settings                  | Not started                                            |
+| 21  | API integration                     | In progress (dev only; A1+A3-A5 merged; A2 blocked)    |
+| 22  | Testing & hardening                 | Not started                                            |
+| 23  | Deployment preparation              | Not started                                            |
 
 ## Open blockers
 
@@ -439,17 +439,47 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
-**2026-12-07:** **M-03 My Course Card** is integrated in a draft PR (delivery commit as received,
-the owner requests, the approved Latin-name alignment fix, then the My Courses section). The section
-sits after Progress Summary and before Chart + Attention (Figma `2211:74`), with a 4/2/1-column
-grid. It renders only when a state is given, so production shows no courses. Cards are
-non-interactive and every "Open course" action stays unavailable. Not merged.
+**2026-12-07: Full Dashboard Integration QA** (branch `phase/09-dashboard-qa`). All approved sections
+rendered together on the development fixture page: Hero Row (D1), Continue Learning (M-01), Recent
+Lectures (M-02), Progress Summary (D3), My Courses (M-03), Chart + Attention (D6), Activity + Goals
+(D5). New spec `tests/e2e/dashboard-full.spec.ts` (30 tests, ar + en) covers:
 
-PR #117 review corrections (2026-12-07): an optional caller-chosen CourseCard accent `tone` (`sky`
-default, `info`, `success`, `cobalt`; existing tokens only, never derived from the course); at most
-four courses, in source order; Arabic lecture-count plurals in `myCourses.lectures` (ICU, formatted
-by the section); and a deterministic e2e readiness check plus a reduced-motion test. The Cobalt tone
-values come from the Figma render; Figma was not reachable to re-verify the instance properties.
+- Figma `2211:74` section order at 1440 / 768 / 390 / 320;
+- no horizontal overflow, sections inside `main`, and the last section clearing the bottom navigation;
+- all-loading, all-unavailable and partial-failure combinations;
+- natural Tab navigation (no manual scrolling) at 1440 / 390 / 320: focus stays in view and is never
+  painted over by the sticky top bar or the fixed bottom navigation (relies on the shell scroll padding);
+- reduced motion;
+- whole-page axe (WCAG 2.2 AA) for ready, loading, unavailable and partial.
+
+No reproducible defect was found. The production bundle contains no Dashboard fixture data.
+
+All seven UI sections are **integrated and tested with development fixtures, not
+backend-integrated**. The Dashboard is **not production-ready**: no backend contract exists, so the
+production route renders no data sections. Phase 09 stays IN PROGRESS.
+
+Non-blocking build-hygiene observation: the `/dev/components` demo page's client chunk (avatar
+sample "Ahmed Mahmoud") is emitted in production builds. The route returns 404 in production and the
+Dashboard never references it. The BFF auth "Forgot with an unknown email" test flake stays separate
+(Phase 21).
+
+**M-03 merged** (PR #117, `abf8656`, from the owner-approved head `3dceda8`; post-merge CI run
+47913454223 green): CourseCard / My Courses, **DELIVERED / REVIEWED / INTEGRATED / UI-COMPLETE, NOT
+DATA-INTEGRATED**. The PR delivers:
+
+- at most four courses, in source order;
+- an optional caller-chosen accent `tone` (`sky` default, `info`, `success`, `cobalt`);
+- Arabic and English lecture plurals (`myCourses.lectures`);
+- an unavailable "Open course" action;
+- development-only sample data.
+
+Owner decisions (2026-12-07):
+
+- **Grid order:** RTL-native in Arabic (the first course sits at the inline start, right).
+- **Zero lectures:** a confirmed zero reads "0 محاضرة".
+- **Open course:** keeps the approved unavailable button (D1-6).
+- **Cobalt tone:** accepted **provisionally**. Its values (tile Cobalt Edge 40%, chip 30%, Cobalt Edge
+  to Electric Sky fill) were read from the Figma render; they are not exact Figma measurements.
 
 **M-02 merged** (PR #116, `dcbe1bf`; post-merge CI run 47718225958 green): Recent Lectures,
 **DELIVERED / REVIEWED / INTEGRATED / UI-COMPLETE, NOT DATA-INTEGRATED**. Known CI flake (not
