@@ -447,13 +447,21 @@ Lectures (M-02), Progress Summary (D3), My Courses (M-03), Chart + Attention (D6
 - Figma `2211:74` section order at 1440 / 768 / 390 / 320;
 - no horizontal overflow, sections inside `main`, and the last section clearing the bottom navigation;
 - all-loading, all-unavailable and partial-failure combinations;
-- keyboard order with focus never covered by the sticky top bar or bottom navigation;
+- natural Tab navigation (no manual scrolling) at 1440 / 390 / 320: focus stays in view and is never
+  painted over by the sticky top bar or the fixed bottom navigation (relies on the shell scroll padding);
 - reduced motion;
 - whole-page axe (WCAG 2.2 AA) for ready, loading, unavailable and partial.
 
-No reproducible defect was found. The production bundle contains no Dashboard fixture data. The
-remaining Phase 09 gates are the backend contracts (none exist; every section stays UI-complete, not
-data-integrated).
+No reproducible defect was found. The production bundle contains no Dashboard fixture data.
+
+All seven UI sections are **integrated and tested with development fixtures, not
+backend-integrated**. The Dashboard is **not production-ready**: no backend contract exists, so the
+production route renders no data sections. Phase 09 stays IN PROGRESS.
+
+Non-blocking build-hygiene observation: the `/dev/components` demo page's client chunk (avatar
+sample "Ahmed Mahmoud") is emitted in production builds. The route returns 404 in production and the
+Dashboard never references it. The BFF auth "Forgot with an unknown email" test flake stays separate
+(Phase 21).
 
 **M-03 merged** (PR #117, `abf8656`, from the owner-approved head `3dceda8`; post-merge CI run
 47913454223 green): CourseCard / My Courses, **DELIVERED / REVIEWED / INTEGRATED / UI-COMPLETE, NOT
