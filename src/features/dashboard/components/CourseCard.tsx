@@ -19,7 +19,7 @@ import { UNAVAILABLE_ACTION } from "./unavailable-action";
  * - Content, inline start → end: Top Row (44 high, space-between: Accent Tile 44 / radius 14 / Sky
  *   14% with the icon 22 in Sky; Code Chip padding 4 / 10, radius 8, Sky 12% (U-08),
  *   `Dashboard/Meta` mono, LTR, truncates at 50% of the row), Course Name (`Dashboard/Stat Small`,
- *   `dir="auto"`, `text-align: start`, clamped to 2 lines), Meta Row (lectures `Dashboard/Caption`
+ *   aligned to the page's inline start, its text a `dir="auto"` isolate, clamped to 2 lines), Meta Row (lectures `Dashboard/Caption`
  *   Text Secondary at the start, percent `Dashboard/Caption` Text Primary at the end, both on one
  *   line), the shared `ProgressBar` (fill from the left, U-01) and the shared Secondary `Button`.
  * - Percent: `normalizeProgress(progress)` is the label, and the same `progress` goes to the bar
@@ -161,8 +161,13 @@ export function CourseCard({
         </span>
       </div>
 
-      <h3 id={nameId} data-cc-name="" dir="auto" className={NAME}>
-        {name}
+      {/*
+       * Integration fix (owner decision 2026-12-06, as for M-01 and M-02): the heading keeps the page
+       * direction, so the name aligns to the inline start (right in Arabic, left in English); the
+       * inner `<bdi dir="auto">` keeps a Latin name in its LTR reading order and punctuation.
+       */}
+      <h3 id={nameId} data-cc-name="" className={NAME}>
+        <bdi dir="auto">{name}</bdi>
       </h3>
 
       {hasLectures || percent !== null ? (

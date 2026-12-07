@@ -66,10 +66,12 @@ describe("1. article named by an h3", () => {
     expect(container.querySelectorAll("article")).toHaveLength(1);
   });
 
-  it("the name has dir=auto, text-align start and is clamped to 2 lines", () => {
+  it("the name text is a dir=auto isolate, text-align start and is clamped to 2 lines", () => {
     const { container } = renderCards([props()]);
     const name = q(container, "[data-cc-name]");
-    expect(name?.getAttribute("dir")).toBe("auto");
+    // Integration fix: the heading inherits the page direction; the text is the isolate.
+    expect(name?.hasAttribute("dir")).toBe(false);
+    expect(name?.querySelector("bdi")?.getAttribute("dir")).toBe("auto");
     expect(classesOf(name)).toEqual(
       expect.arrayContaining(["line-clamp-2", "text-start", "text-dashboard-stat-small"]),
     );
