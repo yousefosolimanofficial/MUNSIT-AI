@@ -241,6 +241,12 @@ export async function handleRegister(request: Request, deps: BffDeps): Promise<R
     return respond({ ok: true } satisfies BffResult);
   } catch (error) {
     if (error instanceof BackendError) {
+      // Backend v2: 409 `EMAIL_EXISTS` for any existing account. The previous backend used 400 for a
+      // verified duplicate and a bare 409 for an unverified one; that mapping is kept for a 409
+      // without the v2 code. Both reach the browser as the same `rejected` failure.
+      if (error.kind === "conflict" && error.code === "EMAIL_EXISTS") {
+        return fail("rejected", "email-exists");
+      }
       if (error.kind === "bad-request") return fail("rejected", "email-exists");
       if (error.kind === "conflict") return fail("rejected", "email-unverified");
       if (error.kind === "validation") return fail("rejected", "invalid-input");
@@ -262,7 +268,8 @@ function otpRejection(error: BackendError): BffReason | null {
   // like a wrong code, so the response never reveals whether an account exists.
   if (error.kind === "not-found") return "otp-invalid";
   if (error.kind !== "bad-request" && error.kind !== "validation") return null;
-  if (error.code === "OTP_INVALID") return "otp-invalid";
+  // `INVALID_OTP` (Backend v2) covers a wrong, expired or cancelled code and an unknown email.
+  if (error.code === "OTP_INVALID" || error.code === "INVALID_OTP") return "otp-invalid";
   if (error.code === "OTP_EXPIRED") return "otp-expired";
   if (error.code === "OTP_NOT_REQUESTED") return "otp-not-requested";
   // Today's ambiguous 400 `BAD_REQUEST` (wrong or expired code), or a 422 on the code.
@@ -380,8 +387,9 @@ export async function handleLogout(request: Request, deps: BffDeps): Promise<Res
   const session = readSession(deps);
   if (session) {
     try {
-      // Revokes the access token. The backend does not revoke the refresh token (ADR-005).
-      await deps.client.logout(session.accessToken);
+      // Backend v2 documents that logout revokes the access token and the refresh token sent in the
+      // body (B-3; DOCUMENTED, NOT LIVE-TESTED). The refresh token goes server-to-server only.
+      await deps.client.logout(session.accessToken, session.refreshToken);
     } catch {
       // Best effort: the local session ends whatever the backend says.
     }
