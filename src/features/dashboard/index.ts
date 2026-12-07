@@ -69,6 +69,7 @@ export {
   CourseCard,
   type CourseCardCopy,
   type CourseCardIcon,
+  type CourseCardTone,
   type CourseCardProps,
 } from "./components/CourseCard";
 export type { MyCourse, MyCoursesState } from "./model/my-courses";

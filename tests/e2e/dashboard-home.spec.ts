@@ -1042,6 +1042,26 @@ for (const { prefix, dir, copy } of LOCALES) {
         }),
       );
 
+    /*
+     * Deterministic readiness: CourseCard fades in (`@starting-style`, staggered), so contrast and
+     * colour checks wait until every card's opacity transition has finished (computed opacity 1 and
+     * no running transition), never a fixed timeout.
+     */
+    const introSettled = (page: Page) =>
+      expect
+        .poll(() =>
+          page
+            .locator(CARD)
+            .evaluateAll((els) =>
+              els.every(
+                (el) =>
+                  getComputedStyle(el).opacity === "1" &&
+                  el.getAnimations().every((a) => a.playState === "finished"),
+              ),
+            ),
+        )
+        .toBe(true);
+
     test("production route: no My Courses section", async ({ page }) => {
       await open(page, `${prefix}/dashboard`, 1440);
       await expect(page.locator(`${SECTION}, ${CARD}`)).toHaveCount(0);
@@ -1151,14 +1171,7 @@ for (const { prefix, dir, copy } of LOCALES) {
       for (const courses of ["sample", "loading", "unavailable"]) {
         for (const width of [1440, 390]) {
           await open(page, fixture(courses), width);
-          // CourseCard fades in (`@starting-style`, staggered); axe must measure the settled colours.
-          await expect
-            .poll(() =>
-              page
-                .locator(CARD)
-                .evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === "1")),
-            )
-            .toBe(true);
+          await introSettled(page);
           const results = await new AxeBuilder({ page })
             .include(SECTION)
             .withTags(WCAG_TAGS)
@@ -1166,6 +1179,45 @@ for (const { prefix, dir, copy } of LOCALES) {
           expect(results.violations.map((v) => v.id)).toEqual([]);
         }
       }
+    });
+
+    test("accent tones from the data source: Sky, Info Blue, Success Green, Cobalt", async ({
+      page,
+    }) => {
+      await open(page, fixture("sample"), 1440);
+      await introSettled(page);
+      const tones = await page.locator(CARD).evaluateAll((els) =>
+        els.map((el) => ({
+          tone: el.getAttribute("data-tone"),
+          chip: getComputedStyle(el.querySelector("[data-cc-code]") as Element).color,
+          fill: getComputedStyle(el.querySelector("[data-progress-fill]") as Element)
+            .backgroundImage,
+        })),
+      );
+      expect(tones.map((t) => t.tone)).toEqual(["sky", "info", "success", "cobalt"]);
+      expect(new Set(tones.slice(0, 3).map((t) => t.chip)).size).toBe(3);
+      expect(tones[3]?.fill).toContain("gradient");
+      expect(await page.locator(`${CARD}[data-interactive='true']`).count()).toBe(0);
+    });
+
+    test("reduced motion: no stagger delay or movement; cards settle fully visible", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await open(page, fixture("sample"), 1440);
+      await introSettled(page);
+      const motion = await page.locator(CARD).evaluateAll((els) =>
+        els.map((el) => ({
+          distance: getComputedStyle(el).getPropertyValue("--motion-distance").trim(),
+          transform: getComputedStyle(el).transform,
+        })),
+      );
+      motion.forEach((m) => {
+        expect(m.distance).toBe("0");
+        expect(m.transform).toBe("none");
+      });
+      const results = await new AxeBuilder({ page }).include(SECTION).withTags(WCAG_TAGS).analyze();
+      expect(results.violations.map((v) => v.id)).toEqual([]);
     });
   });
 }

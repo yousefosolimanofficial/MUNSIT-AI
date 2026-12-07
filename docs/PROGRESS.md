@@ -445,6 +445,12 @@ sits after Progress Summary and before Chart + Attention (Figma `2211:74`), with
 grid. It renders only when a state is given, so production shows no courses. Cards are
 non-interactive and every "Open course" action stays unavailable. Not merged.
 
+PR #117 review corrections (2026-12-07): an optional caller-chosen CourseCard accent `tone` (`sky`
+default, `info`, `success`, `cobalt`; existing tokens only, never derived from the course); at most
+four courses, in source order; Arabic lecture-count plurals in `myCourses.lectures` (ICU, formatted
+by the section); and a deterministic e2e readiness check plus a reduced-motion test. The Cobalt tone
+values come from the Figma render; Figma was not reachable to re-verify the instance properties.
+
 **M-02 merged** (PR #116, `dcbe1bf`; post-merge CI run 47718225958 green): Recent Lectures,
 **DELIVERED / REVIEWED / INTEGRATED / UI-COMPLETE, NOT DATA-INTEGRATED**. Known CI flake (not
 fixed here): the BFF auth "Forgot with an unknown email" cookie comparison includes Expires. It is

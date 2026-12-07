@@ -76,6 +76,7 @@
   },
   "myCourses": {
     "title": "My courses",
-    "open": "Open course"
+    "open": "Open course",
+    "lectures": "{count, plural, one {{count} lecture} other {{count} lectures}}"
   }
 }

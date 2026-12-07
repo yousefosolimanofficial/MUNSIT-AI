@@ -2,7 +2,7 @@ import { ErrorCard } from "@/shared/patterns/ErrorCard";
 import { Skeleton, SkeletonRegion } from "@/shared/patterns/Skeleton";
 import { Card } from "@/shared/ui/Card";
 
-import type { MyCoursesState } from "../model/my-courses";
+import { MAX_MY_COURSES, type MyCoursesState } from "../model/my-courses";
 import { CourseCard } from "./CourseCard";
 
 /*
@@ -14,7 +14,8 @@ import { CourseCard } from "./CourseCard";
  * - Section header "مقرراتي" `Dashboard/Title M`, gap 14 to the grid (as the other sections).
  * - Grid (Figma "Course Cards"): Desktop 4 columns gap 20; Tablet (`rail:`) 2 columns gap 20;
  *   Mobile 1 column gap 12. Cells align to the start so each card keeps its content height.
- *   Courses in the data source's order.
+ *   At most `MAX_MY_COURSES` (4) courses: the first four in the data source's order, never sorted.
+ * - Lecture counts are formatted here with `copy.lectures` (locale plural rules), not in the card.
  * - Figma defines no loading, empty or error frame: loading shows four card-sized skeletons, busy
  *   and labelled by the title; unavailable shows the D1-4 ErrorCard `section` layout in a surface
  *   Card. A ready state with no courses renders nothing (no empty design; never fabricated).
@@ -25,10 +26,17 @@ export interface MyCoursesSectionCopy {
   title: string;
   open: string;
   unavailable: string;
+  /** Formats a lecture count with the locale's plural rules, e.g. 3 → "3 محاضرات". */
+  lectures: (count: number) => string;
 }
 
 const GRID =
   "grid grid-cols-1 items-start gap-[12px] rail:grid-cols-2 rail:gap-[20px] xl:grid-cols-4";
+
+/** A confirmed, non-negative whole number of lectures; anything else hides the label. */
+function isCount(value: number | undefined): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
 
 export function MyCoursesSection({
   state,
@@ -75,7 +83,7 @@ export function MyCoursesSection({
         </Card>
       ) : (
         <ul className={GRID}>
-          {state.items.map((course, index) => (
+          {state.items.slice(0, MAX_MY_COURSES).map((course, index) => (
             <li key={course.id} className="min-w-0">
               <CourseCard
                 copy={{ actionLabel: copy.open }}
@@ -83,9 +91,10 @@ export function MyCoursesSection({
                 name={course.name}
                 icon={course.icon}
                 index={index}
-                {...(course.lecturesLabel !== undefined
-                  ? { lecturesLabel: course.lecturesLabel }
+                {...(isCount(course.lectureCount)
+                  ? { lecturesLabel: copy.lectures(course.lectureCount) }
                   : {})}
+                {...(course.tone !== undefined ? { tone: course.tone } : {})}
                 {...(course.progress !== undefined ? { progress: course.progress } : {})}
               />
             </li>

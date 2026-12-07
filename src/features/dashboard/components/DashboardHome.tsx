@@ -193,6 +193,7 @@ export async function DashboardHome({
             title: t("myCourses.title"),
             open: t("myCourses.open"),
             unavailable: t("unavailableNotice"),
+            lectures: (count) => t("myCourses.lectures", { count }),
           }}
         />
       ) : null}
