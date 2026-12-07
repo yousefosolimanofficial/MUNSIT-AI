@@ -439,6 +439,25 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
+**2026-12-08: Phase 21 PR A, Authentication v2 contract alignment** (branch
+`phase/21-auth-v2-alignment`, draft PR, development-only, mock-tested). Backend API Reference v2
+(2026-12-07) is recorded as **DOCUMENTED / NOT SOURCE-VERIFIED / NOT LIVE-TESTED**
+([notes](api/backend/v2-2026-12-07/CONTRACT.md)).
+
+- Recognises the v2 codes `INVALID_OTP`, `OTP_COOLDOWN`, `EMAIL_EXISTS`, `INVALID_CREDENTIALS` and
+  `INVALID_CURRENT_PASSWORD`, with the previous status-based mappings kept.
+- Register 409 `EMAIL_EXISTS` → `email-exists`.
+- Logout sends the refresh token server-to-server.
+- Refresh concurrency is assessed in [ADR-006](decisions/ADR-006-refresh-concurrency.md), proposed
+  and not implemented.
+
+B-3, B-4, B-9 and A2 are **not** resolved. `AUTHENTICATION_AVAILABLE = false`. Phase 21 stays IN
+PROGRESS.
+
+**Phase 09 status (owner, 2026-12-08):** **UI-INTEGRATED / FULL MOCK QA COMPLETE. NOT
+BACKEND-INTEGRATED. NOT PRODUCTION-READY.** PR #118 merged as `9d57637` (post-merge CI 47930150634).
+Phase 09 stays IN PROGRESS; the Dashboard backend contracts stay open.
+
 **2026-12-07: Full Dashboard Integration QA** (branch `phase/09-dashboard-qa`). All approved sections
 rendered together on the development fixture page: Hero Row (D1), Continue Learning (M-01), Recent
 Lectures (M-02), Progress Summary (D3), My Courses (M-03), Chart + Attention (D6), Activity + Goals

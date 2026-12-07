@@ -380,6 +380,9 @@ describe("POST /api/auth/verify-email (A1)", () => {
       new BackendError("rate-limited", 429, "OTP_ATTEMPTS_EXCEEDED"),
       "rate-limited",
     ],
+    // Backend v2 documented codes (NOT live-tested)
+    ["v2 400 INVALID_OTP", new BackendError("bad-request", 400, "INVALID_OTP"), "otp-invalid"],
+    ["v2 429 OTP_COOLDOWN", new BackendError("rate-limited", 429, "OTP_COOLDOWN"), "rate-limited"],
   ] as const)("%s → rejected / %s; the context is kept", async (_name, error, reason) => {
     const client = fakeClient({ verifyEmail: vi.fn(() => Promise.reject(error)) });
     const cookies = withContext();
@@ -505,7 +508,9 @@ describe("POST /api/auth/register", () => {
 
   it.each([
     [new BackendError("bad-request", 400, "BAD_REQUEST"), "rejected", "email-exists"],
-    [new BackendError("conflict", 409, "CONFLICT"), "rejected", "email-unverified"],
+    [new BackendError("conflict", 409, "CONFLICT"), "rejected", "email-exists"],
+    // Backend v2: 409 EMAIL_EXISTS means any existing account (verified or not).
+    [new BackendError("conflict", 409, "EMAIL_EXISTS"), "rejected", "email-exists"],
     [new BackendError("validation", 422, "VALIDATION_ERROR"), "rejected", "invalid-input"],
     [new BackendError("rate-limited", 429, "RATE_LIMIT_EXCEEDED"), "rejected", "rate-limited"],
     [new BackendError("server", 500, "INTERNAL_SERVER_ERROR"), "unavailable", "unavailable"],
@@ -516,13 +521,55 @@ describe("POST /api/auth/register", () => {
   });
 });
 
+describe("POST /api/auth/register: duplicate-account privacy", () => {
+  const BODY = { name: "Fixture User", email: USER.email, password: "Fixture1a" };
+  it("v2 409 EMAIL_EXISTS, v1 400 and v1 bare 409 give byte-identical public responses", async () => {
+    const results: { status: number; body: string; cookies: number }[] = [];
+    for (const error of [
+      new BackendError("conflict", 409, "EMAIL_EXISTS"),
+      new BackendError("bad-request", 400, "BAD_REQUEST"),
+      new BackendError("conflict", 409, "CONFLICT"),
+      new BackendError("conflict", 409, null),
+    ]) {
+      const cookies = jar();
+      const client = fakeClient({ register: vi.fn(() => Promise.reject(error)) });
+      const response = await handleRegister(
+        post("/api/auth/register", BODY),
+        deps(client, cookies),
+      );
+      results.push({
+        status: response.status,
+        body: await response.text(),
+        cookies: cookies.writes.length,
+      });
+    }
+    expect(new Set(results.map((r) => JSON.stringify(r))).size).toBe(1);
+    expect(results[0]?.body).not.toContain("unverified");
+  });
+
+  it("validation and rate limits stay distinguishable from a duplicate account", async () => {
+    const bodyFor = async (error: BackendError) => {
+      const client = fakeClient({ register: vi.fn(() => Promise.reject(error)) });
+      return (await handleRegister(post("/api/auth/register", BODY), deps(client))).text();
+    };
+    const duplicate = await bodyFor(new BackendError("conflict", 409, "EMAIL_EXISTS"));
+    expect(await bodyFor(new BackendError("validation", 422, "VALIDATION_ERROR"))).not.toBe(
+      duplicate,
+    );
+    expect(await bodyFor(new BackendError("rate-limited", 429, "RATE_LIMIT_EXCEEDED"))).not.toBe(
+      duplicate,
+    );
+  });
+});
+
 describe("POST /api/auth/logout", () => {
   it("revokes the access token and clears the cookie with the same attributes", async () => {
     const client = fakeClient();
     const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
     const response = await handleLogout(post("/api/auth/logout", {}), deps(client, cookies));
     expect(await response.json()).toEqual({ ok: true });
-    expect(client.logout).toHaveBeenCalledWith(TOKEN.access_token);
+    // Backend v2 (B-3, documented): the refresh token is sent server-to-server for revocation.
+    expect(client.logout).toHaveBeenCalledWith(TOKEN.access_token, TOKEN.refresh_token);
     expect(cookies.writes.at(-1)).toEqual({
       name: SESSION_COOKIE,
       value: "",
@@ -537,6 +584,42 @@ describe("POST /api/auth/logout", () => {
     const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
     await handleLogout(post("/api/auth/logout", {}), deps(client, cookies));
     expect(cookies.store.get(SESSION_COOKIE)).toBe("");
+  });
+
+  it("never returns a token to the browser and logs nothing, whatever the backend says", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      for (const logout of [
+        vi.fn(() => Promise.resolve({ message: "m" })),
+        vi.fn(() => Promise.reject(new BackendError("unauthorized", 401, "UNAUTHORIZED"))),
+        vi.fn(() => Promise.reject(new BackendError("server", 500))),
+      ]) {
+        const cookies = jar(sealed(createSession(TOKEN, USER, NOW)));
+        const response = await handleLogout(
+          post("/api/auth/logout", {}),
+          deps(fakeClient({ logout }), cookies),
+        );
+        const text = await response.text();
+        expect(text).toBe(JSON.stringify({ ok: true }));
+        expect(text).not.toContain(TOKEN.refresh_token);
+        expect(response.headers.get("location")).toBeNull();
+        expect(cookies.store.get(SESSION_COOKIE)).toBe("");
+      }
+      expect([...log.mock.calls, ...warn.mock.calls, ...err.mock.calls]).toEqual([]);
+    } finally {
+      log.mockRestore();
+      warn.mockRestore();
+      err.mockRestore();
+    }
+  });
+
+  it("without a session: no backend call, cookie cleared, same response", async () => {
+    const client = fakeClient();
+    const response = await handleLogout(post("/api/auth/logout", {}), deps(client, jar()));
+    expect(await response.json()).toEqual({ ok: true });
+    expect(client.logout).not.toHaveBeenCalled();
   });
 
   it("is protected against cross-site logout", async () => {
@@ -623,6 +706,38 @@ describe("GET /api/auth/session", () => {
     const next = opened(cookies.store.get(SESSION_COOKIE));
     expect(next.accessToken).toBe("fixture.access.2");
     expect(next.expiresAt).toBe(session.expiresAt);
+  });
+
+  it("documents the strict-rotation risk (ADR-006): two parallel refreshes with one token sign the second out", async () => {
+    // Mock of the Backend v2 documented policy: a refresh token works once (rotation, no grace).
+    // NOT a production claim: the backend reuse policy is unconfirmed (BACKEND-HANDOFF Q-3).
+    const used = new Set<string>();
+    const refresh = vi.fn((token: string) => {
+      if (used.has(token)) {
+        return Promise.reject(new BackendError("unauthorized", 401, "UNAUTHORIZED"));
+      }
+      used.add(token);
+      return Promise.resolve({
+        ...TOKEN,
+        access_token: "fixture.access.2",
+        refresh_token: "fixture.refresh.2",
+      });
+    });
+    const session = createSession(TOKEN, USER, NOW);
+    const later = session.accessExpiresAt - 10_000;
+    // Two requests from the same browser carry the same cookie before either response lands.
+    const first = jar(sealed(session));
+    const second = jar(sealed(session));
+    const client = fakeClient({ refresh });
+    const [a, b] = await Promise.all([
+      handleSession(get(), deps(client, first, later)),
+      handleSession(get(), deps(client, second, later)),
+    ]);
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect((await a.json()).authenticated).toBe(true);
+    expect((await b.json()).authenticated).toBe(false);
+    // The losing response clears the cookie: if it lands last, the browser is signed out.
+    expect(second.store.get(SESSION_COOKIE)).toBe("");
   });
 
   it("refresh rejected (401) → session cleared", async () => {
@@ -811,6 +926,8 @@ describe("POST /api/auth/reset-password (A3)", () => {
     for (const error of [
       new BackendError("bad-request", 400, "BAD_REQUEST"),
       new BackendError("not-found", 404, "NOT_FOUND"),
+      // Backend v2 answers an unknown email and a wrong or expired code with 400 INVALID_OTP.
+      new BackendError("bad-request", 400, "INVALID_OTP"),
     ]) {
       const cookies = withContext();
       const client = fakeClient({ resetPassword: vi.fn(() => Promise.reject(error)) });
@@ -825,10 +942,17 @@ describe("POST /api/auth/reset-password (A3)", () => {
       reason: "otp-rejected",
     });
     expect(bodies[1]).toBe(bodies[0]);
+    expect(bodies[2]).toBe(bodies[0]);
   });
 
   it.each([
     ["429 (attempt limit)", new BackendError("rate-limited", 429), "rate-limited", "rate-limited"],
+    [
+      "v2 429 OTP_ATTEMPTS_EXCEEDED",
+      new BackendError("rate-limited", 429, "OTP_ATTEMPTS_EXCEEDED"),
+      "rate-limited",
+      "rate-limited",
+    ],
     [
       "422 (password policy)",
       new BackendError("validation", 422),

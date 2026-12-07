@@ -162,6 +162,32 @@ describe("createBackendClient · requests", () => {
     expect(call(fetchMock, 1).headers.Authorization).toBe("Bearer fixture.access.jwt");
   });
 
+  it("logout with a refresh token: Bearer access token and JSON { refresh_token } (Backend v2)", async () => {
+    const { client, fetchMock } = clientWith(() => reply(200, MESSAGE));
+    await client.logout("fixture.access.jwt", "fixture.refresh.jwt");
+    expect(call(fetchMock).url).toBe(`${AUTH}/logout`);
+    expect(call(fetchMock).init.method).toBe("POST");
+    expect(call(fetchMock).headers.Authorization).toBe("Bearer fixture.access.jwt");
+    expect(call(fetchMock).headers["Content-Type"]).toBe("application/json");
+    expect(JSON.parse(String(call(fetchMock).init.body))).toEqual({
+      refresh_token: "fixture.refresh.jwt",
+    });
+    expect(call(fetchMock).url).not.toContain("refresh.jwt");
+  });
+
+  it("a v2 error code is recognised; an unknown code becomes null (status still decides)", async () => {
+    const { client } = clientWith(() =>
+      reply(400, { success: false, error_code: "INVALID_OTP", message: "Arabic text ignored" }),
+    );
+    const err = await failure(client.verifyEmail({ email: "a@b.test", otp: "123456" }));
+    expect([err.kind, err.status, err.code]).toEqual(["bad-request", 400, "INVALID_OTP"]);
+    const { client: other } = clientWith(() =>
+      reply(429, { success: false, error_code: "SOMETHING_NEW", message: "m" }),
+    );
+    const err2 = await failure(other.resendVerification({ email: "a@b.test" }));
+    expect([err2.kind, err2.code]).toEqual(["rate-limited", null]);
+  });
+
   it("me: a user without is_verified or role fails closed", async () => {
     const { client } = clientWith(() => reply(200, { id: 1, full_name: "a", email: "a@b.test" }));
     expect((await failure(client.me("t"))).kind).toBe("unexpected");

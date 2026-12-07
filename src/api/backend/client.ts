@@ -86,8 +86,12 @@ export interface BackendClient {
   resendVerification(body: BackendEmailRequest): Promise<BackendMessageResponse>;
   login(form: BackendLoginForm): Promise<BackendToken>;
   refresh(refreshToken: string): Promise<BackendToken>;
-  /** Revokes the given ACCESS token only (the backend does not revoke the refresh token). */
-  logout(accessToken: string): Promise<BackendMessageResponse>;
+  /**
+   * Ends the backend session. Sends the access token as Bearer and, when given, the refresh token
+   * in the JSON body (`{ refresh_token }`; Backend v2 documents that both are revoked; NOT
+   * live-tested). Server-side only: the refresh token never reaches the browser.
+   */
+  logout(accessToken: string, refreshToken?: string): Promise<BackendMessageResponse>;
   me(accessToken: string): Promise<BackendUserResponse>;
   updateMe(accessToken: string, body: BackendUpdateProfileRequest): Promise<BackendUserResponse>;
   forgotPassword(body: BackendEmailRequest): Promise<BackendMessageResponse>;
@@ -255,8 +259,18 @@ export function createBackendClient(config: BackendClientConfig): BackendClient 
       ),
     refresh: (refreshToken) =>
       request(PATHS.refresh, json({ refresh_token: refreshToken }), isToken),
-    logout: (accessToken) =>
-      request(PATHS.logout, { method: "POST", headers: bearer(accessToken) }, isMessage),
+    logout: (accessToken, refreshToken) =>
+      request(
+        PATHS.logout,
+        refreshToken
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json", ...bearer(accessToken) },
+              body: JSON.stringify({ refresh_token: refreshToken }),
+            }
+          : { method: "POST", headers: bearer(accessToken) },
+        isMessage,
+      ),
     me: (accessToken) => request(PATHS.me, { method: "GET", headers: bearer(accessToken) }, isUser),
     updateMe: (accessToken, b) => {
       // Send only the fields that are set; the backend treats an absent field as "unchanged".

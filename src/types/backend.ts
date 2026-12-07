@@ -116,6 +116,14 @@ export const BACKEND_ERROR_CODES = [
   "OTP_EXPIRED",
   "OTP_NOT_REQUESTED",
   "OTP_ATTEMPTS_EXCEEDED",
+  // Backend v2 documented codes (MUNSIT_API_Reference_v2, 2026-12-07): DOCUMENTED / NOT
+  // SOURCE-VERIFIED / NOT LIVE-TESTED. Recognised only when a response carries them; callers keep
+  // the status-based fallbacks above.
+  "INVALID_OTP",
+  "OTP_COOLDOWN",
+  "EMAIL_EXISTS",
+  "INVALID_CREDENTIALS",
+  "INVALID_CURRENT_PASSWORD",
 ] as const;
 export type BackendErrorCode = (typeof BACKEND_ERROR_CODES)[number];
 
