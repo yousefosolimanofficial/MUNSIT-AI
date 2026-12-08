@@ -1,4 +1,9 @@
-import type { AuthFailure, AuthResult, VerifyEmailOutcome } from "@/types/auth";
+import type {
+  AuthFailure,
+  AuthResult,
+  ResendVerificationOutcome,
+  VerifyEmailOutcome,
+} from "@/types/auth";
 
 import { placeholderAuthAdapter, type AuthAdapter } from "./auth";
 
@@ -71,6 +76,37 @@ export async function verifyEmail(
     });
     if (![200, 400].includes(response.status)) return "unavailable";
     return toVerifyOutcome(await response.json());
+  } catch {
+    return "unavailable";
+  }
+}
+
+/**
+ * Requests a new verification code (Phase 21 A2): same-origin JSON POST `{}` to
+ * `/api/auth/resend-verification`. The email stays in the `HttpOnly` verification-context cookie;
+ * the browser never sends one. Fails closed: anything unrecognised gives `unavailable`. Never
+ * throws.
+ */
+export async function resendVerification(
+  doFetch: typeof fetch = (...a) => fetch(...a),
+): Promise<ResendVerificationOutcome> {
+  try {
+    const response = await doFetch("/api/auth/resend-verification", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      body: "{}",
+    });
+    if (response.status !== 200) return "unavailable";
+    const body: unknown = await response.json();
+    if (typeof body !== "object" || body === null) return "unavailable";
+    const { ok, reason } = body as { ok?: unknown; reason?: unknown };
+    if (ok === true) return "resent";
+    if (reason === "rate-limited") return "rate-limited";
+    if (reason === "no-context") return "no-context";
+    return "unavailable";
   } catch {
     return "unavailable";
   }

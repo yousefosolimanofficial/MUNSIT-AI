@@ -439,6 +439,23 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
+**2026-12-08: Phase 21 A2, Resend Verification** (branch `phase/21-a2-resend-verification`, draft
+PR, development-only, mock-tested). `POST /api/auth/resend-verification` uses only the email in the
+sealed verification-context cookie, never one from the request. The context is read, never rewritten
+or extended.
+
+- **Backend 200** (known or unknown account) → the neutral EV-15 result, with no delivery claim.
+- **Backend 429** (`OTP_COOLDOWN`, `RATE_LIMIT_EXCEEDED`) → the approved rate-limit message;
+  Retry-After and backend text are not forwarded.
+- **Anything else** → unavailable.
+- **UI:** the existing "Resend code" button sends one request at a time and keeps the typed code. No
+  countdown (D-A2-2). The "Use a different email" fallback stays unavailable (D-A2-3).
+- **Design gaps:** EV-16 and I-03 stay open (no final Figma verification).
+
+**Phase 21 status:** PR A (#119, `a1218d4`) is **UI/BFF CONTRACT-ALIGNED, MOCK-TESTED**; A2 is in
+review. Not live-tested, not production-ready. `AUTHENTICATION_AVAILABLE = false`. Open: B-1, B-2,
+B-3/B-4 (live), B-5, B-9, B-10, B-11, B-12 and ADR-006 (proposed).
+
 **2026-12-08: Phase 21 PR A, Authentication v2 contract alignment** (branch
 `phase/21-auth-v2-alignment`, draft PR, development-only, mock-tested). Backend API Reference v2
 (2026-12-07) is recorded as **DOCUMENTED / NOT SOURCE-VERIFIED / NOT LIVE-TESTED**

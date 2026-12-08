@@ -43,6 +43,17 @@ export type VerifyEmailOutcome =
   | "no-context"
   | "unavailable";
 
+/**
+ * Resend Verification (Phase 21 A2). `resent` means only that the request was accepted: it never
+ * claims delivery and never reveals whether an account exists (EV-15).
+ */
+export type ResendVerificationOutcome =
+  | "resent"
+  | "rate-limited"
+  /** No usable verification context: the page shows the fallback form. */
+  | "no-context"
+  | "unavailable";
+
 export type AuthResult =
   { readonly ok: true } | { readonly ok: false; readonly failure: AuthFailure };
 

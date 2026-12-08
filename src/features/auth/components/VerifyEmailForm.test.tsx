@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import arAuth from "@/i18n/messages/ar/authentication.json";
 import enAuth from "@/i18n/messages/en/authentication.json";
-import type { VerifyEmailOutcome } from "@/types/auth";
+import type { ResendVerificationOutcome, VerifyEmailOutcome } from "@/types/auth";
 
 import { splitEmailTemplate } from "../model/verify-code";
 import { AuthCodeInput } from "./AuthCodeInput";
@@ -66,8 +66,10 @@ function renderForm({
   copy = AR,
   locale = "ar",
   onVerify,
+  onResend,
 }: {
   onVerify?: (otp: string) => Promise<VerifyEmailOutcome>;
+  onResend?: () => Promise<ResendVerificationOutcome>;
   maskedEmail?: string | null;
   codeLength?: number;
   preview?: VerifyEmailPreview;
@@ -84,6 +86,7 @@ function renderForm({
           codeLength={codeLength}
           preview={preview}
           onVerify={onVerify}
+          onResend={onResend}
         />
       </div>
     </NextIntlClientProvider>,
@@ -232,6 +235,82 @@ describe("VerifyEmailForm: code view", () => {
     const { view, user } = renderForm();
     expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
     await user.click(screen.getByRole("button", { name: AR.resend }));
+    expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
+  });
+});
+
+describe("VerifyEmailForm: resend through the development BFF (A2)", () => {
+  const deferred = () => {
+    let resolve: (value: ResendVerificationOutcome) => void = () => undefined;
+    const promise = new Promise<ResendVerificationOutcome>((r) => {
+      resolve = r;
+    });
+    return { promise, resolve };
+  };
+
+  it("one request at a time; the typed code is kept; the neutral result is announced", async () => {
+    const pending = deferred();
+    const onResend = vi.fn(() => pending.promise);
+    const { user, boxes } = renderForm({ onResend });
+    await user.paste("12");
+    const resend = screen.getByRole("button", { name: AR.resend });
+    await user.click(resend);
+    await user.click(resend);
+    await user.click(resend);
+    expect(onResend).toHaveBeenCalledTimes(1);
+    expect(resend.getAttribute("aria-busy")).toBe("true");
+    expect(document.activeElement).toBe(resend);
+    pending.resolve("resent");
+    expect((await screen.findByRole("status")).textContent).toBe(AR.resendResult);
+    expect(values(boxes()).join("")).toBe("12");
+    expect(resend.getAttribute("aria-busy")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it.each([
+    ["rate-limited", () => AR.rateLimited],
+    ["unavailable", () => AR.unavailable],
+  ] as const)(
+    "%s → the approved banner only, no countdown, no result claim",
+    async (outcome, text) => {
+      const { user } = renderForm({ onResend: () => Promise.resolve(outcome) });
+      await user.click(screen.getByRole("button", { name: AR.resend }));
+      expect((await screen.findByRole("alert")).textContent).toContain(text());
+      expect(screen.queryByText(AR.resendResult)).toBeNull();
+      expect(document.body.textContent).not.toMatch(/\d+\s*(s|sec|ثانية)/);
+    },
+  );
+
+  it("a rejected promise ends in 'unavailable'", async () => {
+    const { user } = renderForm({ onResend: () => Promise.reject(new Error("boom")) });
+    await user.click(screen.getByRole("button", { name: AR.resend }));
+    expect((await screen.findByRole("alert")).textContent).toContain(AR.unavailable);
+  });
+
+  it("no context → the fallback form, whose resend stays unavailable without a request", async () => {
+    const onResend = vi.fn(() => Promise.resolve<ResendVerificationOutcome>("no-context"));
+    const { user } = renderForm({ onResend });
+    await user.click(screen.getByRole("button", { name: AR.resend }));
+    expect(await screen.findByText(AR.fallback)).toBeTruthy();
+    onResend.mockClear();
+    const fallbackResend = screen.queryByRole("button", { name: AR.resend });
+    if (fallbackResend) await user.click(fallbackResend);
+    expect(onResend).not.toHaveBeenCalled();
+  });
+
+  it("keyboard: Enter on Resend sends one request", async () => {
+    const onResend = vi.fn(() => Promise.resolve<ResendVerificationOutcome>("resent"));
+    const { user } = renderForm({ onResend });
+    screen.getByRole("button", { name: AR.resend }).focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("status")).toBeTruthy();
+    expect(onResend).toHaveBeenCalledTimes(1);
+  });
+
+  it("axe: the resent result", async () => {
+    const { view, user } = renderForm({ onResend: () => Promise.resolve("resent") });
+    await user.click(screen.getByRole("button", { name: AR.resend }));
+    await screen.findByRole("status");
     expect((await axe(view.container, AXE_OPTIONS)).violations).toEqual([]);
   });
 });

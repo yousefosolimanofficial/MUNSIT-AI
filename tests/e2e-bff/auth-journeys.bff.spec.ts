@@ -8,6 +8,7 @@ import {
   controlMock,
   enterCode,
   expectNoSecretsInUrls,
+  mockResendEmails,
   mockStats,
   recordUrls,
   resetMock,
@@ -125,6 +126,65 @@ test("verification attempt exhaustion → rate-limit message; the correct code n
   await page.getByRole("button", { name: enAuth.verify.submit }).click();
   await expect(page.getByText(enAuth.errors.rateLimited)).toBeVisible();
   await expect(page.getByRole("heading", { name: enAuth.verify.success.heading })).toHaveCount(0);
+});
+
+test("Resend code (A2): one request, the context email only, neutral result, code kept, context unchanged", async ({
+  page,
+}) => {
+  await signIn(page, "pending@example.test");
+  await page.getByRole("link", { name: enAuth.login.verifyEmail }).click();
+  await page.waitForURL((url) => url.pathname === "/en/verify-email");
+  const contextBefore = (await page.context().cookies()).find((c) => c.name.includes("verify"));
+  expect(contextBefore).toBeDefined();
+
+  await page.locator("[data-auth-code-box]").first().click();
+  await page.keyboard.type("12");
+  const responses: string[] = [];
+  page.on("response", async (r) => {
+    if (r.url().endsWith("/api/auth/resend-verification")) responses.push(await r.text());
+  });
+  const resend = page.getByRole("button", { name: enAuth.verify.resend });
+  await resend.dblclick();
+  await expect(page.locator("[data-verify-resend-result]")).toHaveText(enAuth.verify.resendResult);
+
+  expect((await mockStats()).resend).toBe(1);
+  expect(await mockResendEmails()).toEqual(["pending@example.test"]);
+  // The browser sees no email, code or backend message.
+  expect(responses).toEqual([JSON.stringify({ ok: true })]);
+  // The typed digits are kept; the context cookie is identical (not rewritten or extended).
+  const typed = await page
+    .locator("[data-auth-code-box]")
+    .evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value).join(""));
+  expect(typed).toBe("12");
+  const contextAfter = (await page.context().cookies()).find((c) => c.name === contextBefore?.name);
+  expect(contextAfter?.value).toBe(contextBefore?.value);
+  expect(contextAfter?.expires).toBe(contextBefore?.expires);
+
+  // The code still verifies afterwards (the flow is unchanged).
+  await page.locator("[data-auth-code-box]").nth(1).focus();
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("Backspace");
+  await enterCode(page, "123456");
+  await page.getByRole("button", { name: enAuth.verify.submit }).click();
+  await expect(page.getByRole("heading", { name: enAuth.verify.success.heading })).toBeVisible();
+});
+
+test("Resend code (A2): cooldown and rate limit → the approved rate-limit message; outage → unavailable", async ({
+  page,
+}) => {
+  await signIn(page, "pending@example.test");
+  await page.getByRole("link", { name: enAuth.login.verifyEmail }).click();
+  await page.waitForURL((url) => url.pathname === "/en/verify-email");
+  const resend = page.getByRole("button", { name: enAuth.verify.resend });
+  for (const mode of ["cooldown", "limited"] as const) {
+    await controlMock({ resend: mode });
+    await resend.click();
+    await expect(page.getByText(enAuth.errors.rateLimited)).toBeVisible();
+    await expect(page.getByText(enAuth.verify.resendResult)).toHaveCount(0);
+  }
+  await controlMock({ resend: "fail" });
+  await resend.click();
+  await expect(page.getByText(enAuth.errors.unavailable.verify)).toBeVisible();
 });
 
 test("wrong credentials → the error message, no cookie, still on Login", async ({ page }) => {

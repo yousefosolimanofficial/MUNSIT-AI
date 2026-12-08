@@ -19,6 +19,8 @@
 // - `POST /__control` `{ down?, expiresIn?, refresh? }`: `down` drops every contract request
 //   (outage), `expiresIn` sets the access-token lifetime in seconds, `refresh: "reject"` makes
 //   refresh answer 401;
+// - `POST /__control` `{ resend }`: "accept" (200 for any email, as Backend v2 documents),
+//   "cooldown" (429 OTP_COOLDOWN with Retry-After), "limited" (429 RATE_LIMIT_EXCEEDED), "fail" (500);
 // - `GET /__stats` returns call counters.
 import { createServer } from "node:http";
 
@@ -44,8 +46,19 @@ function reset() {
       ],
     ]),
     wrongCodes: new Map(),
-    control: { down: false, expiresIn: 1800, refresh: "accept" },
-    stats: { login: 0, me: 0, refresh: 0, logout: 0, register: 0, verify: 0, forgot: 0, reset: 0 },
+    control: { down: false, expiresIn: 1800, refresh: "accept", resend: "accept" },
+    stats: {
+      login: 0,
+      me: 0,
+      refresh: 0,
+      logout: 0,
+      register: 0,
+      verify: 0,
+      resend: 0,
+      forgot: 0,
+      reset: 0,
+    },
+    resendEmails: [],
   };
 }
 reset();
@@ -109,6 +122,7 @@ function handle(req, raw, res) {
     return send(res, 200, state.control);
   }
   if (route === "GET /__stats") return send(res, 200, state.stats);
+  if (route === "GET /__resend-emails") return send(res, 200, state.resendEmails);
 
   if (state.control.down) {
     res.destroy();
@@ -149,6 +163,22 @@ function handle(req, raw, res) {
       if (otp === "999999") return fail(res, 400, "OTP_EXPIRED");
       state.wrongCodes.set(email, wrong + 1);
       return fail(res, 400, "BAD_REQUEST");
+    }
+    case "POST /api/v1/auth/resend-verification": {
+      // Backend v2 (documented, not live-tested): 200 for any email; 429 with Retry-After.
+      state.stats.resend += 1;
+      const { email } = parseJson(raw);
+      state.resendEmails.push(String(email ?? ""));
+      if (state.control.resend === "cooldown") {
+        res.setHeader("Retry-After", "60");
+        return fail(res, 429, "OTP_COOLDOWN");
+      }
+      if (state.control.resend === "limited") {
+        res.setHeader("Retry-After", "60");
+        return fail(res, 429, "RATE_LIMIT_EXCEEDED");
+      }
+      if (state.control.resend === "fail") return fail(res, 500, "INTERNAL_ERROR");
+      return send(res, 200, { message: "If the account exists, a code was sent (mock 654321)" });
     }
     case "POST /api/v1/auth/login": {
       state.stats.login += 1;

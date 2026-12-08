@@ -20,6 +20,7 @@ export async function controlMock(control: {
   down?: boolean;
   expiresIn?: number;
   refresh?: "accept" | "reject";
+  resend?: "accept" | "cooldown" | "limited" | "fail";
 }) {
   const response = await fetch(`${MOCK}/__control`, {
     method: "POST",
@@ -35,12 +36,18 @@ export interface MockStats {
   readonly logout: number;
   readonly register: number;
   readonly verify: number;
+  readonly resend: number;
   readonly forgot: number;
   readonly reset: number;
 }
 
 export async function mockStats(): Promise<MockStats> {
   return (await (await fetch(`${MOCK}/__stats`)).json()) as MockStats;
+}
+
+/** Emails the mock received on resend-verification (test control, never a contract route). */
+export async function mockResendEmails(): Promise<string[]> {
+  return (await (await fetch(`${MOCK}/__resend-emails`)).json()) as string[];
 }
 
 export const accountMenu = (page: Page) => page.getByRole("button", { name: "Account menu" });
