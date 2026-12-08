@@ -275,6 +275,41 @@ function otpRejection(error: BackendError): BffReason | null {
 }
 
 /**
+ * `POST /api/auth/resend-verification` (Phase 21 A2; Backend v2, DOCUMENTED / NOT LIVE-TESTED).
+ *
+ * The resend target is ONLY the email in the sealed verification-context cookie. Any email in the
+ * request body is ignored. The context is read, never rewritten or extended (D-A2-4). Public
+ * outcomes:
+ * - backend 200 (known or unknown account) → `{ ok: true }`, which the UI shows as the neutral
+ *   EV-15 copy (no delivery claim);
+ * - backend 429 (`OTP_COOLDOWN`, `RATE_LIMIT_EXCEEDED`) → rate-limited; Retry-After and the backend
+ *   message are not forwarded;
+ * - anything else (400, 401, 5xx, network, unexpected body) → unavailable.
+ */
+export async function handleResendVerification(request: Request, deps: BffDeps): Promise<Response> {
+  if (!isSameOriginJsonPost(request, deps.publicOrigin)) {
+    return fail("rejected", "invalid-request", 403);
+  }
+  const body = await readJson(request);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return fail("rejected", "invalid-input", 400);
+  }
+  const now = (deps.now ?? Date.now)();
+  const context = readVerifyContext(deps.cookies, deps.verifyKey, now);
+  if (!context) return fail("rejected", "no-context");
+
+  try {
+    await deps.client.resendVerification({ email: context.email });
+    return respond({ ok: true } satisfies BffResult);
+  } catch (error) {
+    if (error instanceof BackendError && error.kind === "rate-limited") {
+      return fail("rejected", "rate-limited");
+    }
+    return fail("unavailable", "unavailable");
+  }
+}
+
+/**
  * `POST /api/auth/verify-email` `{ otp }` (Phase 21 A1; contract §7). The email comes only from the
  * sealed verification-context cookie, never from the request. 200 → the context is cleared and the
  * user signs in separately (EV-9: no session is created here). The session cookie is never touched.

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createBffAuthAdapter, getSessionView, signOut, verifyEmail } from "./bff";
+import {
+  createBffAuthAdapter,
+  getSessionView,
+  resendVerification,
+  signOut,
+  verifyEmail,
+} from "./bff";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -175,6 +181,42 @@ describe("getSessionView (browser, display only)", () => {
       response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
     );
     await expect(getSessionView(fetchMock as unknown as typeof fetch)).resolves.toBeNull();
+  });
+});
+
+describe("resendVerification (browser, Phase 21 A2)", () => {
+  const respond = (status: number, body: unknown) =>
+    vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status })));
+
+  it("POSTs {} same-origin with no-store; never sends an email", async () => {
+    const fetchMock = respond(200, { ok: true });
+    expect(await resendVerification(fetchMock as unknown as typeof fetch)).toBe("resent");
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/auth/resend-verification");
+    expect(init).toMatchObject({
+      method: "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      body: "{}",
+    });
+  });
+
+  it.each([
+    [200, { ok: false, failure: "rejected", reason: "rate-limited" }, "rate-limited"],
+    [200, { ok: false, failure: "rejected", reason: "no-context" }, "no-context"],
+    [200, { ok: false, failure: "unavailable", reason: "unavailable" }, "unavailable"],
+    [200, "nonsense", "unavailable"],
+    [404, { ok: true }, "unavailable"],
+    [403, { ok: false }, "unavailable"],
+  ] as const)("%i %j → %s", async (status, body, outcome) => {
+    expect(await resendVerification(respond(status, body) as unknown as typeof fetch)).toBe(
+      outcome,
+    );
+  });
+
+  it("a network error → unavailable (never throws)", async () => {
+    const fetchMock = vi.fn(() => Promise.reject(new TypeError("offline")));
+    expect(await resendVerification(fetchMock as unknown as typeof fetch)).toBe("unavailable");
   });
 });
 

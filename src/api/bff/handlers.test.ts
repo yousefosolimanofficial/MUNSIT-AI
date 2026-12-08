@@ -9,6 +9,7 @@ import {
   handleRegister,
   handleResetPassword,
   handleSession,
+  handleResendVerification,
   handleVerifyEmail,
   isSameOriginJsonPost,
   type BffDeps,
@@ -17,7 +18,12 @@ import {
 import { deriveSessionKey, seal, unseal } from "./seal";
 import { SESSION_COOKIE, createSession, type SessionData } from "./session";
 import { RESET_COOKIE, RESET_MAX_AGE_MS, deriveResetKey, writeResetContext } from "./reset-context";
-import { VERIFY_COOKIE, deriveVerifyKey, writeVerifyContext } from "./verify-context";
+import {
+  VERIFY_COOKIE,
+  VERIFY_MAX_AGE_MS,
+  deriveVerifyKey,
+  writeVerifyContext,
+} from "./verify-context";
 
 /*
  * BFF handlers with a contract-backed fake backend client (Auth v1, `abb0713`). No network, no
@@ -241,6 +247,117 @@ describe("POST /api/auth/login — email not verified (A1, EV-8)", () => {
     await handleLogin(post("/api/auth/login", LOGIN), deps(fakeClient(), cookies));
     expect(cookies.store.get(VERIFY_COOKIE)).toBe("");
     expect(cookies.writes.at(-1)?.options.maxAge).toBe(0);
+  });
+});
+
+describe("POST /api/auth/resend-verification (A2)", () => {
+  const withContext = (email = USER.email, createdAt = NOW) => {
+    const cookies = jar();
+    writeVerifyContext(cookies.jar, VERIFY_KEY, email, createdAt);
+    cookies.writes.length = 0;
+    return cookies;
+  };
+  const resend = (client: BackendClient, cookies = withContext(), now = NOW, body: unknown = {}) =>
+    handleResendVerification(
+      post("/api/auth/resend-verification", body),
+      deps(client, cookies, now),
+    );
+  const ok = () => vi.fn(() => Promise.resolve({ message: "Code 123456 sent to you" }));
+
+  it("200 → ok; only the context email is used; the context is neither rewritten nor extended", async () => {
+    const client = fakeClient({ resendVerification: ok() });
+    const cookies = withContext();
+    const before = cookies.store.get(VERIFY_COOKIE);
+    const response = await resend(client, cookies, NOW + 60_000, {
+      email: "attacker@example.test",
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const text = await response.text();
+    expect(text).toBe(JSON.stringify({ ok: true }));
+    expect(text).not.toContain("123456");
+    expect(text).not.toContain(USER.email);
+    expect(client.resendVerification).toHaveBeenCalledWith({ email: USER.email });
+    expect(cookies.writes).toEqual([]);
+    expect(cookies.store.get(VERIFY_COOKIE)).toBe(before);
+  });
+
+  it("known and unknown accounts (both backend 200) give byte-identical public responses", async () => {
+    const outputs: string[] = [];
+    for (const email of [USER.email, "unknown@example.test"]) {
+      const response = await resend(fakeClient({ resendVerification: ok() }), withContext(email));
+      outputs.push(JSON.stringify([response.status, await response.text()]));
+    }
+    expect(outputs[1]).toBe(outputs[0]);
+  });
+
+  it.each([
+    ["no cookie", () => jar()],
+    ["an expired context", () => withContext(USER.email, NOW - VERIFY_MAX_AGE_MS - 1)],
+    [
+      "a tampered context",
+      () => {
+        const cookies = jar();
+        cookies.store.set(VERIFY_COOKIE, "tampered");
+        return cookies;
+      },
+    ],
+  ])("%s → no-context, no backend call", async (_name, make) => {
+    const client = fakeClient();
+    const response = await resend(client, make());
+    expect(await response.json()).toEqual({ ok: false, failure: "rejected", reason: "no-context" });
+    expect(client.resendVerification).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [
+      "429 OTP_COOLDOWN",
+      new BackendError("rate-limited", 429, "OTP_COOLDOWN"),
+      "rejected",
+      "rate-limited",
+    ],
+    [
+      "429 RATE_LIMIT_EXCEEDED",
+      new BackendError("rate-limited", 429, "RATE_LIMIT_EXCEEDED"),
+      "rejected",
+      "rate-limited",
+    ],
+    ["400", new BackendError("bad-request", 400, "BAD_REQUEST"), "unavailable", "unavailable"],
+    ["401", new BackendError("unauthorized", 401, "UNAUTHORIZED"), "unavailable", "unavailable"],
+    ["500", new BackendError("server", 500, "INTERNAL_SERVER_ERROR"), "unavailable", "unavailable"],
+    ["a network error", new BackendError("network", null), "unavailable", "unavailable"],
+    ["an unexpected body", new BackendError("unexpected", 200), "unavailable", "unavailable"],
+  ])(
+    "%s → %s / %s; context kept; no Retry-After or backend text",
+    async (_name, error, failure, reason) => {
+      const cookies = withContext();
+      const client = fakeClient({ resendVerification: vi.fn(() => Promise.reject(error)) });
+      const response = await resend(client, cookies);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("retry-after")).toBeNull();
+      expect(await response.text()).toBe(JSON.stringify({ ok: false, failure, reason }));
+      expect(cookies.writes).toEqual([]);
+    },
+  );
+
+  it("rejects cross-origin requests and non-object bodies before any backend call", async () => {
+    const client = fakeClient({ resendVerification: ok() });
+    const cross = post("/api/auth/resend-verification", {}, { Origin: "https://evil.example" });
+    expect((await handleResendVerification(cross, deps(client, withContext()))).status).toBe(403);
+    for (const body of ["not json", [], "x".repeat(5000)]) {
+      expect((await resend(client, withContext(), NOW, body)).status).toBe(400);
+    }
+    expect(client.resendVerification).not.toHaveBeenCalled();
+  });
+
+  it("logs nothing", async () => {
+    const spies = [vi.spyOn(console, "log"), vi.spyOn(console, "warn"), vi.spyOn(console, "error")];
+    await resend(fakeClient({ resendVerification: ok() }));
+    await resend(fakeClient({ resendVerification: vi.fn(() => Promise.reject(new Error("x"))) }));
+    for (const spy of spies) {
+      expect(spy).not.toHaveBeenCalled();
+      spy.mockRestore();
+    }
   });
 });
 

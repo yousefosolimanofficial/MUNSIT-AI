@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { ROUTES } from "@/i18n/routes";
-import type { VerifyEmailOutcome } from "@/types/auth";
+import type { ResendVerificationOutcome, VerifyEmailOutcome } from "@/types/auth";
 
 import { emptyCode, isCodeComplete, firstEmptyIndex } from "../model/verify-code";
 import { forgotPasswordSchema, type ForgotPasswordValidationKey } from "../schemas/forgot-password";
@@ -28,8 +28,9 @@ import { TEXT_LINK } from "./auth-styles";
  *   Verifying, then success, "invalid or expired", rate limit, unavailable, or the fallback form
  *   when the verification context is gone. Without `onVerify` (production; the BFF disabled) it
  *   shows "تأكيد البريد الإلكتروني غير متاح حاليًا." and never succeeds.
- * - Resend code, and the fallback email form: still the "unavailable" message (A2, blocked on the
- *   backend resend contract). Nothing is stored or logged here.
+ * - Resend code (A2): calls `onResend` (the development BFF) and shows the neutral EV-15 result,
+ *   the rate-limit message or "unavailable"; one request at a time; the code boxes are kept. The
+ *   fallback email form stays "unavailable" (D-A2-3). Nothing is stored or logged here.
  * The resend-result look stays reachable only through the development preview (`preview`,
  * `/dev/auth/verify-email`, 404 in production).
  *
@@ -86,6 +87,11 @@ export interface VerifyEmailFormProps {
    * it, Verify ends in "unavailable", as in Increment C.
    */
   onVerify?: (otp: string) => Promise<VerifyEmailOutcome>;
+  /**
+   * Requests a new code for the email in the verification context (Phase 21 A2: the development
+   * BFF only). Without it, "Resend code" ends in "unavailable".
+   */
+  onResend?: () => Promise<ResendVerificationOutcome>;
 }
 
 function isValidationKey(
@@ -101,6 +107,7 @@ export function VerifyEmailForm({
   codeLength,
   preview,
   onVerify,
+  onResend,
 }: VerifyEmailFormProps) {
   const canShowCode = maskedEmail !== null && copy.body !== null;
   const [view, setView] = useState<VerifyEmailView>(() => {
@@ -112,6 +119,8 @@ export function VerifyEmailForm({
     preview?.code && preview.code.length === codeLength ? [...preview.code] : emptyCode(codeLength),
   );
   const inFlight = useRef(false);
+  const resendInFlight = useRef(false);
+  const [resending, setResending] = useState(false);
   const baseId = useId();
   const headingId = `${baseId}-heading`;
   const resultHeadingId = `${baseId}-result-heading`;
@@ -190,6 +199,36 @@ export function VerifyEmailForm({
     }
   };
 
+  /*
+   * Resend (A2): one request at a time (a ref guards against double clicks before re-render). The
+   * code boxes keep what was typed. Outcomes use only approved copy: the neutral EV-15 result, the
+   * rate-limit message or "unavailable"; no countdown (D-A2-2).
+   */
+  const resend = async () => {
+    if (verifying || resendInFlight.current) return;
+    if (!onResend) {
+      setStatus("unavailable");
+      return;
+    }
+    resendInFlight.current = true;
+    setResending(true);
+    let outcome: ResendVerificationOutcome;
+    try {
+      outcome = await onResend();
+    } catch {
+      outcome = "unavailable";
+    } finally {
+      resendInFlight.current = false;
+      setResending(false);
+    }
+    if (outcome === "no-context") {
+      setStatus("idle");
+      setView("fallback");
+    } else {
+      setStatus(outcome);
+    }
+  };
+
   const description = (
     <>
       {copy.body.before}
@@ -220,7 +259,9 @@ export function VerifyEmailForm({
             type="button"
             data-verify-resend=""
             disabled={verifying}
-            onClick={() => setStatus("unavailable")}
+            aria-disabled={resending || undefined}
+            aria-busy={resending || undefined}
+            onClick={() => void resend()}
             className={`${TEXT_LINK} cursor-pointer disabled:cursor-not-allowed disabled:opacity-40`}
           >
             {copy.resend}
