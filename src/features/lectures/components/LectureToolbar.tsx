@@ -24,6 +24,8 @@ import { LectureGlyph } from "./LectureGlyph";
  *   View Switcher is drawn on Mobile.
  * - DOM order = reading order at every size (search, filters, view), so Tab order matches.
  * - Search filters as you type (local data only). Fields: white 4% fill, Sky 12% border, radius 12.
+ * - `showStatus={false}` (development local library: saved files have no processing status) hides
+ *   the Status filter everywhere; on Tablet, Course and Sort then share row 2 equally (PROPOSED).
  */
 
 export type LectureView = "grid" | "list";
@@ -35,6 +37,8 @@ interface ToolbarProps {
   courses: readonly LectureCourse[];
   view: LectureView;
   onViewChange: (view: LectureView) => void;
+  /** Status filter shown (default). `false` only for the development local library. */
+  showStatus?: boolean;
 }
 
 const FIELD =
@@ -71,6 +75,7 @@ export function LectureToolbar({
   courses,
   view,
   onViewChange,
+  showStatus = true,
 }: ToolbarProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const options = useFilterOptions(copy, courses);
@@ -101,7 +106,9 @@ export function LectureToolbar({
       </label>
 
       <div className="hidden rail:contents">
-        <div className="flex min-w-0 rail:col-span-2 rail:row-start-2 xl:w-[200px] xl:shrink-0">
+        <div
+          className={`flex min-w-0 ${showStatus ? "rail:col-span-2" : "rail:col-span-3"} rail:row-start-2 xl:w-[200px] xl:shrink-0`}
+        >
           <FilterDropdown
             fieldLabel={t.courseLabel}
             value={query.course}
@@ -110,19 +117,23 @@ export function LectureToolbar({
             className="w-full"
           />
         </div>
-        <div className="flex min-w-0 rail:col-span-2 rail:row-start-2 xl:w-[170px] xl:shrink-0">
-          <FilterDropdown
-            fieldLabel={t.statusLabel}
-            value={query.status}
-            options={options.status}
-            firstOptionTriggerLabel={t.statusAll}
-            onValueChange={(status) =>
-              onQueryChange({ ...query, status: status as LectureQuery["status"] })
-            }
-            className="w-full"
-          />
-        </div>
-        <div className="flex min-w-0 rail:col-span-2 rail:row-start-2 xl:w-[170px] xl:shrink-0">
+        {showStatus ? (
+          <div className="flex min-w-0 rail:col-span-2 rail:row-start-2 xl:w-[170px] xl:shrink-0">
+            <FilterDropdown
+              fieldLabel={t.statusLabel}
+              value={query.status}
+              options={options.status}
+              firstOptionTriggerLabel={t.statusAll}
+              onValueChange={(status) =>
+                onQueryChange({ ...query, status: status as LectureQuery["status"] })
+              }
+              className="w-full"
+            />
+          </div>
+        ) : null}
+        <div
+          className={`flex min-w-0 ${showStatus ? "rail:col-span-2" : "rail:col-span-3"} rail:row-start-2 xl:w-[170px] xl:shrink-0`}
+        >
           <FilterDropdown
             fieldLabel={t.sortLabel}
             value={query.sort}
@@ -188,6 +199,7 @@ export function LectureToolbar({
         query={query}
         onApply={onQueryChange}
         options={options}
+        showStatus={showStatus}
       />
     </div>
   );
@@ -200,6 +212,7 @@ function FilterSheet({
   query,
   onApply,
   options,
+  showStatus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -207,6 +220,7 @@ function FilterSheet({
   query: LectureQuery;
   onApply: (query: LectureQuery) => void;
   options: ReturnType<typeof useFilterOptions>;
+  showStatus: boolean;
 }) {
   /* A draft: nothing changes until "تطبيق". Re-seeded from the live query each time it opens. */
   const [draft, setDraft] = useState(query);
@@ -216,7 +230,7 @@ function FilterSheet({
     if (open) setDraft(query);
   }
   const t = copy.toolbar;
-  const fields = [
+  const allFields = [
     {
       label: t.courseLabel,
       value: draft.course,
@@ -239,6 +253,7 @@ function FilterSheet({
       set: (sort: string) => setDraft({ ...draft, sort: sort as LectureQuery["sort"] }),
     },
   ];
+  const fields = showStatus ? allFields : allFields.filter((f) => f.label !== t.statusLabel);
 
   return (
     <Sheet

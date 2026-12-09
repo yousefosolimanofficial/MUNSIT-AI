@@ -41,3 +41,10 @@ export function formatLectureDate(isoDate: string, locale: string): string | nul
 export function courseLabel(course: { code?: string; name: string }): string {
   return course.code ? `${course.code} — ${course.name}` : course.name;
 }
+
+/** "12.4 MB" / "820 KB": Latin digits, one decimal from 1 MB. */
+export function formatFileSize(bytes: number): string {
+  const mb = 1024 * 1024;
+  if (bytes >= mb) return `${(bytes / mb).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}

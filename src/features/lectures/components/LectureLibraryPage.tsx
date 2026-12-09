@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { Button } from "@/shared/ui/Button";
 
 import type { LectureLibraryState } from "../model/library";
@@ -14,16 +16,26 @@ import { UNAVAILABLE_ACTION } from "./unavailable-action";
  * "+ إضافة محاضرة" — upload is deferred (D-P10-4), so it renders with the unavailable look and
  * no handler. Desktop / Tablet: title block at the inline start, button at the inline end;
  * Mobile: stacked, full-width button, gap 14.
+ *
+ * `uploadAction` / `notice` / `children`: development local library only (production passes
+ * none). `uploadAction` replaces the unavailable button; `notice` sits under the header;
+ * `children` replaces the default library body.
  */
 
 export function LectureLibraryPage({
   state,
   copy,
   locale,
+  uploadAction,
+  notice,
+  children,
 }: {
   state: LectureLibraryState;
   copy: LecturesCopy;
   locale: string;
+  uploadAction?: ReactNode;
+  notice?: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-[24px]" data-lectures-page="">
@@ -35,16 +47,19 @@ export function LectureLibraryPage({
             <span className="hidden rail:inline">{copy.subtitle}</span>
           </p>
         </div>
-        <Button
-          aria-disabled="true"
-          aria-description={copy.unavailableAction}
-          data-lectures-upload=""
-          className={`w-full shrink-0 rail:w-auto ${UNAVAILABLE_ACTION.primary}`}
-        >
-          {copy.upload}
-        </Button>
+        {uploadAction ?? (
+          <Button
+            aria-disabled="true"
+            aria-description={copy.unavailableAction}
+            data-lectures-upload=""
+            className={`w-full shrink-0 rail:w-auto ${UNAVAILABLE_ACTION.primary}`}
+          >
+            {copy.upload}
+          </Button>
+        )}
       </header>
-      <LectureLibrary state={state} copy={copy} locale={locale} />
+      {notice}
+      {children ?? <LectureLibrary state={state} copy={copy} locale={locale} />}
     </div>
   );
 }

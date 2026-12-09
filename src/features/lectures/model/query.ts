@@ -61,12 +61,17 @@ function byId(a: Lecture, b: Lecture): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
+/* `savedAt` (full ISO timestamp) orders lectures saved on the same day; fall back to the date. */
+function when(lecture: Lecture): string {
+  return lecture.savedAt ?? lecture.date;
+}
+
 function comparator(sort: LectureSort, locale: string): (a: Lecture, b: Lecture) => number {
   switch (sort) {
     case "newest":
-      return (a, b) => (a.date === b.date ? byId(a, b) : a.date < b.date ? 1 : -1);
+      return (a, b) => (when(a) === when(b) ? byId(a, b) : when(a) < when(b) ? 1 : -1);
     case "oldest":
-      return (a, b) => (a.date === b.date ? byId(a, b) : a.date < b.date ? -1 : 1);
+      return (a, b) => (when(a) === when(b) ? byId(a, b) : when(a) < when(b) ? -1 : 1);
     case "name": {
       const collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
       return (a, b) => collator.compare(a.title, b.title) || byId(a, b);

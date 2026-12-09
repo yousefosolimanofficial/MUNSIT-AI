@@ -1,0 +1,66 @@
+{
+  "savedOnDevice": "Saved on this device",
+  "notice": "Lectures here are saved in this browser only and are not uploaded to any server. Clearing browser data removes them.",
+  "kind": {
+    "audio": "Audio recording",
+    "video": "Video",
+    "pdf": "PDF file"
+  },
+  "open": "Open file",
+  "dialog": {
+    "title": "Add your new lecture",
+    "description": "Choose the lecture file and course. The file is saved on this device only.",
+    "optionsLabel": "File type",
+    "optionRecording": "Upload a recording",
+    "optionPdf": "Upload a PDF",
+    "optionRecord": "Start a new recording",
+    "dropTitle": "Drag and drop the file here",
+    "choose": "Choose a file from your device",
+    "formats": "MP3 · WAV · M4A · MP4 up to 500 MB — PDF up to 50 MB",
+    "change": "Change file",
+    "selected": "File selected",
+    "titleLabel": "Lecture name",
+    "titlePlaceholder": "e.g. Lecture 5: AVL Trees",
+    "courseLabel": "Course",
+    "coursePlaceholder": "Choose a course",
+    "courseNew": "+ Add a new course",
+    "newCourseName": "Course name",
+    "newCourseNamePlaceholder": "e.g. Data Structures",
+    "newCourseCode": "Course code (optional)",
+    "newCourseCodePlaceholder": "e.g. CS201",
+    "cancel": "Cancel",
+    "save": "Save on this device",
+    "saving": "Saving…",
+    "close": "Close",
+    "saved": "Lecture saved on this device."
+  },
+  "errors": {
+    "fileRequired": "Choose the lecture file.",
+    "type": "This file type is not supported. Supported types: MP3, WAV, M4A, MP4 and PDF.",
+    "empty": "The file is empty. Choose another file.",
+    "tooLarge": "The file is larger than the limit ({max}).",
+    "unreadable": "The file could not be read. Try another file.",
+    "titleRequired": "Enter the lecture name.",
+    "titleTooLong": "The lecture name is too long (120 characters at most).",
+    "courseRequired": "Choose a course or add a new one.",
+    "courseNameRequired": "Enter the course name.",
+    "quota": "There is not enough browser storage to save this file. Delete some lectures or choose a smaller file.",
+    "failed": "The lecture could not be saved on this device. Try again.",
+    "unsupported": "This browser does not support local saving. Try another browser or leave private browsing."
+  },
+  "preview": {
+    "close": "Close",
+    "delete": "Delete from this device",
+    "openTab": "Open in a new tab",
+    "loading": "Opening the file…",
+    "missing": "The file could not be found on this device."
+  },
+  "remove": {
+    "title": "Delete the lecture from this device?",
+    "body": "“{title}” and its file will be removed from this browser permanently. This cannot be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "done": "Lecture deleted from this device.",
+    "failed": "The lecture could not be deleted. Try again."
+  }
+}

@@ -6,8 +6,8 @@ import { StatusBadge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
 
-import { courseLabel, formatDuration, formatLectureDate } from "../model/format";
-import type { Lecture, LectureStatus } from "../model/library";
+import { courseLabel, formatDuration, formatFileSize, formatLectureDate } from "../model/format";
+import type { Lecture, LectureDevice, LectureFileKind, LectureStatus } from "../model/library";
 import { LectureThumbnail } from "./LectureThumbnail";
 import { ProcessingIndicator } from "./ProcessingIndicator";
 import { UNAVAILABLE_ACTION } from "./unavailable-action";
@@ -27,16 +27,60 @@ import { UNAVAILABLE_ACTION } from "./unavailable-action";
  *   described by the card title so identical labels stay distinguishable.
  * - Per-card status is preserved (D-P10-2): each card shows its own badge, features area and action.
  * - Order follows the Figma RTL frames; logical properties only, so English mirrors it.
+ * - Device variant (development local adapter only, PROPOSED — docs/design-values.md §20): when
+ *   the lecture has `device` AND the caller passes `device` props, the status badge becomes
+ *   "محفوظ على هذا الجهاز" (neutral Pending tone), the features area shows the file type and
+ *   size instead of AI tools (nothing was processed), and the action opens the saved file.
  */
 
 export type LectureCardLayout = "grid" | "list";
 export type LecturesCopy = AppMessages["lectures"];
+
+/** Copy and handler for lectures saved on this device (development local adapter). */
+export interface LectureDeviceProps {
+  copy: Pick<AppMessages["lecturesLocal"], "savedOnDevice" | "kind" | "open">;
+  onOpen: (lecture: Lecture) => void;
+}
 
 export interface LectureCardProps {
   lecture: Lecture;
   layout: LectureCardLayout;
   copy: LecturesCopy;
   locale: string;
+  /** Only the development local library passes this. */
+  device?: LectureDeviceProps;
+}
+
+const KIND_ICON: Record<LectureFileKind, IconName> = {
+  audio: "mic",
+  video: "play",
+  pdf: "fileText",
+};
+
+function DeviceFileInfo({
+  file,
+  copy,
+  layout,
+}: {
+  file: LectureDevice;
+  copy: LectureDeviceProps["copy"];
+  layout: LectureCardLayout;
+}) {
+  return (
+    <p
+      data-lecture-file={file.kind}
+      className={`flex items-center gap-[8px] text-dashboard-caption text-text-secondary ${layout === "grid" ? "min-h-[72px] items-start" : "min-h-[32px]"}`}
+    >
+      <Icon name={KIND_ICON[file.kind]} size={16} />
+      <span>
+        {copy.kind[file.kind]}
+        {" · "}
+        <span dir="ltr" className="font-mono text-dashboard-meta whitespace-nowrap">
+          {formatFileSize(file.sizeBytes)}
+        </span>
+      </span>
+    </p>
+  );
 }
 
 const CARD_BASE =
@@ -247,14 +291,32 @@ function ListFeatures({ status, copy }: { status: LectureStatus; copy: LecturesC
   }
 }
 
-export function LectureCard({ lecture, layout, copy, locale }: LectureCardProps) {
+export function LectureCard({ lecture, layout, copy, locale, device }: LectureCardProps) {
   const titleId = useId();
   const course = courseLabel(lecture.course);
-  const badge = (
+  const file = device && lecture.device ? lecture.device : null;
+  const badge = file ? (
+    <StatusBadge status="pending" data-lecture-device="">
+      {device?.copy.savedOnDevice}
+    </StatusBadge>
+  ) : (
     <StatusBadge status={lecture.status} data-lecture-status={lecture.status}>
       {copy.status[lecture.status]}
     </StatusBadge>
   );
+  const action = (className: string) =>
+    file && device ? (
+      <Button
+        aria-describedby={titleId}
+        data-lecture-open=""
+        onClick={() => device.onOpen(lecture)}
+        className={className}
+      >
+        {device.copy.open}
+      </Button>
+    ) : (
+      <CardAction status={lecture.status} copy={copy} describedBy={titleId} className={className} />
+    );
   const title = (
     <h3
       id={titleId}
@@ -288,14 +350,13 @@ export function LectureCard({ lecture, layout, copy, locale }: LectureCardProps)
             <MetaRow lecture={lecture} copy={copy} locale={locale} layout="grid" />
           </div>
           <div className="flex-1">
-            <GridFeatures status={lecture.status} copy={copy} />
+            {file && device ? (
+              <DeviceFileInfo file={file} copy={device.copy} layout="grid" />
+            ) : (
+              <GridFeatures status={lecture.status} copy={copy} />
+            )}
           </div>
-          <CardAction
-            status={lecture.status}
-            copy={copy}
-            describedBy={titleId}
-            className="w-full"
-          />
+          {action("w-full")}
         </div>
       </article>
     );
@@ -312,16 +373,15 @@ export function LectureCard({ lecture, layout, copy, locale }: LectureCardProps)
         {title}
         {courseLine}
         <MetaRow lecture={lecture} copy={copy} locale={locale} layout="list" />
-        <ListFeatures status={lecture.status} copy={copy} />
+        {file && device ? (
+          <DeviceFileInfo file={file} copy={device.copy} layout="list" />
+        ) : (
+          <ListFeatures status={lecture.status} copy={copy} />
+        )}
       </div>
       <div className="flex shrink-0 items-center gap-[16px]">
         {badge}
-        <CardAction
-          status={lecture.status}
-          copy={copy}
-          describedBy={titleId}
-          className="w-[120px] px-0"
-        />
+        {action("w-[120px] px-0")}
         <MoreButton layout="list" label={copy.card.more} describedBy={titleId} />
       </div>
     </article>

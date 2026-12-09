@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { ErrorCard } from "@/shared/patterns/ErrorCard";
@@ -17,7 +17,7 @@ import {
   PAGE_SIZE,
   type LectureQuery,
 } from "../model/query";
-import { LectureCard, type LecturesCopy } from "./LectureCard";
+import { LectureCard, type LectureDeviceProps, type LecturesCopy } from "./LectureCard";
 import { LectureToolbar, type LectureView } from "./LectureToolbar";
 import { UNAVAILABLE_ACTION } from "./unavailable-action";
 
@@ -35,12 +35,18 @@ import { UNAVAILABLE_ACTION } from "./unavailable-action";
  *   with "مسح البحث". Filters with no match: the PROPOSED filtered-zero variant with "إعادة ضبط".
  * - Load More (`2263:1860`) pages through the already-loaded, filtered list, 6 at a time; it never
  *   fetches. Changing the query returns to the first page.
+ * - Optional props (development local library only; production passes none of them): `device`
+ *   (cards of saved files open them), `showStatus={false}` (no Status filter) and `emptyAction`
+ *   (an enabled Empty-state CTA instead of the unavailable one).
  */
 
 export interface LectureLibraryProps {
   state: LectureLibraryState;
   copy: LecturesCopy;
   locale: string;
+  device?: LectureDeviceProps;
+  showStatus?: boolean;
+  emptyAction?: ReactNode;
 }
 
 function fill(template: string, values: Record<string, string | number>): string {
@@ -49,7 +55,14 @@ function fill(template: string, values: Record<string, string | number>): string
   );
 }
 
-export function LectureLibrary({ state, copy, locale }: LectureLibraryProps) {
+export function LectureLibrary({
+  state,
+  copy,
+  locale,
+  device,
+  showStatus = true,
+  emptyAction,
+}: LectureLibraryProps) {
   switch (state.kind) {
     case "unavailable":
       return (
@@ -75,9 +88,11 @@ export function LectureLibrary({ state, copy, locale }: LectureLibraryProps) {
               description={copy.empty.body}
               headingLevel={2}
               actions={
-                <Button aria-disabled="true" className={UNAVAILABLE_ACTION.primary}>
-                  {copy.empty.cta}
-                </Button>
+                emptyAction ?? (
+                  <Button aria-disabled="true" className={UNAVAILABLE_ACTION.primary}>
+                    {copy.empty.cta}
+                  </Button>
+                )
               }
             />
           </div>
@@ -89,6 +104,8 @@ export function LectureLibrary({ state, copy, locale }: LectureLibraryProps) {
           partial={state.partial}
           copy={copy}
           locale={locale}
+          device={device}
+          showStatus={showStatus}
         />
       );
   }
@@ -123,11 +140,15 @@ function ReadyLibrary({
   partial,
   copy,
   locale,
+  device,
+  showStatus,
 }: {
   lectures: readonly Lecture[];
   partial: boolean;
   copy: LecturesCopy;
   locale: string;
+  device: LectureDeviceProps | undefined;
+  showStatus: boolean;
 }) {
   const [query, setQueryState] = useState<LectureQuery>(DEFAULT_QUERY);
   const [view, setView] = useState<LectureView>("grid");
@@ -154,6 +175,7 @@ function ReadyLibrary({
         courses={courses}
         view={view}
         onViewChange={setView}
+        showStatus={showStatus}
       />
 
       {partial ? (
@@ -220,7 +242,13 @@ function ReadyLibrary({
           >
             {shown.map((lecture) => (
               <li key={lecture.id}>
-                <LectureCard lecture={lecture} layout={view} copy={copy} locale={locale} />
+                <LectureCard
+                  lecture={lecture}
+                  layout={view}
+                  copy={copy}
+                  locale={locale}
+                  {...(device ? { device } : {})}
+                />
               </li>
             ))}
           </ul>

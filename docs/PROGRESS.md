@@ -439,6 +439,27 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
+**2026-12-09: Phase 10, local lecture upload (development adapter)** (branch
+`feature/lectures-local-upload`, stacked on #122; Draft PR, do not merge before #122). Owner
+request "Functional Lecture Upload & Course Organization". "Functional locally, development only".
+
+- **Backend contract:** NOT available for students. The local backend's lecture create
+  (`POST /api/v1/academic/courses/{id}/lectures`) and file upload (`POST /api/v1/storage/upload`)
+  both require admin; no student upload, ownership or enrollment contract exists. Production
+  `/lectures` is unchanged (`UNAVAILABLE_LECTURE_SOURCE`).
+- **Built:** `/dev/local-lectures` (`page.fixture.tsx`: not a route in production builds, plus a
+  `notFound()` guard). Real files are saved in IndexedDB (`munsit-local-lectures`: `courses`,
+  `lectures`, `files`; one transaction per save), with:
+  - MP3 / WAV / M4A / MP4 up to 500 MB and PDF up to 50 MB, checked by extension, MIME type and
+    file signature;
+  - drag and drop, the Upload dialog (Desktop / Tablet) and the Upload sheet (Mobile);
+  - existing or new local courses, then search, course filter, sort and Grid / List;
+  - audio and video playback, PDF preview, and delete after confirmation;
+  - quota and failure messages.
+- **Isolation:** the dev entry is `src/features/lectures/local.ts` (not in `index.ts`). The copy
+  is in the `lecturesLocal` namespace, never passed to production. No network calls (E2E checks).
+- **Values and proposed deviations:** docs/design-values.md §20.
+
 **2026-12-09: Phase 10 P10-1, Lecture Library UI** (branch `phase/10-p1-lecture-library`, draft
 PR; owner decisions D-P10-1 … D-P10-7). "UI-complete, not functional".
 

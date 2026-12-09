@@ -34,6 +34,21 @@ export interface LectureCourse {
   readonly name: string;
 }
 
+/** Media families a lecture file can belong to. */
+export type LectureFileKind = "audio" | "video" | "pdf";
+
+/**
+ * A file saved in this browser only (development local adapter, `local.ts`). Never set by a
+ * backend source. A lecture with `device` has not been processed: the card shows "Saved on this
+ * device" instead of a processing status, and never shows AI tool chips.
+ */
+export interface LectureDevice {
+  readonly kind: LectureFileKind;
+  readonly fileName: string;
+  readonly mimeType: string;
+  readonly sizeBytes: number;
+}
+
 export interface Lecture {
   readonly id: string;
   readonly title: string;
@@ -42,9 +57,14 @@ export interface Lecture {
   readonly date: string;
   /** Length in whole seconds. `null` when unknown (Pending and Failed lectures in Figma). */
   readonly durationSeconds: number | null;
+  /** Processing status. Not displayed for `device` lectures (they are never processed). */
   readonly status: LectureStatus;
   /** Figma artwork; `null` uses the neutral fallback. */
   readonly art: LectureArt | null;
+  /** Full ISO timestamp, when known. Orders lectures saved on the same day. */
+  readonly savedAt?: string;
+  /** Present only for a file saved in this browser (development local adapter). */
+  readonly device?: LectureDevice;
 }
 
 /**

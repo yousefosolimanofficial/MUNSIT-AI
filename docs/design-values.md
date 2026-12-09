@@ -1450,3 +1450,42 @@ Small`, meta row date (Cairo caption) / duration (`Dashboard/Meta` + clock 14, g
   - Empty / No Results use the shared EmptyState, not the page-04 illustration (D-P10-2); the
     Filter Sheet adds the shared Sheet's close button.
   - Loading / Error / Partial / filtered-zero are owner-approved proposed extensions (D-P10-2).
+
+## 20. Local lecture upload (Phase 10, development adapter) — Figma values (read-only, 2026-12-09)
+
+Source: Figma page 04, `Lecture / Upload Modal` `2268:1673` (File=Empty `2268:1528`, File=Selected
+`2268:1600`), read with `get_design_context`; `Lecture / Upload Sheet` `2268:1823` through the
+shared Sheet (contract values, docs/phases/phase-03-sheet-contract.md). Route
+`/dev/local-lectures` only (development).
+
+| Part           | Figma value                                                                                                                                                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell          | Shared Dialog, width 560, header layout B (close + title `Dashboard/Title M` + description `Dashboard/Body` Text Secondary); Mobile: shared Sheet                                                                                 |
+| Upload Options | Row gap 10; option padding 14, radius 14, gap 10. Selected: Sky 10% fill, Sky 50% border. Default: white 3% fill, Sky 14% border. Icon tile 40, radius 12, Sky 12%, icon 20. Label `Dashboard/Body Medium`                        |
+| Upload Area    | Empty: Sky 4% fill, 1.2 dashed Sky 40% border, radius 16, padding 22 / 20, gap 10; tile 48, radius 14, Sky 12%, `cloudUpload` 24; title `Body Medium`; file button h36, px16, radius 10, Sky 8% / Sky 30%, `Dashboard/Button` Sky |
+| Selected file  | Success Green 5% fill, Green 35% border, radius 16, padding 22 / 20, row gap 12; tile 44, radius 12, Green 12%, `file` 22 Green; name Inter 14; caption Green; "تغيير الملف" `Dashboard/Button` Sky                               |
+| Fields         | Shared Input (approved Input contract replaces Figma's 44 Sky 12% field); course `<select>` uses the same Input classes + `chevDown` 18                                                                                           |
+| Actions        | Gap 12; Secondary "إلغاء" 120; Primary fills                                                                                                                                                                                      |
+
+PROPOSED (not drawn in Figma; built only from tokens and shared components; owner review):
+
+- Primary action "حفظ على هذا الجهاز" / "Save on this device" instead of Figma "ابدأ المعالجة"
+  (nothing is processed). Description "اختر ملف المحاضرة والمقرر. سيُحفظ الملف على هذا الجهاز
+  فقط." instead of the Figma processing promise.
+- "بدء تسجيل جديد" is disabled (live recording is Phase 12).
+- Upload Area: formats line (`Caption`, Text Muted Readable); drag-over state (Sky 100% dashed
+  border, Sky 10% fill); error state (Coral Pulse 70% dashed border + Coral caption message).
+- Saving state: primary label "جارٍ الحفظ…", both actions disabled, form `aria-busy`. No progress
+  bar (IndexedDB reports none).
+- New course: "+ إضافة مقرر جديد" option reveals course name (required) and code (optional).
+- Card device variant: badge "محفوظ على هذا الجهاز" in the Status Badge Pending tone; the features
+  area shows file type + size (`mic` / `play` / `fileText` 16); the action "فتح الملف" is enabled.
+  The More button stays unavailable (Options deferred).
+- Toolbar without the Status filter (saved files have no processing status); on Tablet, Course and
+  Sort each span 3 of 6 columns.
+- "محفوظ على هذا الجهاز" notice under the page header: Sky 6% fill, Sky 14% border, radius 12,
+  padding 10 / 14, `Caption`.
+- Saved-file preview: shared Dialog 640 (Sheet on Mobile); native audio / video controls; PDF in a
+  frame (60vh, radius 12) with "فتح في تبويب جديد"; "حذف من هذا الجهاز" (danger) → confirmation
+  Dialog 420, `alertdialog`, danger tone, names the lecture.
+- English copy for the whole namespace is PROPOSED.
