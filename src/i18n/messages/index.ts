@@ -11,7 +11,9 @@
  * (Phase 08 D-08-3, not approved); English Authentication is never enabled in production. (The file
  * is not named `auth.json`: that name is reserved for credential files by the repository guard.)
  * The `dashboard` namespace's English values are PROPOSED (Dashboard D1, not approved); Arabic is
- * verbatim from Figma page 03.
+ * verbatim from Figma page 03. The `lectures` namespace (Phase 10 P10-1): Arabic verbatim from
+ * Figma page 04 except the strings listed as PROPOSED in docs/design-values.md §19; English is
+ * PROPOSED.
  */
 import arAuthentication from "./ar/authentication.json";
 import arCommon from "./ar/common.json";
@@ -19,6 +21,7 @@ import arDashboard from "./ar/dashboard.json";
 import arDev from "./ar/dev.json";
 import arErrors from "./ar/errors.json";
 import arLanding from "./ar/landing.json";
+import arLectures from "./ar/lectures.json";
 import arNav from "./ar/nav.json";
 import arPages from "./ar/pages.json";
 import arPatterns from "./ar/patterns.json";
@@ -29,6 +32,7 @@ import enDashboard from "./en/dashboard.json";
 import enDev from "./en/dev.json";
 import enErrors from "./en/errors.json";
 import enLanding from "./en/landing.json";
+import enLectures from "./en/lectures.json";
 import enNav from "./en/nav.json";
 import enPages from "./en/pages.json";
 import enPatterns from "./en/patterns.json";
@@ -47,6 +51,7 @@ export const MESSAGES = {
     patterns: arPatterns,
     errors: arErrors,
     landing: arLanding,
+    lectures: arLectures,
     shell: arShell,
   },
   en: {
@@ -59,6 +64,7 @@ export const MESSAGES = {
     patterns: enPatterns,
     errors: enErrors,
     landing: enLanding,
+    lectures: enLectures,
     shell: enShell,
   },
 } as const satisfies Record<AppLocale, Record<string, unknown>>;
