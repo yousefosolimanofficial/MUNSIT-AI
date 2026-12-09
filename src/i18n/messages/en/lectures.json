@@ -1,0 +1,88 @@
+{
+  "title": "My Lectures",
+  "subtitle": "All your lectures in one place, ready to understand and review smartly.",
+  "subtitleShort": "All your lectures in one place.",
+  "upload": "+ Add lecture",
+  "unavailableAction": "Not available yet",
+  "toolbar": {
+    "label": "Lecture tools",
+    "searchLabel": "Search lectures",
+    "searchPlaceholder": "Search lectures...",
+    "courseLabel": "Course",
+    "statusLabel": "Status",
+    "sortLabel": "Sort",
+    "courseAll": "All courses",
+    "statusAll": "All statuses",
+    "statusAllOption": "All",
+    "viewLabel": "View",
+    "viewGrid": "Grid view",
+    "viewList": "List view",
+    "filterButton": "Filter lectures"
+  },
+  "sort": {
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "name": "Name"
+  },
+  "sheet": {
+    "title": "Filter lectures",
+    "apply": "Apply",
+    "reset": "Reset",
+    "close": "Close"
+  },
+  "status": {
+    "ready": "Ready",
+    "processing": "Processing",
+    "pending": "Pending",
+    "failed": "Failed"
+  },
+  "features": {
+    "label": "Available tools",
+    "summary": "Smart summary",
+    "transcript": "Transcript",
+    "notes": "Notes",
+    "questions": "Questions"
+  },
+  "card": {
+    "processing": "Analyzing the lecture…",
+    "processingNote": "Smart tools will appear when it's done.",
+    "pendingNote": "Processing starts automatically when it's this lecture's turn.",
+    "pendingNoteShort": "Processing starts automatically.",
+    "failedNote": "This lecture couldn't be processed. Try again.",
+    "failedNoteShort": "Processing failed. Try again.",
+    "duration": "Duration",
+    "open": "Open lecture",
+    "viewStatus": "View status",
+    "retry": "Retry",
+    "more": "Lecture options"
+  },
+  "loadMore": {
+    "button": "Show more",
+    "shown": "Showing {shown} of {total} lectures"
+  },
+  "search": {
+    "results": "Results for “{query}” — {count} lectures",
+    "clear": "Clear search"
+  },
+  "empty": {
+    "title": "No lectures here yet!",
+    "body": "Upload your first lecture and start using MUNSIT's smart tools.",
+    "cta": "Upload your first lecture"
+  },
+  "noResults": {
+    "title": "No lectures match your search",
+    "body": "Try a different search term, or clear the search to see your lectures."
+  },
+  "noFilterResults": {
+    "title": "No lectures match these filters",
+    "body": "Try changing the filters or reset them.",
+    "reset": "Reset"
+  },
+  "states": {
+    "loading": "Loading lectures…",
+    "errorTitle": "Couldn't load your lectures.",
+    "errorBody": "Try again in a moment.",
+    "partial": "Some lectures couldn't be loaded. Only part of your library is shown.",
+    "unavailable": "Your lectures aren't available right now. Try again later."
+  }
+}
