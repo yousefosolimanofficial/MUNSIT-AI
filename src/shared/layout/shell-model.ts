@@ -70,7 +70,7 @@ export interface TopBarLabels {
   readonly notificationsSoon: string;
   /** Appearance (theme) trigger name and menu name: "المظهر". */
   readonly appearance: string;
-  /** Theme options (D-S3): Dark is the only available theme. */
+  /** Theme options (ADR-007): Light, Dark, System (default). */
   readonly theme: { readonly dark: string; readonly light: string; readonly system: string };
   /** User menu trigger name and menu name: "قائمة الحساب". */
   readonly accountMenu: string;

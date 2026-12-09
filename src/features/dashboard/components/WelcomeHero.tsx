@@ -67,7 +67,11 @@ const FADE = [
 export function WelcomeHero({ copy, sessionEnabled, previewName, className }: WelcomeHeroProps) {
   const image = DASHBOARD_IMAGES.welcome;
   return (
-    <section data-dashboard-hero="" className={[CARD, className].filter(Boolean).join(" ")}>
+    <section
+      data-dashboard-hero=""
+      data-theme="dark"
+      className={[CARD, className].filter(Boolean).join(" ")}
+    >
       <div aria-hidden="true" className={GLOW} />
       <div className={TEXT}>
         <DashboardGreeting

@@ -15,8 +15,8 @@
   "notificationsSoon": "الإشعارات متاحة قريبًا",
   "theme": {
     "dark": "داكن",
-    "light": "فاتح — قريبًا",
-    "system": "حسب النظام — قريبًا"
+    "light": "فاتح",
+    "system": "حسب النظام"
   },
   "accountMenu": "قائمة الحساب",
   "settings": "الإعدادات",

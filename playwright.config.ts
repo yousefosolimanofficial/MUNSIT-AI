@@ -19,6 +19,8 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    // The existing suite asserts the Figma Dark values; theme.spec.ts sets its own scheme (ADR-007).
+    colorScheme: "dark",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

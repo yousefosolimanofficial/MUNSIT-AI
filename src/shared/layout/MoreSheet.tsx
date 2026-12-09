@@ -9,6 +9,7 @@ import { Icon } from "@/shared/ui/Icon";
 import { Sheet } from "@/shared/ui/Sheet";
 
 import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeSegments } from "./ThemeMenu";
 import { UPGRADE_HREF, type DestinationPath, type ShellLabels } from "./shell-model";
 
 /*
@@ -25,7 +26,9 @@ import { UPGRADE_HREF, type DestinationPath, type ShellLabels } from "./shell-mo
  *   designed, so none is added.
  * - **Language (product decision 2026-11-17):** mobile users can change the language here. The
  *   row reuses the Top Bar `LanguageSwitch` (same page, params and query kept). The Mobile Top
- *   Bar layout is unchanged. No theme control on mobile (Dark only).
+ *   Bar layout is unchanged.
+ * - **Appearance (ADR-007):** a theme row after the language row, with the same layout: Light,
+ *   Dark, System segments (`ThemeSegments`). Choosing one applies it and keeps the sheet open.
  * - Any destination, the upgrade row or a language link closes the sheet.
  * - Controlled: the mobile bottom navigation's More control opens it (integration with
  *   `BottomNav`, after `MobileNavItem`).
@@ -120,6 +123,11 @@ export function MoreSheet({ open, onOpenChange, labels }: MoreSheetProps) {
           {/* The group below carries the same name ("اللغة"); this text is visual only. */}
           <span aria-hidden="true">{labels.topBar.language}</span>
           <LanguageSwitch labels={labels.topBar} onNavigate={close} />
+        </li>
+        <li className={`${ROW_DEFAULT} justify-between`} data-more-theme="">
+          {/* The radio group carries the same name ("المظهر"); this text is visual only. */}
+          <span aria-hidden="true">{labels.topBar.appearance}</span>
+          <ThemeSegments labels={labels.topBar} />
         </li>
         <MoreRow
           icon={UPGRADE?.icon ?? "crown"}

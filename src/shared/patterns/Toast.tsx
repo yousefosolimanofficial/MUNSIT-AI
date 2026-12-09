@@ -106,8 +106,7 @@ const BOX = [
   "starting:opacity-0 starting:translate-y-[calc(8px*var(--motion-distance))]",
 ].join(" ");
 
-const MARK =
-  "flex size-[22px] shrink-0 items-center justify-center rounded-full text-surface-void-black";
+const MARK = "flex size-[22px] shrink-0 items-center justify-center rounded-full text-on-accent";
 const TEXT = "min-w-0 flex-1 break-words text-dashboard-body text-text-primary";
 const ACTION = `shrink-0 cursor-pointer rounded-[10px] border border-accent-coral-pulse/40 bg-accent-coral-pulse/14 px-sm py-[6px] text-dashboard-body-medium text-accent-coral-pulse ${FOCUS_RING}`;
 const CLOSE = `flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-accent-electric-sky/14 bg-text-primary/4 text-text-secondary ${FOCUS_RING}`;

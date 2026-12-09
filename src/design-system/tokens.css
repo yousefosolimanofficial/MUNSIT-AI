@@ -43,6 +43,10 @@
   --color-accent-coral-pulse: #ff6363;
   /* Semantic */
   --color-semantic-warning: #ffb020;
+  /* ADR-007 role tokens (not in Figma): foreground on solid accent / status fills, and the modal
+     scrim. Dark values reproduce the previous `surface-void-black` usage exactly. */
+  --color-on-accent: #040506;
+  --color-scrim: #040506;
 
   /* ----------------------------------------- Spacing (HANDOFF; not verified as Figma variables) */
   /* Named only. Tailwind's numeric scale (`--spacing` base) is kept for layout sizing. */
@@ -75,4 +79,64 @@
   --page-padding-desktop: 24px;
   --page-padding-tablet: 24px;
   --page-padding-mobile: 20px;
+}
+
+/*
+ * Theme blocks (ADR-007). Each re-declares every color token, so `data-theme` works on `<html>`
+ * AND on any element: brand surfaces that stay dark in both themes (navy hero, upgrade card) set
+ * `data-theme="dark"` on their root. Dark = the Figma values above, unchanged (theme.test.ts
+ * checks the two lists match).
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface-void-black: #040506;
+  --color-surface-ink: #07080a;
+  --color-surface-obsidian: #111214;
+  --color-color-surface-graphite: #1b1c1e;
+  --color-color-surface-ember-hush: #452324;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #9c9c9d;
+  --color-text-muted: #6a6b6c;
+  --color-text-muted-readable: #8d8d8f;
+  --color-neutral-mist: #e6e6e6;
+  --color-neutral-iron: #454647;
+  --color-neutral-slate: #2f3031;
+  --color-accent-electric-sky: #63a1ff;
+  --color-accent-cobalt-edge: #143ca3;
+  --color-accent-deep-space: #02193b;
+  --color-accent-info-blue: #56c2ff;
+  --color-accent-success-green: #59d499;
+  --color-accent-coral-pulse: #ff6363;
+  --color-semantic-warning: #ffb020;
+  --color-on-accent: #040506;
+  --color-scrim: #040506;
+}
+
+/*
+ * Light — PROPOSED (owner decision 2, not Figma-verified): docs/design-values.md §20. Role-based,
+ * not inverted. Brand Cobalt Edge / Deep Space and the scrim keep their dark values.
+ */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-surface-void-black: #f3f5f9;
+  --color-surface-ink: #ffffff;
+  --color-surface-obsidian: #ffffff;
+  --color-color-surface-graphite: #ffffff;
+  --color-color-surface-ember-hush: #fce8e8;
+  --color-text-primary: #0d1117;
+  --color-text-secondary: #475063;
+  --color-text-muted: #646b78;
+  --color-text-muted-readable: #576072;
+  --color-neutral-mist: #1f2430;
+  --color-neutral-iron: #c5cbd6;
+  --color-neutral-slate: #e2e6ed;
+  --color-accent-electric-sky: #1f5fd1;
+  --color-accent-cobalt-edge: #143ca3;
+  --color-accent-deep-space: #02193b;
+  --color-accent-info-blue: #0b74b5;
+  --color-accent-success-green: #13804f;
+  --color-accent-coral-pulse: #c2302d;
+  --color-semantic-warning: #9a5b00;
+  --color-on-accent: #ffffff;
+  --color-scrim: #040506;
 }

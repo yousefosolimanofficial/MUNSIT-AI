@@ -67,20 +67,61 @@ function scaleRow(label: string): number[] {
 
 // -------------------------------------------------------------------------------------- tests
 
+/* The `@theme static` block holds the Figma (Dark) values; the theme blocks (ADR-007) follow it. */
+function block(css: string, start: string): string {
+  const from = css.indexOf(start);
+  if (from < 0) throw new Error(`missing block ${start}`);
+  return css.slice(from, css.indexOf("\n}", from));
+}
+const themeBlock = block(tokensCss, "@theme static");
+const ROLE_TOKENS = ["--color-on-accent", "--color-scrim"];
+
 describe("color tokens match the Design System Reference", () => {
-  const cssColors = declarations(tokensCss, "--color-");
+  const cssColors = new Map(
+    [...declarations(themeBlock, "--color-")].filter(([name]) => !ROLE_TOKENS.includes(name)),
+  );
 
   it("reference lists exactly 19 colors", () => {
     expect(referenceColors).toHaveLength(19);
   });
 
-  it("tokens.css defines exactly 19 colors, no extras", () => {
+  it("tokens.css defines exactly the 19 Figma colors plus the two ADR-007 role tokens", () => {
+    expect(
+      [...declarations(themeBlock, "--color-").keys()].filter((n) => ROLE_TOKENS.includes(n)),
+    ).toEqual(ROLE_TOKENS);
     expect(cssColors.size).toBe(19);
     expect([...cssColors.keys()].sort()).toEqual(referenceColors.map((c) => c.css).sort());
   });
 
   it.each(referenceColors)("$name → $css = $hex", ({ css, hex }) => {
     expect(cssColors.get(css)).toBe(hex.toLowerCase());
+  });
+});
+
+describe("theme blocks (ADR-007)", () => {
+  const base = declarations(themeBlock, "--color-");
+  const dark = declarations(block(tokensCss, '[data-theme="dark"]'), "--color-");
+  const light = declarations(block(tokensCss, '[data-theme="light"]'), "--color-");
+
+  it("Dark re-declares every token with the unchanged Figma value", () => {
+    expect([...dark]).toEqual([...base]);
+  });
+
+  it("Light (PROPOSED) defines every token and keeps the brand and scrim constants", () => {
+    expect([...light.keys()].sort()).toEqual([...base.keys()].sort());
+    for (const name of [
+      "--color-accent-cobalt-edge",
+      "--color-accent-deep-space",
+      "--color-scrim",
+    ]) {
+      expect(light.get(name)).toBe(base.get(name));
+    }
+    expect(light.get("--color-on-accent")).toBe("#ffffff");
+  });
+
+  it("sets color-scheme per theme", () => {
+    expect(block(tokensCss, '[data-theme="dark"]')).toContain("color-scheme: dark;");
+    expect(block(tokensCss, '[data-theme="light"]')).toContain("color-scheme: light;");
   });
 });
 
@@ -171,8 +212,8 @@ describe("Tailwind 4 @theme integration (real compiler, globals.css entry)", () 
     ]);
   });
 
-  it("emits exactly the 19 MUNSIT colors as theme variables", () => {
-    expect(declarations(css, "--color-").size).toBe(19);
+  it("emits exactly the 19 MUNSIT colors and the two ADR-007 role tokens as theme variables", () => {
+    expect(declarations(css, "--color-").size).toBe(21);
   });
 
   it("generates utilities from MUNSIT tokens", () => {

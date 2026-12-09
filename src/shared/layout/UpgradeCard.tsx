@@ -45,7 +45,7 @@ const TILE =
 /** Primary Button values (Button contract §4) on a link: Default, Hover (fine pointer), Pressed. */
 const ACTION = [
   "inline-flex h-[44px] w-full cursor-pointer items-center justify-center rounded-md px-lg",
-  "text-dashboard-button whitespace-nowrap bg-accent-electric-sky text-surface-void-black",
+  "text-dashboard-button whitespace-nowrap bg-accent-electric-sky text-on-accent",
   "transition-[background-color,box-shadow] duration-base ease-standard active:duration-fast",
   "[@media(hover:hover)_and_(pointer:fine)]:hover:not-active:bg-accent-info-blue",
   "[@media(hover:hover)_and_(pointer:fine)]:hover:not-active:shadow-[0_4px_9px_rgba(99,161,255,0.35)]",
@@ -55,7 +55,7 @@ const ACTION = [
 
 export function UpgradeCard({ title, description, action, onNavigate }: UpgradeCardProps) {
   return (
-    <div data-testid="upgrade-card" className={CARD}>
+    <div data-testid="upgrade-card" data-theme="dark" className={CARD}>
       <div className="flex items-center gap-[10px]">
         <span aria-hidden="true" className={TILE}>
           <Icon name="crown" size={18} />

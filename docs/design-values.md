@@ -1369,3 +1369,45 @@ could not be exported. `public/images/dashboard/welcome-student.png` is Figma's 
   overflow (`overflow-wrap: break-word`).
 - Not in Figma: no Empty, loading or error frames. Loading uses skeletons at the loaded geometry;
   Unavailable uses the D1-4 ErrorCard `section` layout and the approved message.
+
+## 21. Theme system (ADR-007) — token audit and PROPOSED Light palette
+
+Dark values are the Figma values (§1, unchanged). **Light values are PROPOSED**: chosen in code
+for WCAG 2.2 AA, not read from Figma (Figma has no Light mode). The owner reviews them visually
+before merge. Defined only in `src/design-system/tokens.css` (`[data-theme="light"]`).
+
+**Token audit.** Every colour utility in scope already used the semantic variables; no
+hard-coded theme colours were found. Two uses of `surface-void-black` meant a role, not a surface,
+and moved to new role tokens:
+
+- text on accent fills (Button primary, Toast action, Upgrade CTA, goals, fixture banners) →
+  `--color-on-accent`;
+- overlay backdrops (Dialog, Sheet, Tablet Drawer) → `--color-scrim`.
+
+Decorative gradient literals (Lecture thumbnails) are not theme colours.
+
+| Token                             | Dark (Figma) | Light (PROPOSED) | Role / check (Light)                             |
+| --------------------------------- | ------------ | ---------------- | ------------------------------------------------ |
+| surface-void-black                | (§1)         | `#f3f5f9`        | page background                                  |
+| surface-ink / obsidian / graphite | (§1)         | `#ffffff`        | cards, panels, inputs                            |
+| surface-ember-hush                | (§1)         | `#fce8e8`        | error tint                                       |
+| text-primary                      | (§1)         | `#0d1117`        | 17.3:1 on page                                   |
+| text-secondary                    | (§1)         | `#475063`        | ≥ 7:1 on white                                   |
+| text-muted                        | (§1)         | `#646b78`        | ≥ 4.5:1 on page                                  |
+| muted-readable                    | (§1)         | `#576072`        | ≥ 4.5:1 on page                                  |
+| neutral mist                      | (§1)         | `#1f2430`        | strong neutral                                   |
+| neutral iron                      | (§1)         | `#c5cbd6`        | borders                                          |
+| neutral slate                     | (§1)         | `#e2e6ed`        | dividers, subtle fills                           |
+| accent-electric-sky               | (§1)         | `#1f5fd1`        | 5.8:1 as text; on-accent on it 5.8:1; focus ring |
+| accent-cobalt-edge                | (§1)         | `#143ca3`        | brand constant (same as Dark)                    |
+| accent-deep-space                 | (§1)         | `#02193b`        | brand constant (same as Dark); logo plate        |
+| info-blue                         | (§1)         | `#0b74b5`        | ≈ 5:1                                            |
+| success                           | (§1)         | `#13804f`        | ≈ 5:1                                            |
+| coral (error)                     | (§1)         | `#c2302d`        | ≈ 5:1                                            |
+| warning                           | (§1)         | `#9a5b00`        | ≈ 5:1                                            |
+| on-accent (new)                   | `#040506`    | `#ffffff`        | text on accent fills                             |
+| scrim (new)                       | `#040506`    | `#040506`        | backdrop at 66%                                  |
+
+Brand surfaces that stay dark in Light (`data-theme="dark"`): Welcome hero, Upgrade card, upload
+quick action. The white logo wordmark sits on a `deep-space` plate in Light (art not recoloured).
+Excluded, Dark-only: Landing, Authentication, flashcard study.

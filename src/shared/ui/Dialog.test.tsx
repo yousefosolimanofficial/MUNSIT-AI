@@ -290,7 +290,7 @@ describe("Dialog — classes (§3, §5.1)", () => {
       "shadow-[0_16px_40px_rgba(0,0,0,0.5)]",
       "w-[420px]",
       "max-w-[calc(100vw_-_40px)]",
-      "backdrop:bg-surface-void-black/66",
+      "backdrop:bg-scrim/66",
       "[scale:1]",
       "transition-[opacity,scale]",
       "duration-slow",

@@ -21,7 +21,7 @@ Files in `docs/references/` are read-only — never edit or reformat them.
 
 ## Project overview
 
-Arabic-first (RTL), dark-only AI educational platform; graduation project. 14 modules behind one
+Arabic-first (RTL) AI educational platform with Light, Dark and System themes (ADR-007); graduation project. 14 modules behind one
 shared shell, designed for Desktop 1440 / Tablet 768 / Mobile 390. This repo is the frontend only.
 Backend, AI services and deployment status are **not verified** — never assume an endpoint,
 field, auth flow or behavior the Handoff lists as unresolved.
@@ -117,7 +117,11 @@ checklist: [docs/FEATURE_DELIVERY_CHECKLIST.md](docs/FEATURE_DELIVERY_CHECKLIST.
 
 ## Design System rules
 
-- Dark-only. Use only the 19 color variables and the 5 spacing + 5 radius tokens from the Design
+- Themes: Light, Dark, System (default) per [ADR-007](docs/decisions/ADR-007-multi-theme.md).
+  Dark is the Figma source of truth and must not change visually; Light values are PROPOSED
+  (design-values §21). Landing and Authentication stay Dark-only. Use semantic tokens only; never
+  hard-code theme colours.
+- Use only the 19 color variables and the 5 spacing + 5 radius tokens from the Design
   System Reference, with names as-is. Visual constants live only in `src/design-system`.
 - Translucent tints, radius 14/18 and component sizes are local component constants, not tokens.
 - Typography: Cairo (Arabic), Inter (Latin and numerals), Geist Mono (metadata); `Dashboard/*`

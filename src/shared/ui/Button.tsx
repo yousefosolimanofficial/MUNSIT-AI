@@ -76,7 +76,7 @@ const BASE_CLASSES = [
 const VARIANT_CLASSES = {
   primary: [
     // Default: Electric Sky fill, Void Black label, no border.
-    "bg-accent-electric-sky text-surface-void-black",
+    "bg-accent-electric-sky text-on-accent",
     // Hover: Info Blue fill + shadow.
     "[@media(hover:hover)_and_(pointer:fine)]:enabled:hover:not-active:bg-accent-info-blue",
     PRIMARY_HOVER_SHADOW,
