@@ -439,6 +439,33 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
+**2026-12-09: Phase 09 P09-R1, shared session request** (branch
+`phase/09-r1-shared-session-request`, draft PR). `getSessionView()` now shares one in-flight
+`GET /api/auth/session` between overlapping callers in the browser: the Dashboard greeting and the
+User menu in both top bars. The shared request is released when it settles, whether it succeeds or
+fails. Sign-out drops it.
+
+- **No caching:** nothing is kept after a request settles, and nothing goes to Web Storage.
+- **Server:** no sharing on the server, so nothing crosses requests or users.
+- **Measured per Dashboard load:** development 6 → 1, and the built app 1. One backend `/me` call
+  per load.
+- **Unchanged:** cookies, tokens, logout, CSRF and expiry.
+- **Not covered:** concurrency across tabs, processes and BFF instances stays open (ADR-006).
+
+**Earlier, 2026-12-08/09:**
+
+- **A2** merged: #120, squash-merge commit `b3f2b0f` (IMPLEMENTED / REVIEWED / MOCK-TESTED /
+  UI-INTEGRATED).
+- **Local integration:** real Login → Dashboard verified locally against backend `6af377d`. Not
+  production-ready.
+- **Backend defects reported, not fixed:**
+  - a concurrent refresh can consume one refresh token twice;
+  - default accounts with fixed passwords, printed in the startup log;
+  - per-IP rate limits (B-5);
+  - account enumeration on register (B-9).
+- **Dashboard data:** the assessment found no backend contracts for the Dashboard sections; they
+  stay unavailable.
+
 **2026-12-08: Phase 21 A2, Resend Verification** (branch `phase/21-a2-resend-verification`, draft
 PR, development-only, mock-tested). `POST /api/auth/resend-verification` uses only the email in the
 sealed verification-context cookie, never one from the request. The context is read, never rewritten

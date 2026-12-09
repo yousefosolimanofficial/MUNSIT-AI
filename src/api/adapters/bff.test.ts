@@ -184,6 +184,18 @@ describe("getSessionView (browser, display only)", () => {
   });
 });
 
+describe("getSessionView on the server (P09-R1)", () => {
+  it("never shares a request when there is no window (no cross-request data)", async () => {
+    expect(typeof window).toBe("undefined");
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(json(200, { authenticated: true, role: "student", name: "Mona Ali" })),
+    );
+    const doFetch = fetchMock as unknown as typeof fetch;
+    await Promise.all([getSessionView(doFetch), getSessionView(doFetch)]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("resendVerification (browser, Phase 21 A2)", () => {
   const respond = (status: number, body: unknown) =>
     vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status })));

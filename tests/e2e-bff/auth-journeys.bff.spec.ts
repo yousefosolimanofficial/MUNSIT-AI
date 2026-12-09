@@ -312,6 +312,41 @@ test("guest-only pages send a signed-in user on; an unsafe next is ignored", asy
   }
 });
 
+test("P09-R1: one Dashboard load makes one session request and one backend /me; logout → a fresh check", async ({
+  page,
+}) => {
+  await signIn(page);
+  await expect(page).toHaveURL(/\/en\/dashboard$/);
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const sessionRequests: string[] = [];
+    const onRequest = (request: { url(): string }) => {
+      if (new URL(request.url()).pathname === "/api/auth/session") sessionRequests.push(width + "");
+    };
+    page.on("request", onRequest);
+    const meBefore = (await mockStats()).me;
+    await page.reload();
+    // The greeting and the User menu both show the name from that single view.
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Fixture Student");
+    await page.waitForLoadState("networkidle");
+    page.off("request", onRequest);
+    expect(sessionRequests, `session requests at ${width}`).toHaveLength(1);
+    expect((await mockStats()).me - meBefore, `backend /me at ${width}`).toBe(1);
+  }
+
+  await accountMenu(page).filter({ visible: true }).click();
+  await expect(page.locator("[data-account-header]").filter({ visible: true })).toContainText(
+    "Fixture Student",
+  );
+  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/\/en\/login/);
+  // After logout the next check asks the BFF again and finds no session.
+  await expect.poll(() => sessionView(page)).toEqual(SIGNED_OUT);
+  await page.goto("/en/dashboard");
+  await expect(page).toHaveURL(/\/en\/login\?next=%2Fdashboard$/);
+});
+
 test("session refresh on the built app: a due access token is refreshed; a rejected refresh signs out", async ({
   page,
 }) => {
