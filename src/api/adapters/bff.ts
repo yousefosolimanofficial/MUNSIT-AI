@@ -144,6 +144,11 @@ async function post(path: string, body: unknown, doFetch: typeof fetch): Promise
   }
 }
 
+const defaultFetch: typeof fetch = (...a) => fetch(...a);
+
+/** Increases when a sign-out starts; views requested earlier then resolve to `null`. */
+let signOutGeneration = 0;
+
 /**
  * Sign out (ADR-005, D-02 amendment): same-origin JSON POST to `/api/auth/logout`. The BFF clears
  * the `HttpOnly` session cookie whatever the backend answers; the browser never sees a token.
@@ -153,7 +158,11 @@ async function post(path: string, body: unknown, doFetch: typeof fetch): Promise
  * resolves `false`: the session may still be valid, so the caller must not report a sign-out.
  * Never throws.
  */
-export async function signOut(doFetch: typeof fetch = (...a) => fetch(...a)): Promise<boolean> {
+export async function signOut(doFetch: typeof fetch = defaultFetch): Promise<boolean> {
+  // P09-R1: a session view requested before sign-out never answers anyone after it starts. Later
+  // callers get a new request, and pending callers get `null` instead of the stale view.
+  signOutGeneration += 1;
+  resetSessionViewRequests(doFetch);
   try {
     const response = await doFetch("/api/auth/logout", {
       method: "POST",
@@ -188,13 +197,43 @@ function toSessionView(body: unknown): SessionView | null {
 }
 
 /**
- * Reads the session view for display only (the User menu header). Fails closed: any status,
- * network error or unrecognised body gives `null`, which shows no user data. Authorization never
- * depends on it (the proxy guard decides on the sealed cookie).
+ * P09-R1: in-flight session-view requests in this browser context, keyed by fetch function.
+ * Only callers that overlap share one request; the entry is removed when it settles (success or
+ * failure), so the next call always asks the BFF again. Nothing is cached after that, nothing is
+ * stored in Web Storage, and on the server (no `window`) nothing is shared at all, so data never
+ * crosses requests or users. This reduces duplicate requests from one page; it does not solve
+ * refresh concurrency across tabs, processes or BFF instances (ADR-006).
  */
-export async function getSessionView(
-  doFetch: typeof fetch = (...a) => fetch(...a),
-): Promise<SessionView | null> {
+const inFlight = new WeakMap<typeof fetch, Promise<SessionView | null>>();
+
+/** Drops the in-flight session-view request, so later callers start a new one. */
+export function resetSessionViewRequests(doFetch: typeof fetch = defaultFetch): void {
+  inFlight.delete(doFetch);
+}
+
+/**
+ * Reads the session view for display only (the User menu header, the Dashboard greeting). Fails
+ * closed: any status, network error or unrecognised body gives `null`, which shows no user data.
+ * Authorization never depends on it (the proxy guard decides on the sealed cookie). Overlapping
+ * calls in the browser share one request (P09-R1); a view requested before a sign-out started
+ * resolves to `null`.
+ */
+export function getSessionView(doFetch: typeof fetch = defaultFetch): Promise<SessionView | null> {
+  if (typeof window === "undefined") return fetchSessionView(doFetch);
+  const generation = signOutGeneration;
+  let request = inFlight.get(doFetch);
+  if (!request) {
+    const created = fetchSessionView(doFetch).finally(() => {
+      if (inFlight.get(doFetch) === created) inFlight.delete(doFetch);
+    });
+    inFlight.set(doFetch, created);
+    request = created;
+  }
+  // Fails closed for a view that a sign-out overtook: no stale signed-in display after logout.
+  return request.then((view) => (generation === signOutGeneration ? view : null));
+}
+
+async function fetchSessionView(doFetch: typeof fetch): Promise<SessionView | null> {
   try {
     const response = await doFetch("/api/auth/session", {
       method: "GET",
