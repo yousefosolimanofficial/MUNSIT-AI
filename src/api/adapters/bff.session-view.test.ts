@@ -101,8 +101,28 @@ describe("getSessionView in-flight sharing (P09-R1)", () => {
     expect(sessionCalls(f)).toBe(2); // a fresh request, not the pending one
     await expect(after).resolves.toEqual(SIGNED_OUT);
 
+    // The stale answer arrives after logout: it must not restore the signed-in display.
     resolveStale?.(json(200, MONA));
-    await expect(stale).resolves.toEqual(MONA); // only the caller that asked before sign-out
+    await expect(stale).resolves.toBeNull();
+  });
+
+  it("a view requested before a failed sign-out also fails closed; later calls ask again", async () => {
+    let resolveStale: ((r: Response) => void) | undefined;
+    const f = vi.fn((path: string) => {
+      if (path === "/api/auth/logout") return Promise.reject(new TypeError("offline"));
+      if (!resolveStale) {
+        return new Promise<Response>((resolve) => {
+          resolveStale = resolve;
+        });
+      }
+      return Promise.resolve(json(200, MONA));
+    });
+    const doFetch = f as unknown as typeof fetch;
+    const stale = getSessionView(doFetch);
+    await expect(signOut(doFetch)).resolves.toBe(false);
+    resolveStale?.(json(200, MONA));
+    await expect(stale).resolves.toBeNull(); // display only: no name rather than a stale one
+    await expect(getSessionView(doFetch)).resolves.toEqual(MONA);
   });
 
   it("keeps no authenticated state after revocation", async () => {

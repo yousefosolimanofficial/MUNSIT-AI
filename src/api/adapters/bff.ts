@@ -146,6 +146,9 @@ async function post(path: string, body: unknown, doFetch: typeof fetch): Promise
 
 const defaultFetch: typeof fetch = (...a) => fetch(...a);
 
+/** Increases when a sign-out starts; views requested earlier then resolve to `null`. */
+let signOutGeneration = 0;
+
 /**
  * Sign out (ADR-005, D-02 amendment): same-origin JSON POST to `/api/auth/logout`. The BFF clears
  * the `HttpOnly` session cookie whatever the backend answers; the browser never sees a token.
@@ -156,7 +159,9 @@ const defaultFetch: typeof fetch = (...a) => fetch(...a);
  * Never throws.
  */
 export async function signOut(doFetch: typeof fetch = defaultFetch): Promise<boolean> {
-  // A session view requested before sign-out must not answer callers after it (P09-R1).
+  // P09-R1: a session view requested before sign-out never answers anyone after it starts. Later
+  // callers get a new request, and pending callers get `null` instead of the stale view.
+  signOutGeneration += 1;
   resetSessionViewRequests(doFetch);
   try {
     const response = await doFetch("/api/auth/logout", {
@@ -210,17 +215,22 @@ export function resetSessionViewRequests(doFetch: typeof fetch = defaultFetch): 
  * Reads the session view for display only (the User menu header, the Dashboard greeting). Fails
  * closed: any status, network error or unrecognised body gives `null`, which shows no user data.
  * Authorization never depends on it (the proxy guard decides on the sealed cookie). Overlapping
- * calls in the browser share one request (P09-R1).
+ * calls in the browser share one request (P09-R1); a view requested before a sign-out started
+ * resolves to `null`.
  */
 export function getSessionView(doFetch: typeof fetch = defaultFetch): Promise<SessionView | null> {
   if (typeof window === "undefined") return fetchSessionView(doFetch);
-  const pending = inFlight.get(doFetch);
-  if (pending) return pending;
-  const request = fetchSessionView(doFetch).finally(() => {
-    if (inFlight.get(doFetch) === request) inFlight.delete(doFetch);
-  });
-  inFlight.set(doFetch, request);
-  return request;
+  const generation = signOutGeneration;
+  let request = inFlight.get(doFetch);
+  if (!request) {
+    const created = fetchSessionView(doFetch).finally(() => {
+      if (inFlight.get(doFetch) === created) inFlight.delete(doFetch);
+    });
+    inFlight.set(doFetch, created);
+    request = created;
+  }
+  // Fails closed for a view that a sign-out overtook: no stale signed-in display after logout.
+  return request.then((view) => (generation === signOutGeneration ? view : null));
 }
 
 async function fetchSessionView(doFetch: typeof fetch): Promise<SessionView | null> {

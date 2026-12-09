@@ -320,10 +320,21 @@ test("P09-R1: one Dashboard load makes one session request and one backend /me; 
 
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
+    // Let the previous document finish its own session request first, so only the reloaded
+    // document's requests are counted (a slow first hydration otherwise lands in the window).
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Fixture Student");
+    await page.waitForLoadState("networkidle");
     const sessionRequests: string[] = [];
-    const onRequest = (request: { url(): string }) => {
-      if (new URL(request.url()).pathname === "/api/auth/session") sessionRequests.push(width + "");
+    let reloaded = false;
+    const onNavigated = (frame: { parentFrame(): unknown }) => {
+      if (frame.parentFrame() === null) reloaded = true;
     };
+    const onRequest = (request: { url(): string }) => {
+      if (reloaded && new URL(request.url()).pathname === "/api/auth/session") {
+        sessionRequests.push(width + "");
+      }
+    };
+    page.on("framenavigated", onNavigated);
     page.on("request", onRequest);
     const meBefore = (await mockStats()).me;
     await page.reload();
@@ -331,6 +342,7 @@ test("P09-R1: one Dashboard load makes one session request and one backend /me; 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Fixture Student");
     await page.waitForLoadState("networkidle");
     page.off("request", onRequest);
+    page.off("framenavigated", onNavigated);
     expect(sessionRequests, `session requests at ${width}`).toHaveLength(1);
     expect((await mockStats()).me - meBefore, `backend /me at ${width}`).toBe(1);
   }
