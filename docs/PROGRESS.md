@@ -355,7 +355,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 07  | Landing Page                        | In progress (Increment 0 complete)                     |
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)       |
 | 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
-| 10  | Lecture Management                  | Not started                                            |
+| 10  | Lecture Management                  | In progress (P10-1 Lecture Library UI, draft PR)       |
 | 11  | Lecture Details                     | Not started                                            |
 | 12  | Live Recording                      | Not started                                            |
 | 13  | AI Virtual Tutor                    | Not started                                            |
@@ -438,6 +438,26 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-09: Phase 10 P10-1, Lecture Library UI** (branch `phase/10-p1-lecture-library`, draft
+PR; owner decisions D-P10-1 … D-P10-7). "UI-complete, not functional".
+
+- **Route `/lectures`:** no Lectures backend contract, so `UNAVAILABLE_LECTURE_SOURCE` → page
+  header + honest unavailable notice; no sample lectures, never the Empty state.
+- **Built:** Grid and List cards with the four statuses, search, Course / Status / Sort filters,
+  View Switcher, mobile Filter Sheet, Load More (6 per page over loaded data), Loading / Error /
+  Partial / Empty / No results / filtered-zero states. Feature-scoped in `src/features/lectures`.
+- **Fixtures:** `/dev/fixtures/lectures?state=…`, development only (404 in production); 6 Figma
+  samples + 6 labelled samples.
+- **Deferred (D-P10-4):** Upload Modal / Sheet, Delete, Card Options, More Options Sheet; upload,
+  open, retry and options render unavailable.
+- **Owner decisions (final):** D-P10-8 static Processing Indicator; D-P10-9 unsupported card
+  actions stay disabled; D-P10-10 proposed copy provisionally approved. Values, deviations and the
+  proposed-copy inventory: docs/design-values.md §19.
+- **P09-R1 post-merge CI:** run 48206664949 on `976b9c8`: attempt 1 `e2e` failed once in
+  `[bff-chromium] auth-journeys.bff.spec.ts:386` ("backend outage fails closed", console 404 for
+  an unidentified URL, no trace kept); the failed-job rerun (attempt 2) passed. Recorded as a
+  flake to watch. P09-R1: IMPLEMENTED / REVIEWED / MOCK-TESTED / MERGED (#121).
 
 **2026-12-09: Phase 09 P09-R1, shared session request** (branch
 `phase/09-r1-shared-session-request`, draft PR). `getSessionView()` now shares one in-flight
