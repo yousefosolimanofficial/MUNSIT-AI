@@ -1370,6 +1370,87 @@ could not be exported. `public/images/dashboard/welcome-student.png` is Figma's 
 - Not in Figma: no Empty, loading or error frames. Loading uses skeletons at the loaded geometry;
   Unavailable uses the D1-4 ErrorCard `section` layout and the approved message.
 
+## 19. Lecture Library (Phase 10 P10-1) — Figma values (read-only, 2026-12-09)
+
+Source: Figma page 04 `2173:809` (file key in the Design System Reference), read with
+`get_design_context` (read-only; `get_screenshot` needs edit access, so the PNG renders returned by
+`get_design_context` are the visual references, D-P10-1). Nothing in Figma was modified.
+
+- Page (Desktop `2256:1463`, Tablet `2256:1661` main 648, Mobile `2256:1852` main 350): main gap 24.
+  Page Header `2263:1415`: title "محاضراتي" `Dashboard/Title L`; subtitle `Dashboard/Body` secondary
+  — Desktop/Tablet "كل محاضراتك في مكان واحد، جاهزة للفهم والمراجعة بذكاء.", Mobile (`2269:2062`)
+  "كل محاضراتك في مكان واحد."; Upload Button `2261:1454` "+ إضافة محاضرة" (h44, px20, r12, Electric
+  Sky; Mobile full width, header gap 14). Upload is deferred (D-P10-4): rendered unavailable.
+- Toolbar fields: white 4%, 1px Sky 12%, r12, h44, px16, gap 12. Desktop `2263:1426` one row gap 12:
+  Search (fills, "ابحث عن محاضرة...", search 18) · Course 200 "كل المقررات" · Status 170 "كل
+  الحالات" · Sort 170 "الأحدث أولًا" · View Switcher. Tablet `2269:1676`: row 1 Search + Switcher,
+  row 2 three equal filters. Mobile `2269:2072`: Search + Filter Button 44 (icon 20, Electric Sky),
+  gap 10; no View Switcher.
+- Filter Dropdown `2261:1387`: Default as fields; Open (`2261:1383`) Sky 6% fill, Sky 50% border;
+  value `Dashboard/Body Medium`; chevron 18 at inline end. Filter Menu `2261:1430` (Graphite
+  98%, Sky 18% border, r14, p6, gap2, w220; items h38 r10; selected Sky 12% + check 16) = the shared
+  Menu `context` panel. Status items carry 8px dots (Success Green, Electric Sky, Text Secondary,
+  Coral Pulse); the first item reads "الكل" while the trigger reads "كل الحالات". Sort: الأحدث
+  أولًا / الأقدم أولًا / الاسم.
+- View Switcher `2261:1453`: white 4%, Sky 12% border, r12, p4, gap4; buttons 36, r9, glyph 18;
+  active Sky 14% fill, Sky 32% border. Glyphs List / Grid / Filter are inline Figma vectors, not
+  library icons: kept feature-local (`LectureGlyph.tsx`) with the exported geometry unchanged.
+- Lecture / Card `2260:1853`. Grid (`2260:1013`): Obsidian 88%, Sky 12% border, r16, p12, gap14.
+  Thumbnail h168 r12, Sky 14% border, gradient 151° rgb(2,25,59) 1.42% / rgb(11,39,102) 41.1% /
+  rgb(10,16,32) 69.5%, blurred glow (#56C2FF 20%, blur 20), art 220 × 121 centred; Status Badge at
+  top 11 / inline-start 11; More button 32, r16, Void Black 55%, white 12% border, at inline end.
+  Body px4 pb4 gap14; info gap6: course `Dashboard/Meta` Electric Sky, title `Dashboard/Stat
+Small`, meta row date (Cairo caption) / duration (`Dashboard/Meta` + clock 14, gap 6). Features
+  area 72: Ready two chip rows (Sky 8%, Sky 16% border, r8, px8 py5, gap6, icon 14): التفريغ النصي,
+  الملخص الذكي / الأسئلة, الملاحظات; Processing indicator + "ستظهر الأدوات الذكية فور الانتهاء."
+  muted-readable; Pending clock 16 + "ستبدأ المعالجة تلقائيًا بمجرد وصول دورها."; Failed note
+  Coral 8%, Coral 22% border, r10, px12 py10 "تعذّرت معالجة هذه المحاضرة. جرّب مرة أخرى.". Pending
+  and Failed have no duration. Action h44 full width: Ready Primary "فتح المحاضرة";
+  Processing/Pending Secondary "عرض الحالة"; Failed Coral 8% / Coral 35% "إعادة المحاولة".
+- List (`2260:1403`, `2260:1583`, `2260:1675`, `2260:1763`): r16, p14, gap16; thumbnail 136 × 92
+  (gradient 142°, art 124 × 68.2); info gap4 (title, course, meta gap 14); features 32: Ready four
+  28 tiles (r8), Processing indicator, Pending "ستبدأ المعالجة تلقائيًا.", Failed Coral
+  "تعذّرت المعالجة. جرّب مرة أخرى."; badge; action 120; More 36 r12 white 4% / Sky 14%.
+- States: Hover `2260:1079` Obsidian 97%, Sky 42% border, shadow 0 8 14 Sky 14% (applied, fine
+  pointers). Pressed `2271:4773` Ink 99%, Sky 65% border — recorded, not applied: the card has no
+  destination yet.
+- Processing Indicator `2258:1035`: label caption secondary; track 6, r3, white 8%; segment 110,
+  gradient #56C2FF → Electric Sky at inline start; Figma loops two frames (Smart Animate). DEVIATION
+  (D-P10-8, final): rendered still (Frame 1) — the motion foundation allows no new continuous animation
+  without approval.
+- Status Badge `2258:1026`: the shared StatusBadge (unchanged).
+- Load More `2263:1860`: gap 12; caption "تم عرض {shown} من {total} محاضرة"; track 160 × 4, r2,
+  white 8%, Electric Sky fill (proportional); Secondary "عرض المزيد". Page size 6.
+- Active Search `2576:581`: caption "نتائج البحث عن «{query}» — {count} محاضرة" + Secondary "مسح
+  البحث". No Results `2576:612`: caption only, then Empty State with search icon, "مفيش محاضرات
+  مطابقة للبحث", "جرّب تغيّر كلمة البحث أو تمسح البحث وترجع لمحاضراتك.", Primary "مسح البحث".
+- Empty State `2268:1839`: "لسه مفيش محاضرات هنا!", "ارفع أول محاضرة، وابدأ تستفيد من أدوات مُنصت
+  الذكية.", CTA "ارفع أول محاضرة" (deferred, unavailable). Rendered with the shared EmptyState
+  (D-P10-2), not the page-04 stacked-card illustration.
+- Mobile Filter Sheet `2268:1863`: Obsidian 98%, Sky 18% border, top r28, pt12 px20 pb28 gap16,
+  handle 40 × 4; title "تصفية المحاضرات" `Dashboard/Title M`; fields المقرر / الحالة / الترتيب
+  (`Dashboard/Body Medium` secondary) over full-width dropdowns; actions "تطبيق" Primary (fills,
+  inline start) + "إعادة ضبط" Secondary 120. Rendered with the shared Sheet (adds its close button).
+- Artwork: the six `Thumbnail Art` SVGs (`2258:1038`: BST, AVL, Inheritance, Derivatives,
+  Integration, AI) and the two glows, exported unchanged to `public/images/lectures/`. Lectures
+  without one show the gradient and glow only (D-P10-5).
+- PROPOSED copy (not in Figma; Arabic and English), provisionally approved (D-P10-10):
+  `unavailableAction`, toolbar accessible names (`label`, `searchLabel`, `viewLabel`, `viewGrid`,
+  `viewList`, `filterButton`), `sheet.close`, `features.label`, `card.duration`, `card.more`,
+  `noFilterResults.*`, `states.*`. All English is PROPOSED. Reviewed 2026-12-09: the unavailable
+  message says the data is not available (never "no lectures"); the partial message says only part
+  of the library is shown; loading and error name the lectures and offer no false retry.
+- Deviations (final for P10-1):
+  - D-P10-8: Processing Indicator static (Figma loops two frames). A future animation needs its
+    own decision and reduced-motion support.
+  - D-P10-9: Open Lecture, View Status, Retry and More Options stay disabled (`aria-disabled`, no
+    handler, no navigation, no simulated retry) with the unavailable look (Dashboard D1-6): Ready
+    "فتح المحاضرة" is Slate, not Electric Sky; Failed "إعادة المحاولة" uses the Secondary
+    unavailable look, not Coral.
+  - Empty / No Results use the shared EmptyState, not the page-04 illustration (D-P10-2); the
+    Filter Sheet adds the shared Sheet's close button.
+  - Loading / Error / Partial / filtered-zero are owner-approved proposed extensions (D-P10-2).
+
 ## 21. Theme system (ADR-007) — token audit and PROPOSED Light palette
 
 Dark values are the Figma values (§1, unchanged). **Light values are PROPOSED**: chosen in code

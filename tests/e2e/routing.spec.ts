@@ -43,7 +43,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
  * Auth route is a placeholder any more (Phase 08: Login L-4, Register R-11, Recovery UI);
  * auth-login.spec.ts, auth-register.spec.ts and auth-recovery.spec.ts cover their title,
  * direction, noindex, layout and axe. The Dashboard is not a placeholder since Dashboard D1;
- * dashboard-home.spec.ts covers it.
+ * dashboard-home.spec.ts covers it. The Lecture Library (`lectures`) is not a placeholder since
+ * Phase 10 P10-1; lectures-library.spec.ts covers it.
  */
 const NOT_PLACEHOLDERS = new Set([
   "landing",
@@ -53,6 +54,7 @@ const NOT_PLACEHOLDERS = new Set([
   "auth.resetPassword",
   "auth.verifyEmail",
   "dashboard",
+  "lectures",
 ]);
 const PLACEHOLDERS = Object.entries(ROUTES)
   .filter(([key]) => !key.startsWith("dev.") && !NOT_PLACEHOLDERS.has(key))
