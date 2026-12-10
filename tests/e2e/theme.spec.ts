@@ -143,3 +143,68 @@ for (const { prefix, dir, nav, shell } of LOCALES) {
     }
   });
 }
+
+/*
+ * Lecture Library (dev fixture, ADR-007 Decision 4): every state in Light and Dark, the four
+ * widths, axe clean, no overflow. The grid thumbnail and its overlays (status badge, more) are a
+ * brand-dark surface and keep the Dark tokens in Light.
+ */
+test.describe("theme: Lecture Library", () => {
+  const FIXTURE = "/dev/fixtures/lectures";
+
+  for (const value of ["light", "dark"] as const) {
+    for (const state of ["default", "loading", "empty", "error", "partial"]) {
+      test(`${value} · state ${state}: axe clean`, async ({ page }) => {
+        await store(page, value);
+        await open(page, `${FIXTURE}?state=${state}`);
+        expect(await theme(page)).toBe(value);
+        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        expect(results.violations).toEqual([]);
+      });
+    }
+
+    for (const [prefix, width] of [
+      ["", 1440],
+      ["/en", 768],
+      ["", 390],
+      ["/en", 320],
+    ] as const) {
+      test(`${value} · ${prefix || "/ar"} ${width}: no overflow`, async ({ page }) => {
+        await store(page, value);
+        await open(page, `${prefix}${FIXTURE}`, width);
+        await expect(page.locator("[data-lecture-card]").first()).toBeVisible();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+        ).toBe(true);
+      });
+    }
+  }
+
+  test("Light: grid thumbnail overlays keep the Dark tokens; list view and filters axe clean", async ({
+    page,
+  }) => {
+    await store(page, "light");
+    await open(page, FIXTURE);
+    const badge = page.locator("[data-lecture-card=grid] [data-lecture-status]").first();
+    expect(
+      await badge.evaluate((el) => el.closest("[data-theme]")?.getAttribute("data-theme")),
+    ).toBe("dark");
+    await page.getByRole("radio", { name: "عرض قائمة" }).click();
+    await expect(page.locator("[data-lecture-card=list]").first()).toBeVisible();
+    await page.getByRole("button", { name: /^الحالة/ }).click();
+    await expect(page.getByRole("menuitemradio").first()).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("Light: mobile Filter Sheet axe clean", async ({ page }) => {
+    await store(page, "light");
+    await open(page, FIXTURE, 390);
+    await page.getByRole("button", { name: "تصفية المحاضرات" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+  });
+});

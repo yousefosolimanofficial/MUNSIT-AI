@@ -1465,7 +1465,8 @@ and moved to new role tokens:
   `--color-on-accent`;
 - overlay backdrops (Dialog, Sheet, Tablet Drawer) → `--color-scrim`.
 
-Decorative gradient literals (Lecture thumbnails) are not theme colours.
+Decorative gradient literals (Lecture thumbnails, the processing bar stop `#56c2ff`) are Figma
+decorative values, not theme colours. Lecture Library: the fixtures banner moved to `on-accent`.
 
 | Token                             | Dark (Figma) | Light (PROPOSED) | Role / check (Light)                             |
 | --------------------------------- | ------------ | ---------------- | ------------------------------------------------ |
@@ -1489,6 +1490,7 @@ Decorative gradient literals (Lecture thumbnails) are not theme colours.
 | on-accent (new)                   | `#040506`    | `#ffffff`        | text on accent fills                             |
 | scrim (new)                       | `#040506`    | `#040506`        | backdrop at 66%                                  |
 
-Brand surfaces that stay dark in Light (`data-theme="dark"`): Welcome hero, Upgrade card, upload
+Brand surfaces that stay dark in Light (`data-theme="dark"`): Lecture grid thumbnail with its
+status badge and more button, Welcome hero, Upgrade card, upload
 quick action. Logo in Light: `public/brand/Munsit_Logo_Horizontal_Light.png`, derived from the original with only the wordmark pixels set to `#0d1117` (18.9:1 on white; alpha kept, symbol untouched, same 908 × 236 size; checksum in `brand.test.ts`). Full and Symbol variants are unchanged (Symbol needs no Light copy).
 Excluded, Dark-only: Landing, Authentication, flashcard study.
