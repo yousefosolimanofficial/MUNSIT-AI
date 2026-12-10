@@ -94,7 +94,7 @@ for (const viewport of VIEWPORTS) {
 
       for (const dir of ["rtl", "ltr"] as const) {
         for (const variant of variantNames) {
-          const img = page.getByTestId(`logo-${dir}-${variant}`).locator("img");
+          const img = page.getByTestId(`logo-${dir}-${variant}`).locator("img:visible");
           await expect(img).toBeVisible();
           // Logos are lazy-loaded (next/image default); below the fold they load when scrolled to.
           await img.scrollIntoViewIfNeeded();
@@ -149,7 +149,7 @@ for (const viewport of VIEWPORTS) {
       // the page bottom; hide it, and centre each logo before capturing.
       await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
       const capture = async (testId: string): Promise<Buffer> => {
-        const img = page.getByTestId(testId).locator("img");
+        const img = page.getByTestId(testId).locator("img:visible");
         await img.evaluate((el) => el.scrollIntoView({ block: "center", inline: "center" }));
         return img.screenshot();
       };
