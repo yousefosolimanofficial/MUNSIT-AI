@@ -37,6 +37,15 @@ export interface LogoProps {
  * - Never mirrored: an image is not flipped by `dir="rtl"`, and the component applies no
  *   transform. Do not add glow, animation or effects without approval.
  */
+/*
+ * Light theme (ADR-007): variants with a `lightSrc` (dark wordmark, same gradient symbol, same
+ * size) swap images with CSS only, keyed on the nearest `data-theme` ancestor, so the server HTML
+ * is identical for both themes (no hydration mismatch) and nothing shifts. A `role="img"` wrapper
+ * carries the one accessible name; both images inside are decorative.
+ */
+const DARK_ONLY = "in-data-[theme=light]:hidden";
+const LIGHT_ONLY = "hidden in-data-[theme=light]:inline";
+
 export function Logo({
   variant,
   height,
@@ -47,19 +56,35 @@ export function Logo({
   const asset = LOGO_ASSETS[variant];
   const width = Math.round((height * asset.width) / asset.height);
 
-  return (
+  const image = (src: string, themeClass?: string) => (
     <Image
-      src={asset.src}
+      src={src}
       width={width}
       height={height}
-      alt={decorative ? "" : BRAND_NAME}
-      lang={decorative ? undefined : "en"}
+      alt={decorative || themeClass ? "" : BRAND_NAME}
+      lang={decorative || themeClass ? undefined : "en"}
       unoptimized
       preload={preload}
       draggable={false}
-      data-logo={variant}
-      className={className}
+      data-logo={themeClass === LIGHT_ONLY ? undefined : variant}
+      data-logo-theme={themeClass ? (themeClass === DARK_ONLY ? "dark" : "light") : undefined}
+      className={[themeClass, className].filter(Boolean).join(" ") || undefined}
       style={{ height, width: "auto", maxWidth: "100%", objectFit: "contain" }}
     />
+  );
+
+  if (!asset.lightSrc) return image(asset.src);
+  // One accessible name for the pair, in every theme; both inner images are decorative.
+  return (
+    <span
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : BRAND_NAME}
+      lang={decorative ? undefined : "en"}
+      data-logo={variant}
+      className="block w-fit max-w-full"
+    >
+      {image(asset.src, DARK_ONLY)}
+      {image(asset.lightSrc, LIGHT_ONLY)}
+    </span>
   );
 }

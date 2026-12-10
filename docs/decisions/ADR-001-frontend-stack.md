@@ -6,7 +6,8 @@
 
 ## Context
 
-MUNSIT AI needs one public marketing site plus an authenticated, Arabic-first (RTL), dark-only
+MUNSIT AI needs one public marketing site plus an authenticated, Arabic-first (RTL), dark-only (superseded by
+[ADR-007](ADR-007-multi-theme.md): Light, Dark and System themes)
 application of 14 modules. Authentication is undefined (gate D-02) and secrets must never reach
 the browser. The final cloud hosting provider is not selected.
 

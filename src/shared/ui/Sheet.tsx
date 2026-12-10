@@ -58,7 +58,7 @@ const SHEET_CLASSES = [
   "data-[state=closing]:pointer-events-none data-[state=closing]:duration-base",
   "data-[state=closing]:[translate:0_calc(100%_*_var(--motion-distance))] data-[state=closing]:[opacity:var(--motion-distance)]",
   // Scrim (D-SH1: 66%, as Dialog) with the same timing.
-  "backdrop:bg-surface-void-black/66 backdrop:transition-opacity backdrop:duration-slow backdrop:ease-standard",
+  "backdrop:bg-scrim/66 backdrop:transition-opacity backdrop:duration-slow backdrop:ease-standard",
   "starting:open:backdrop:opacity-0",
   "data-[state=closing]:backdrop:opacity-0 data-[state=closing]:backdrop:duration-base",
 ].join(" ");

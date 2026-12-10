@@ -100,7 +100,7 @@ describe("Button — variants (§11.2, §4)", () => {
     render(<Button>متابعة</Button>);
     const classes = classesOf(screen.getByRole("button"));
     expect(classes).toContain("bg-accent-electric-sky");
-    expect(classes).toContain("text-surface-void-black");
+    expect(classes).toContain("text-on-accent");
   });
 
   it("primary: default, hover (fine pointer only), pressed and disabled colors", () => {
@@ -109,7 +109,7 @@ describe("Button — variants (§11.2, §4)", () => {
     expect(classes).toEqual(
       expect.arrayContaining([
         "bg-accent-electric-sky",
-        "text-surface-void-black",
+        "text-on-accent",
         `${HOVER}bg-accent-info-blue`,
         `${HOVER}shadow-[0_4px_9px_rgba(99,161,255,0.35)]`,
         "enabled:active:bg-accent-electric-sky/78",

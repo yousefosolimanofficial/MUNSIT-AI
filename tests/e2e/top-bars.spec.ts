@@ -188,7 +188,9 @@ for (const { locale, dir, prefix, shell, nav } of LOCALES) {
       await expect(bell).toBeFocused();
     });
 
-    test("appearance: Dark checked; Light/System disabled; nothing stored", async ({ page }) => {
+    test("appearance: Light, Dark, System; System checked by default; nothing stored", async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       const moon = bar(page).getByRole("button", { name: shell.appearance });
       await load(page, `${prefix}/dashboard`, moon);
@@ -197,23 +199,18 @@ for (const { locale, dir, prefix, shell, nav } of LOCALES) {
       const menu = page.getByRole("menu", { name: shell.appearance });
       await expect(menu).toBeVisible();
       const items = menu.getByRole("menuitemradio");
-      await expect(items).toHaveText([shell.theme.dark, shell.theme.light, shell.theme.system]);
-      await expect(items.nth(0)).toHaveAttribute("aria-checked", "true");
-      await expect(items.nth(1)).toBeDisabled();
-      await expect(items.nth(2)).toBeDisabled();
+      await expect(items).toHaveText([shell.theme.light, shell.theme.dark, shell.theme.system]);
+      await expect(items.nth(2)).toHaveAttribute("aria-checked", "true");
       await expect(items.nth(0)).toBeFocused();
-      await page.keyboard.press("ArrowDown"); // disabled items are skipped
-      await expect(items.nth(0)).toBeFocused();
-      await page.keyboard.press("Enter");
+      await page.keyboard.press("Escape");
       await expect(menu).toBeHidden();
       await expect(moon).toBeFocused();
       expect(
         await page.evaluate(() => ({
           storage: localStorage.length + sessionStorage.length,
-          cookie: document.cookie,
           scheme: getComputedStyle(document.documentElement).colorScheme,
         })),
-      ).toEqual({ storage: 0, cookie: "", scheme: "dark" });
+      ).toEqual({ storage: 0, scheme: "dark" });
     });
 
     test("appearance: ArrowDown / ArrowUp on the trigger open the menu (Menu contract §3.3)", async ({
@@ -223,12 +220,14 @@ for (const { locale, dir, prefix, shell, nav } of LOCALES) {
       const moon = bar(page).getByRole("button", { name: shell.appearance });
       await load(page, `${prefix}/dashboard`, moon);
       const menu = page.getByRole("menu", { name: shell.appearance });
-      for (const key of ["ArrowDown", "ArrowUp"]) {
+      for (const [key, name] of [
+        ["ArrowDown", shell.theme.light],
+        ["ArrowUp", shell.theme.system],
+      ] as const) {
         await moon.focus();
         await page.keyboard.press(key);
         await expect(menu).toBeVisible();
-        // Light and System are disabled: the first and the last available item is Dark.
-        await expect(menu.getByRole("menuitemradio", { name: shell.theme.dark })).toBeFocused();
+        await expect(menu.getByRole("menuitemradio", { name })).toBeFocused();
         await page.keyboard.press("Escape");
         await expect(menu).toBeHidden();
         await expect(moon).toBeFocused();

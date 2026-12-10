@@ -10,6 +10,8 @@ import { routing } from "@/i18n/routing";
 import type { GuardCopy, GuardKind } from "@/shared/patterns/ConfirmGuardDialog";
 import { NavigationGuardProvider } from "@/shared/patterns/NavigationGuardProvider";
 import { ToastProvider } from "@/shared/patterns/Toast";
+import { ThemeController } from "@/shared/theme/ThemeController";
+import { ThemeScript } from "@/shared/theme/ThemeScript";
 
 import "../globals.css";
 
@@ -34,6 +36,8 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Root layout (inside `[locale]`, so `next/root-params` can read the locale).
  * `<html lang dir>` follow the active locale: `ar` → rtl (default), `en` → ltr.
+ * Theme (ADR-007): `ThemeScript` sets `<html data-theme>` before first paint; `ThemeController`
+ * keeps it in sync afterwards. The server renders no `data-theme` (CSS default = dark).
  */
 export default async function LocaleLayout({
   children,
@@ -55,9 +59,20 @@ export default async function LocaleLayout({
     ]),
   ) as Record<GuardKind, GuardCopy>;
 
+  // `suppressHydrationWarning` covers only <html>'s own `data-theme`, which ThemeScript sets before
+  // hydration on purpose (ADR-007). It is one level deep: children still report mismatches.
   return (
-    <html lang={locale} dir={directionOf(locale)} className={fontVariables}>
+    <html
+      lang={locale}
+      dir={directionOf(locale)}
+      className={fontVariables}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body>
+        <ThemeController />
         {/* Locale for client navigation (locale-aware Link). Only the `errors` namespace is sent
             to the browser, for the client-side error boundary (Phase 04); everything else is
             translated on the server. */}

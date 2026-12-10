@@ -22,12 +22,19 @@ export interface LogoAsset {
   height: number;
   /** Figma component node (Design System Reference §6). */
   figmaNode: string;
+  /**
+   * Light theme only (ADR-007, owner request 2026-12-09): a copy of the original in which ONLY the
+   * wordmark pixels are set to Light text-primary #0d1117 (alpha kept, so the glyph shapes are
+   * exact). The gradient symbol is untouched. Same intrinsic size. Not a Figma export.
+   */
+  lightSrc?: string;
 }
 
 export const LOGO_ASSETS: Readonly<Record<LogoVariant, LogoAsset>> = {
   full: { src: "/brand/Munsit_Logo_Full.png", width: 1228, height: 236, figmaNode: "2818:7240" },
   horizontal: {
     src: "/brand/Munsit_Logo_Horizontal.png",
+    lightSrc: "/brand/Munsit_Logo_Horizontal_Light.png",
     width: 908,
     height: 236,
     figmaNode: "2818:7242",

@@ -15,8 +15,8 @@
   "notificationsSoon": "Notifications coming soon",
   "theme": {
     "dark": "Dark",
-    "light": "Light — Coming soon",
-    "system": "System — Coming soon"
+    "light": "Light",
+    "system": "System"
   },
   "accountMenu": "Account menu",
   "settings": "Settings",

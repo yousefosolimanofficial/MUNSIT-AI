@@ -318,7 +318,7 @@ describe("UpgradeCard (Figma 2211:158)", () => {
       expect.arrayContaining([
         "h-[44px]",
         "bg-accent-electric-sky",
-        "text-surface-void-black",
+        "text-on-accent",
         "text-dashboard-button",
         `${HOVER}bg-accent-info-blue`,
         "active:bg-accent-electric-sky/78",
@@ -532,7 +532,7 @@ describe("TabletRail and TabletDrawer (Figma 2224:379, 2242:1272)", () => {
         "w-[232px]",
         "border-e",
         "bg-surface-ink/88",
-        "backdrop:bg-surface-void-black/66",
+        "backdrop:bg-scrim/66",
         "duration-slow",
         "data-[state=closing]:duration-base",
         "ease-standard",
@@ -785,9 +785,9 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
     expect(within(panel).queryAllByRole("listitem")).toHaveLength(0); // no fabricated items
   });
 
-  it("theme: Dark checked; Light and System disabled; selecting stores nothing", async () => {
+  it("theme (ADR-007): Light, Dark, System; System by default; a choice is stored and checked", async () => {
+    window.localStorage.removeItem("munsit-theme");
     const { t } = renderBar("ar");
-    const setItem = vi.spyOn(Storage.prototype, "setItem");
     const trigger = screen.getByRole("button", { name: t.appearance });
     expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
     expect(trigger.querySelector("svg")?.getAttribute("data-icon")).toBe("moon");
@@ -795,17 +795,22 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
     const menu = screen.getByRole("menu", { name: t.appearance });
     const options = within(menu).getAllByRole("menuitemradio");
     expect(options.map((o) => o.textContent)).toEqual([
-      t.theme.dark,
       t.theme.light,
+      t.theme.dark,
       t.theme.system,
     ]);
-    expect(options.map((o) => o.getAttribute("aria-checked"))).toEqual(["true", "false", "false"]);
-    expect(options.map((o) => (o as HTMLButtonElement).disabled)).toEqual([false, true, true]);
+    expect(options.map((o) => o.getAttribute("aria-checked"))).toEqual(["false", "false", "true"]);
+    expect(options.map((o) => (o as HTMLButtonElement).disabled)).toEqual([false, false, false]);
     await userEvent.click(options[0] as HTMLElement);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(setItem).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("munsit-theme")).toBe("light");
     expect(document.cookie).toBe("");
-    setItem.mockRestore();
+    await userEvent.click(trigger);
+    const checked = within(screen.getByRole("menu", { name: t.appearance }))
+      .getAllByRole("menuitemradio")
+      .map((o) => o.getAttribute("aria-checked"));
+    expect(checked).toEqual(["true", "false", "false"]);
+    window.localStorage.removeItem("munsit-theme");
   });
 
   it.each<Locale>(["ar", "en"])(
@@ -849,22 +854,21 @@ describe("Top Bar controls (Figma 2211:170, 2224:399, 2238:923)", () => {
     expect(ar.getAttribute("href")).toBe("/folders/f2?tab=notes&tag=a&tag=b");
   });
 
-  it("theme trigger: ArrowDown opens on the first available item, ArrowUp on the last (Menu §3.3)", async () => {
+  it("theme trigger: ArrowDown opens on the first item, ArrowUp on the last (Menu §3.3)", async () => {
     const { t } = renderBar("ar");
     const trigger = screen.getByRole("button", { name: t.appearance });
     trigger.focus();
     await userEvent.keyboard("{ArrowDown}");
     const menu = screen.getByRole("menu", { name: t.appearance });
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    const [dark] = within(menu).getAllByRole("menuitemradio");
-    expect(document.activeElement).toBe(dark);
+    const [light] = within(menu).getAllByRole("menuitemradio");
+    expect(document.activeElement).toBe(light);
     await userEvent.keyboard("{Escape}");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     trigger.focus();
     await userEvent.keyboard("{ArrowUp}");
-    // Light and System are disabled, so the last available item is Dark.
     expect(document.activeElement).toBe(
-      within(screen.getByRole("menu", { name: t.appearance })).getAllByRole("menuitemradio")[0],
+      within(screen.getByRole("menu", { name: t.appearance })).getAllByRole("menuitemradio")[2],
     );
     // The key-handler wrapper adds no box, role or tab stop.
     const wrapper = trigger.parentElement;

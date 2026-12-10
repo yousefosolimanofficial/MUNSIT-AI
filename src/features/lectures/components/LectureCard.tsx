@@ -276,7 +276,9 @@ export function LectureCard({ lecture, layout, copy, locale }: LectureCardProps)
         data-lecture-card="grid"
         className={`${CARD_BASE} ${CARD_LAYOUT.grid}`}
       >
-        <div className="relative">
+        {/* Thumbnail + overlays (badge, more): a brand-dark surface, so they keep the Dark
+            tokens in Light (ADR-007). */}
+        <div className="relative" data-theme="dark">
           <LectureThumbnail art={lecture.art} layout="grid" />
           <div className="absolute start-[11px] top-[11px]">{badge}</div>
           <MoreButton layout="grid" label={copy.card.more} describedBy={titleId} />

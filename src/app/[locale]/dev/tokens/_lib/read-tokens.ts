@@ -93,10 +93,12 @@ export function readDesignTokens(): DesignTokens {
       ([, figmaName = ""]) => [`--color-${toCssName(figmaName)}`, figmaName],
     ),
   );
-  const colors = declarations(tokens, "--color-").map((token) => ({
-    ...token,
-    figmaName: figmaColorNames.get(token.name) ?? "—",
-  }));
+  // Only the 19 Figma (Dark) reference colours from `@theme static`; the theme blocks and the
+  // ADR-007 role tokens (on-accent, scrim) are not reference colours (design-values §21).
+  const themeBlock = /@theme static\s*\{([\s\S]*?)\n\}/.exec(tokens)?.[1] ?? "";
+  const colors = declarations(themeBlock, "--color-")
+    .filter((token) => figmaColorNames.has(token.name))
+    .map((token) => ({ ...token, figmaName: figmaColorNames.get(token.name) ?? "—" }));
 
   const families = new Map(
     [

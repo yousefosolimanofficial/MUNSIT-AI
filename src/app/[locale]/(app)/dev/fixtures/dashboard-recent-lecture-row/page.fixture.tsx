@@ -154,7 +154,7 @@ export default async function RecentLectureRowFixturePage({
       <p
         role="note"
         data-fixture-banner=""
-        className="rounded-md bg-semantic-warning px-md py-xs text-center text-dashboard-button text-surface-void-black"
+        className="rounded-md bg-semantic-warning px-md py-xs text-center text-dashboard-button text-on-accent"
       >
         {BANNER[lang]}
       </p>

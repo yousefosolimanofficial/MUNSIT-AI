@@ -33,7 +33,7 @@ export default defineConfig({
   reporter: process.env.CI
     ? [["list"], ["github"], ["html", { open: "never", outputFolder: "playwright-report-bff" }]]
     : "list",
-  use: { baseURL, trace: "on-first-retry" },
+  use: { baseURL, trace: "on-first-retry", colorScheme: "dark" },
   // No WebKit project: Playwright's WebKit does not send the `__Host-`/`Secure` session cookie
   // over plain-HTTP localhost, so no session can be tested there, and `next start` has no HTTPS.
   // Safari's bfcache is covered by the `pageshow` safeguard and its simulated-restore test.

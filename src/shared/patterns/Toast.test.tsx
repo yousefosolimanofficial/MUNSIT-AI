@@ -89,7 +89,7 @@ describe("Toast — variants (Figma 2462:1771)", () => {
       expect(toast?.className).toContain("max-w-[420px]");
       const markEl = toast?.querySelector("span");
       expect(markEl?.className).toContain(mark);
-      expect(markEl?.className).toContain("text-surface-void-black");
+      expect(markEl?.className).toContain("text-on-accent");
       expect(markEl?.getAttribute("aria-hidden")).toBe("true");
       expect(markEl?.querySelector("svg")?.getAttribute("data-icon")).toBe(icon);
       expect(markEl?.querySelector("svg")?.getAttribute("width")).toBe("13");

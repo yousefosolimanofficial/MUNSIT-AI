@@ -79,7 +79,7 @@ const DIALOG_CLASSES = [
   "data-[state=closing]:pointer-events-none data-[state=closing]:opacity-0 data-[state=closing]:duration-base",
   "data-[state=closing]:[scale:calc(1_-_0.02_*_var(--motion-distance))]",
   // Scrim (§2.6) with the same timing.
-  "backdrop:bg-surface-void-black/66 backdrop:transition-opacity backdrop:duration-slow backdrop:ease-standard",
+  "backdrop:bg-scrim/66 backdrop:transition-opacity backdrop:duration-slow backdrop:ease-standard",
   "starting:open:backdrop:opacity-0",
   "data-[state=closing]:backdrop:opacity-0 data-[state=closing]:backdrop:duration-base",
 ].join(" ");

@@ -49,3 +49,26 @@ describe.each(LOGO_VARIANTS)("logo asset: %s", (variant) => {
     expect([asset.width, asset.height]).toEqual([...REFERENCE_SIZE[variant]]);
   });
 });
+
+/** Derived Light wordmark (ADR-007, owner request 2026-12-09); recorded when it was generated. */
+const LIGHT_SHA256 = {
+  horizontal: "fb1fd66e2d6f7bd041de6daa0aac41b8e468ce9f6e92dbdb9a316be281295f1d",
+} as const;
+
+describe("logo light asset: horizontal", () => {
+  const asset = LOGO_ASSETS.horizontal;
+  const bytes = readFileSync(join(root, "public", asset.lightSrc ?? "missing"));
+
+  it("is the recorded derived file", () => {
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe(LIGHT_SHA256.horizontal);
+  });
+
+  it("keeps the original size and RGBA format (no layout shift between themes)", () => {
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20), bytes[25]]).toEqual([908, 236, 6]);
+  });
+
+  it("only the Horizontal variant has a Light asset", () => {
+    expect(LOGO_ASSETS.full.lightSrc).toBeUndefined();
+    expect(LOGO_ASSETS.symbol.lightSrc).toBeUndefined();
+  });
+});

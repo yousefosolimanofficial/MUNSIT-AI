@@ -34,6 +34,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "on-first-retry",
+    colorScheme: "dark",
   },
   projects: [{ name: "production-chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {

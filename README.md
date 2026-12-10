@@ -202,7 +202,7 @@ Folders are created by the phase that first needs them, following the Roadmap §
 
 ## 12. Design System
 
-The design is **dark-only** and **RTL-first**. Summary (full values in the
+The design is **RTL-first** with Light, Dark and System themes ([ADR-007](docs/decisions/ADR-007-multi-theme.md); Dark is the Figma source, Light is PROPOSED; Landing and Authentication are Dark-only). Summary (full values in the
 [Design System Reference](docs/references/MUNSIT_AI_Design_System_Reference_v1.0.md)):
 
 - **Colors:** 19 variables in `01 — Brand Colors` (surfaces, text, neutrals, accents, semantic).

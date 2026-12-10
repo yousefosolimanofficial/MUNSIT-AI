@@ -246,7 +246,7 @@ describe("Sheet — classes and motion classes", () => {
       "border-accent-electric-sky/18",
       "bg-surface-obsidian/98",
       "shadow-[0_24px_64px_rgba(0,0,0,0.55)]",
-      "backdrop:bg-surface-void-black/66",
+      "backdrop:bg-scrim/66",
       "[translate:0_0%]",
       "transition-[translate,opacity]",
       "motion-reduce:transition-opacity",

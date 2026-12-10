@@ -45,7 +45,7 @@ const FOCUS_RING =
  * exists for this card; 50% is a local constant pending visual approval.
  */
 const UPLOAD = [
-  "relative isolate flex min-w-0 items-center gap-[14px] rail:flex-1",
+  "relative isolate flex min-w-0 bg-surface-void-black items-center gap-[14px] rail:flex-1",
   "rounded-xl px-[20px] py-[18px] rail:min-h-[102px]",
   "text-start cursor-not-allowed",
   FOCUS_RING,
@@ -72,7 +72,13 @@ export function QuickActions({ copy }: { copy: QuickActionsCopy }) {
   return (
     <div data-dashboard-quick-actions="" className={WRAPPER}>
       {/* Icon tile at the inline start, then the text (Figma draws RTL: tile on the right). */}
-      <button type="button" aria-disabled="true" data-dashboard-upload="" className={UPLOAD}>
+      <button
+        type="button"
+        aria-disabled="true"
+        data-dashboard-upload=""
+        data-theme="dark"
+        className={UPLOAD}
+      >
         <span aria-hidden="true" className={UPLOAD_GRADIENT} />
         <span className={UPLOAD_TILE}>
           <Icon name="cloudUpload" size={26} />

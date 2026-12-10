@@ -1450,3 +1450,47 @@ Small`, meta row date (Cairo caption) / duration (`Dashboard/Meta` + clock 14, g
   - Empty / No Results use the shared EmptyState, not the page-04 illustration (D-P10-2); the
     Filter Sheet adds the shared Sheet's close button.
   - Loading / Error / Partial / filtered-zero are owner-approved proposed extensions (D-P10-2).
+
+## 21. Theme system (ADR-007) — token audit and PROPOSED Light palette
+
+Dark values are the Figma values (§1, unchanged). **Light values are PROPOSED**: chosen in code
+for WCAG 2.2 AA, not read from Figma (Figma has no Light mode). The owner reviews them visually
+before merge. Defined only in `src/design-system/tokens.css` (`[data-theme="light"]`).
+
+**Token audit.** Every colour utility in scope already used the semantic variables; no
+hard-coded theme colours were found. Two uses of `surface-void-black` meant a role, not a surface,
+and moved to new role tokens:
+
+- text on accent fills (Button primary, Toast action, Upgrade CTA, goals, fixture banners) →
+  `--color-on-accent`;
+- overlay backdrops (Dialog, Sheet, Tablet Drawer) → `--color-scrim`.
+
+Decorative gradient literals (Lecture thumbnails, the processing bar stop `#56c2ff`) are Figma
+decorative values, not theme colours. Lecture Library: the fixtures banner moved to `on-accent`.
+
+| Token                             | Dark (Figma) | Light (PROPOSED) | Role / check (Light)                             |
+| --------------------------------- | ------------ | ---------------- | ------------------------------------------------ |
+| surface-void-black                | (§1)         | `#f3f5f9`        | page background                                  |
+| surface-ink / obsidian / graphite | (§1)         | `#ffffff`        | cards, panels, inputs                            |
+| surface-ember-hush                | (§1)         | `#fce8e8`        | error tint                                       |
+| text-primary                      | (§1)         | `#0d1117`        | 17.3:1 on page                                   |
+| text-secondary                    | (§1)         | `#475063`        | ≥ 7:1 on white                                   |
+| text-muted                        | (§1)         | `#646b78`        | ≥ 4.5:1 on page                                  |
+| muted-readable                    | (§1)         | `#576072`        | ≥ 4.5:1 on page                                  |
+| neutral mist                      | (§1)         | `#1f2430`        | strong neutral                                   |
+| neutral iron                      | (§1)         | `#c5cbd6`        | borders                                          |
+| neutral slate                     | (§1)         | `#e2e6ed`        | dividers, subtle fills                           |
+| accent-electric-sky               | (§1)         | `#1f5fd1`        | 5.8:1 as text; on-accent on it 5.8:1; focus ring |
+| accent-cobalt-edge                | (§1)         | `#143ca3`        | brand constant (same as Dark)                    |
+| accent-deep-space                 | (§1)         | `#02193b`        | brand constant (same as Dark)                    |
+| info-blue                         | (§1)         | `#0b74b5`        | ≈ 5:1                                            |
+| success                           | (§1)         | `#13804f`        | ≈ 5:1                                            |
+| coral (error)                     | (§1)         | `#c2302d`        | ≈ 5:1                                            |
+| warning                           | (§1)         | `#9a5b00`        | ≈ 5:1                                            |
+| on-accent (new)                   | `#040506`    | `#ffffff`        | text on accent fills                             |
+| scrim (new)                       | `#040506`    | `#040506`        | backdrop at 66%                                  |
+
+Brand surfaces that stay dark in Light (`data-theme="dark"`): Lecture grid thumbnail with its
+status badge and more button, Welcome hero, Upgrade card, upload
+quick action. Logo in Light: `public/brand/Munsit_Logo_Horizontal_Light.png`, derived from the original with only the wordmark pixels set to `#0d1117` (18.9:1 on white; alpha kept, symbol untouched, same 908 × 236 size; checksum in `brand.test.ts`). Full and Symbol variants are unchanged (Symbol needs no Light copy).
+Excluded, Dark-only: Landing, Authentication, flashcard study.

@@ -109,7 +109,7 @@ export function UpcomingGoals({
                     aria-hidden="true"
                     className={
                       goal.done
-                        ? "flex size-[24px] shrink-0 items-center justify-center rounded-[11px] bg-accent-success-green text-surface-void-black"
+                        ? "flex size-[24px] shrink-0 items-center justify-center rounded-[11px] bg-accent-success-green text-on-accent"
                         : "size-[24px] shrink-0 rounded-[11px] border-[1.5px] border-accent-electric-sky/45"
                     }
                   >

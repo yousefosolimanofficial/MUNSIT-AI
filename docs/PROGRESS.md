@@ -3,6 +3,10 @@
 Single resume point. A new session starts by reading this file, the latest phase report, and
 [docs/references/MUNSIT_AI_Development_Roadmap_v1.0.md](references/MUNSIT_AI_Development_Roadmap_v1.0.md).
 
+- **Theme system (ADR-007): IN PROGRESS, Draft PR** (owner decisions 2026-12-09). Light, Dark and
+  System (default) on the App Shell, shared components, Dashboard and Lecture Library (#122
+  integrated 2026-12-10). Light palette PROPOSED (design-values §21), owner visual review pending.
+  Landing and Authentication stay Dark-only. Draft until final owner approval.
 - **Phase 21 — Authentication integration: IN PROGRESS — DEVELOPMENT ONLY** (owner decision
   2026-11-30; ADR-005 approved for development only, 2026-12-01).
   - **Merged:**

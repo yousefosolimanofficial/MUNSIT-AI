@@ -1,12 +1,12 @@
 /*
- * MUNSIT AI — document base (Phase 02). Dark only: no light palette exists (Design System
- * Reference §0). Default text style is `Dashboard/Body`, the application default scale.
+ * MUNSIT AI — document base (Phase 02; themes ADR-007). Colors and `color-scheme` follow the
+ * active theme tokens (dark by default). Default text style is `Dashboard/Body`.
  * Font family comes from Tailwind preflight (`html { font-family: var(--font-sans) }`).
  */
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: dark; /* overridden by [data-theme] in tokens.css */
     background-color: var(--color-surface-void-black);
     color: var(--color-text-primary);
   }
