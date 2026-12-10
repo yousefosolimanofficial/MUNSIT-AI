@@ -1400,7 +1400,7 @@ Decorative gradient literals (Lecture thumbnails) are not theme colours.
 | neutral slate                     | (§1)         | `#e2e6ed`        | dividers, subtle fills                           |
 | accent-electric-sky               | (§1)         | `#1f5fd1`        | 5.8:1 as text; on-accent on it 5.8:1; focus ring |
 | accent-cobalt-edge                | (§1)         | `#143ca3`        | brand constant (same as Dark)                    |
-| accent-deep-space                 | (§1)         | `#02193b`        | brand constant (same as Dark); logo plate        |
+| accent-deep-space                 | (§1)         | `#02193b`        | brand constant (same as Dark)                    |
 | info-blue                         | (§1)         | `#0b74b5`        | ≈ 5:1                                            |
 | success                           | (§1)         | `#13804f`        | ≈ 5:1                                            |
 | coral (error)                     | (§1)         | `#c2302d`        | ≈ 5:1                                            |
@@ -1409,5 +1409,5 @@ Decorative gradient literals (Lecture thumbnails) are not theme colours.
 | scrim (new)                       | `#040506`    | `#040506`        | backdrop at 66%                                  |
 
 Brand surfaces that stay dark in Light (`data-theme="dark"`): Welcome hero, Upgrade card, upload
-quick action. The white logo wordmark sits on a `deep-space` plate in Light (art not recoloured).
+quick action. Logo in Light: `public/brand/Munsit_Logo_Horizontal_Light.png`, derived from the original with only the wordmark pixels set to `#0d1117` (18.9:1 on white; alpha kept, symbol untouched, same 908 × 236 size; checksum in `brand.test.ts`). Full and Symbol variants are unchanged (Symbol needs no Light copy).
 Excluded, Dark-only: Landing, Authentication, flashcard study.

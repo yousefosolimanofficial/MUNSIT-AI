@@ -20,8 +20,7 @@
    meaning differs per theme: `--color-on-accent` (text on accent fills; was `void-black`) and
    `--color-scrim` (overlay backdrop; always near-black).
 5. **Brand panels stay dark** in Light (`data-theme="dark"` on the Welcome hero, Upgrade card and
-   upload quick action). The white logo wordmark sits on a brand-dark plate in Light; the art is
-   never recoloured.
+   upload quick action). In Light, the Horizontal logo uses a derived asset (owner request 2026-12-09): the original with only the wordmark set to Light text-primary `#0d1117`, the gradient symbol untouched, same size, no plate or filter.
 6. **Scope:** App Shell (Sidebar, Rail, Drawer, top bars, bottom bar, More sheet), the shared
    components they use, Dashboard and (after #122 is integrated) Lecture Library.
 7. **Excluded, Dark-only on purpose:** Landing, Authentication (`/login`, `/register`,
