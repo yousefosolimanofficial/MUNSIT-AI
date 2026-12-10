@@ -1453,9 +1453,8 @@ Small`, meta row date (Cairo caption) / duration (`Dashboard/Meta` + clock 14, g
 
 ## 21. Theme system (ADR-007) — token audit and PROPOSED Light palette
 
-Dark values are the Figma values (§1, unchanged). **Light values are PROPOSED**: chosen in code
-for WCAG 2.2 AA, not read from Figma (Figma has no Light mode). The owner reviews them visually
-before merge. Defined only in `src/design-system/tokens.css` (`[data-theme="light"]`).
+Dark values are the Figma values (§1, unchanged). **Light values are owner-approved** (2026-12-10, PR
+#124): chosen in code for WCAG 2.2 AA, not read from Figma (Figma has no Light mode). Defined only in `src/design-system/tokens.css` (`[data-theme="light"]`).
 
 **Token audit.** Every colour utility in scope already used the semantic variables; no
 hard-coded theme colours were found. Two uses of `surface-void-black` meant a role, not a surface,

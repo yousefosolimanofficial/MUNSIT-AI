@@ -1,8 +1,8 @@
 # ADR-007: Light, Dark and System themes (replaces dark-only)
 
-- **Status:** Accepted by the owner (2026-12-09) for implementation. The **Light palette is
-  PROPOSED**: the owner reviews it visually before merge. Figma has no Light mode, so no Light
-  value is Figma-verified ([design-values §21](../design-values.md#21-theme-system-adr-007--token-audit-and-proposed-light-palette)).
+- **Status:** **Implemented and closed** (PR #124, merged 2026-12-10 as `02d008c`). The Light
+  palette was **approved by the owner** after visual and browser review (2026-12-10). Figma has no
+  Light mode, so no Light value is Figma-verified ([design-values §21](../design-values.md#21-theme-system-adr-007--token-audit-and-proposed-light-palette)).
 - **Supersedes:** the "dark-only" rule in `CLAUDE.md`, README §Design and ADR-001 context. The
   read-only Design System Reference is unchanged and still defines the Dark values.
 

@@ -3,10 +3,13 @@
 Single resume point. A new session starts by reading this file, the latest phase report, and
 [docs/references/MUNSIT_AI_Development_Roadmap_v1.0.md](references/MUNSIT_AI_Development_Roadmap_v1.0.md).
 
-- **Theme system (ADR-007): IN PROGRESS, Draft PR** (owner decisions 2026-12-09). Light, Dark and
-  System (default) on the App Shell, shared components, Dashboard and Lecture Library (#122
-  integrated 2026-12-10). Light palette PROPOSED (design-values §21), owner visual review pending.
-  Landing and Authentication stay Dark-only. Draft until final owner approval.
+- **Theme system (ADR-007): CLOSED — IMPLEMENTED** (PR #124, merged 2026-12-10 as `02d008c`).
+  Light, Dark and System (default) on the App Shell, shared components, Dashboard and Lecture
+  Library. Light palette owner-approved after visual review (design-values §21). Landing and
+  Authentication stay Dark-only. PR #123 (Local Upload) stays separate and unmerged.
+- **Next: Frontend Completion mode** (owner direction 2026-12-10): page inventory prepared for owner
+  review; no new pages before it is reviewed. Visual refinements, animations, micro-interactions
+  and performance go to a later Product Polish phase.
 - **Phase 21 — Authentication integration: IN PROGRESS — DEVELOPMENT ONLY** (owner decision
   2026-11-30; ADR-005 approved for development only, 2026-12-01).
   - **Merged:**
@@ -359,7 +362,7 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 07  | Landing Page                        | In progress (Increment 0 complete)                     |
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)       |
 | 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
-| 10  | Lecture Management                  | In progress (P10-1 Lecture Library UI, draft PR)       |
+| 10  | Lecture Management                  | In progress (P10-1 Library UI merged, #122)            |
 | 11  | Lecture Details                     | Not started                                            |
 | 12  | Live Recording                      | Not started                                            |
 | 13  | AI Virtual Tutor                    | Not started                                            |
