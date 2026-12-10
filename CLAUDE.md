@@ -118,7 +118,7 @@ checklist: [docs/FEATURE_DELIVERY_CHECKLIST.md](docs/FEATURE_DELIVERY_CHECKLIST.
 ## Design System rules
 
 - Themes: Light, Dark, System (default) per [ADR-007](docs/decisions/ADR-007-multi-theme.md).
-  Dark is the Figma source of truth and must not change visually; Light values are PROPOSED
+  Dark is the Figma source of truth and must not change visually; Light values are owner-approved (not in Figma)
   (design-values §21). Landing and Authentication stay Dark-only. Use semantic tokens only; never
   hard-code theme colours.
 - Use only the 19 color variables and the 5 spacing + 5 radius tokens from the Design
