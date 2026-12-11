@@ -370,8 +370,8 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 15  | AI Question Bank                    | UI-complete, fixtures (merged #127)                    |
 | 16  | My Notes                            | UI-complete, fixtures (merged #126, 36df9ab)           |
 | 17  | AI Flashcards                       | UI-complete, fixtures (merged #127)                    |
-| 18  | Favorites                           | In progress (Batch 05; UI, fixtures)                   |
-| 19  | My Folders                          | In progress (Batch 05; UI, fixtures)                   |
+| 18  | Favorites                           | UI-complete, fixtures (merged #130)                    |
+| 19  | My Folders                          | UI-complete, fixtures (merged #130)                    |
 | 20  | Profile & Settings                  | UI-complete, fixtures (merged #129)                    |
 | 21  | API integration                     | In progress (dev only; A1+A3-A5 merged; A2 blocked)    |
 | 22  | Testing & hardening                 | Not started                                            |
@@ -445,6 +445,26 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-11: Original Figma frontend roadmap UI-complete (within approved scope).** Batch 05
+CLOSED: PR #130 squash-merged as `5029da4` (head `e742f41`); post-merge CI on `main` (run 48877071647) `check` + `e2e` success. Every Figma module screen (Batches 01–05, Phases 11–20) is implemented.
+
+- **Production functionality:** routing, shell, navigation, themes, locales, the Landing and Auth
+  UI, and honest unavailable states for every module that needs backend data. Production shows no
+  sample data; `AUTHENTICATION_AVAILABLE=false` and ADR-006 stay in force.
+- **Development demo functionality only:** module interactions on `/dev/fixtures/*` (404 in
+  production), backed by fixture adapters and session/local storage. They are "UI-complete, not
+  functional" until the Integration phase.
+- Phases 21–23 (integration, hardening, deployment) and the open blockers below are unchanged.
+  PR #123 stays separate and unmerged.
+
+**High priority for the Product Polish phase (functional consistency; not implemented yet):**
+
+1. Synchronize note creation and title changes with Favorites and Folders.
+2. Unify Notes folder organization with My Folders.
+3. Verify cross-module demo data consistency.
+
+All existing Product Polish, Integration, Security and Quality backlog items are kept.
 
 **2026-12-11: Batch 04 CLOSED** — PR #129 squash-merged as `a168b2d` (head `c57d960`); post-merge
 CI on `main` (run 48863878915) `check` + `e2e` success. Phase 20: UI-complete with fixtures, not
