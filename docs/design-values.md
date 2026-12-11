@@ -1725,3 +1725,44 @@ Layout: desktop inline-start side nav; tablet chip tabs; mobile overview list, s
 - Profile read / update, avatar upload, password change, sessions list / revoke, logout,
   notification settings, subscription / billing, data export and account deletion contracts.
 - Server sync of learning preferences and theme / language.
+
+## 26. Batch 05 — Favorites (page 12) and My Folders (page 13), 2026-12-11
+
+Figma (read-only): page 12 `2309:12692` (components `2437:2`: Toggle `2437:18`, Content Card
+`2437:467`, Folder Preview `2437:530`, Undo Toast `2437:555`, Details Panel / Sheet
+`2437:556/587`, Move To Folder `2437:620`, Error Dialog `2443:6225`; Library `2440:5608/6417/7140/
+7818/8469`; Management `2443:6226/7005/7778`; Organization `2443:8405/9042/9682`; overlays
+`2444:7912`–`9133`; states `2444:9556/9610/9782`; empty `2518:13833/14208/14619`). Page 13
+`2309:12693` (components `2449:2`; Library `2450:4336/5284/6163`; Details `2450:6969/7681/8382`;
+Create / Rename / Color / Delete `2454:5951/6050/6133/6222`; Add Content `2454:6297`; Move
+`2454:6509`; Add To Folder `2454:6617`; menus `2454:6729`, `2606:11618`; sort `2454:6910/6977`;
+organization `2454:9261`; states `2454:11728/13159/13819/14043`; empty `2519:10837`).
+
+**Data model (demo only).** One shared store, `src/shared/collections` (sessionStorage
+`munsit.demo.collections.v1`), holds favorite keys and folders (`type:id` keys over lectures,
+summaries, question sets and notes). Lecture Details, the Summaries library and reader, and Notes
+read and write it. Every count and statistic is derived from it; nothing is hardcoded. Items are
+resolved from the existing module fixtures (`_collections/catalog.ts`). No backend contract is
+assumed.
+
+**Deviations / decisions**
+
+- Deleting a folder removes only the folder; its items and favorites stay (confirmation dialog).
+- The Favorites details panel / sheet is a Dialog; the mobile filter sheet is the shared
+  FilterDropdowns.
+- "Move to folder" from Favorites adds the item to a folder (a favorite has no single folder).
+- Note edits and new notes from the Notes demo are not reflected in collection titles. The Notes
+  module's own folder chips are separate from My Folders.
+- Production routes show honest unavailable states; fixtures are 404 in production.
+- PROPOSED copy: unavailable / loading notices, recolored and deleted toasts, details folder lines,
+  move "already in folder", view and selection labels, item menu label, all English strings.
+
+**Backlog (Product Polish)**
+
+- Bottom-sheet variants for details and filters on mobile; drag-and-drop organization; motion for
+  undo toasts and card removal; hide the tab-strip scrollbar on mobile.
+
+**Backlog (Integration)**
+
+- Favorites and folders API (list, toggle, create / rename / recolor / delete, add / remove / move
+  items) and server-side counts; catalog resolution from real module data.

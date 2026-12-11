@@ -1,0 +1,67 @@
+{
+  "types": {
+    "lecture": "Lecture",
+    "summary": "Summary",
+    "questions": "Question set",
+    "note": "Note"
+  },
+  "tabs": {
+    "label": "Content type",
+    "all": "All",
+    "lecture": "Lectures",
+    "summary": "Summaries",
+    "questions": "Questions",
+    "note": "Notes"
+  },
+  "meta": {
+    "ready": "Ready",
+    "processing": "Processing",
+    "questionCount": "{count} questions",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "mixed": "Mixed"
+    },
+    "summaryTypes": {
+      "short": "Short summary",
+      "detailed": "Detailed summary",
+      "keyPoints": "Key points"
+    },
+    "linked": "Linked to a lecture",
+    "noTime": "No timestamp",
+    "noCourse": "No course"
+  },
+  "count": {
+    "one": "1 item",
+    "two": "2 items",
+    "few": "{count} items",
+    "many": "{count} items"
+  },
+  "colors": {
+    "sky": "Electric Sky",
+    "cobalt": "Cobalt Blue",
+    "info": "Info Blue",
+    "success": "Success Green"
+  },
+  "demoNote": "Demo: these are the same folders as My Folders, not separate collections. Removing an item from a folder keeps it in Favorites, and removing it from Favorites never deletes the original.",
+  "unavailableAction": "Not available yet — there is no service that saves favorites and folders to your account.",
+  "cancel": "Cancel",
+  "close": "Close",
+  "undo": "Undo",
+  "retry": "Try again",
+  "home": "Back to home",
+  "clearFilters": "Clear filters",
+  "noResultsTitle": "No matching results",
+  "noResultsBody": "Try a different search or filters.",
+  "courseLabel": "Course",
+  "allCourses": "All courses",
+  "sortLabel": "Sort",
+  "viewLabel": "View",
+  "viewGrid": "Grid",
+  "viewList": "List",
+  "folderPicker": {
+    "label": "Folders",
+    "current": "Current folder"
+  }
+}

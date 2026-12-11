@@ -34,7 +34,11 @@ import {
   type NoteQuery,
   type NotesLibraryState,
 } from "../model/library";
-import { demoNotesStore, useDemoNotes } from "../model/notes-demo-store.fixture";
+import {
+  demoNotesStore,
+  setDemoNoteFavorite,
+  useDemoNotes,
+} from "../model/notes-demo-store.fixture";
 import { MoveFolderDialog } from "./NoteDialogs";
 
 /*
@@ -562,7 +566,7 @@ function DemoNotesLibrary({
     },
     onMove: setMoving,
     onToggleFavorite: (n) => {
-      demoNotesStore.save({ ...n, favorite: !n.favorite });
+      setDemoNoteFavorite(n.id, !n.favorite);
       toast.show({
         kind: "success",
         message: n.favorite ? copy.toast.unfavorited : copy.toast.favorited,

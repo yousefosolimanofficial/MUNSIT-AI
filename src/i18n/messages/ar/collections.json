@@ -1,0 +1,67 @@
+{
+  "types": {
+    "lecture": "محاضرة",
+    "summary": "ملخص",
+    "questions": "مجموعة أسئلة",
+    "note": "ملاحظة"
+  },
+  "tabs": {
+    "label": "نوع المحتوى",
+    "all": "الكل",
+    "lecture": "المحاضرات",
+    "summary": "الملخصات",
+    "questions": "الأسئلة",
+    "note": "الملاحظات"
+  },
+  "meta": {
+    "ready": "جاهزة",
+    "processing": "قيد المعالجة",
+    "questionCount": "{count} سؤال",
+    "difficulty": {
+      "easy": "سهل",
+      "medium": "متوسط",
+      "hard": "صعب",
+      "mixed": "مختلط"
+    },
+    "summaryTypes": {
+      "short": "ملخص مختصر",
+      "detailed": "ملخص تفصيلي",
+      "keyPoints": "نقاط أساسية"
+    },
+    "linked": "مرتبطة بمحاضرة",
+    "noTime": "بدون توقيت",
+    "noCourse": "بدون مادة"
+  },
+  "count": {
+    "one": "عنصر واحد",
+    "two": "عنصران",
+    "few": "{count} عناصر",
+    "many": "{count} عنصر"
+  },
+  "colors": {
+    "sky": "Electric Sky",
+    "cobalt": "Cobalt Blue",
+    "info": "Info Blue",
+    "success": "Success Green"
+  },
+  "demoNote": "عرض تجريبي: المجلدات هنا هي نفس وحدة «مجلداتي» وليست مجموعات منفصلة. إزالة عنصر من مجلد لا تُزيله من المفضلة، وإزالته من المفضلة لا تحذف المحتوى الأصلي.",
+  "unavailableAction": "غير متاح حاليًا — لسه مفيش خدمة بتحفظ المفضلة والمجلدات لحسابك.",
+  "cancel": "إلغاء",
+  "close": "إغلاق",
+  "undo": "تراجع",
+  "retry": "إعادة المحاولة",
+  "home": "العودة للرئيسية",
+  "clearFilters": "مسح الفلاتر",
+  "noResultsTitle": "مفيش نتائج مطابقة للبحث",
+  "noResultsBody": "جرّب تغيّر كلمة البحث أو الفلاتر.",
+  "courseLabel": "المادة",
+  "allCourses": "كل المواد",
+  "sortLabel": "الترتيب",
+  "viewLabel": "طريقة العرض",
+  "viewGrid": "شبكة",
+  "viewList": "قائمة",
+  "folderPicker": {
+    "label": "المجلدات",
+    "current": "المجلد الحالي"
+  }
+}

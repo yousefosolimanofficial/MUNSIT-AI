@@ -48,7 +48,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
  * Summaries + Reader, My Notes + Editor) are covered by batch-01*.spec.ts; the Question Bank and
  * Flashcards libraries (Batch 02) by batch-02-demo.spec.ts; Live Recording (Batch 03, honest
  * unavailable notice) by batch-03-demo.spec.ts; the six Settings routes (Batch 04) by
- * batch-04-settings.spec.ts.
+ * batch-04-settings.spec.ts; Favorites and Folders (Batch 05, honest unavailable states) by
+ * batch-05-collections.spec.ts.
  */
 const NOT_PLACEHOLDERS = new Set([
   "landing",
@@ -74,6 +75,9 @@ const NOT_PLACEHOLDERS = new Set([
   "notes.editor",
   "questions",
   "flashcards",
+  "favorites",
+  "folders",
+  "folders.detail",
 ]);
 const PLACEHOLDERS = Object.entries(ROUTES)
   .filter(([key]) => !key.startsWith("dev.") && !NOT_PLACEHOLDERS.has(key))
@@ -215,7 +219,7 @@ for (const { locale, dir, prefix } of LOCALES) {
   test.describe(`placeholders: accessibility and keyboard (${locale})`, () => {
     const AXE_URLS = [
       "/login",
-      "/favorites",
+      "/flashcards/new",
       "/lectures/sample-1",
       "/flashcards/sample-1/study",
       "/settings/security",
@@ -236,7 +240,7 @@ for (const { locale, dir, prefix } of LOCALES) {
     }
 
     test("a placeholder has no interactive elements (no stray tab stops)", async ({ page }) => {
-      await page.goto(localized(prefix, "/favorites"));
+      await page.goto(localized(prefix, "/flashcards/new"));
       const focusable = await page
         .locator("main")
         .locator("a, button, input, select, textarea, [tabindex]")
@@ -247,7 +251,7 @@ for (const { locale, dir, prefix } of LOCALES) {
 
   test.describe(`placeholders: viewports (${locale})`, () => {
     for (const width of [1440, 768, 390, 320]) {
-      for (const url of ["/favorites", "/folders", "/flashcards/sample-1/study"]) {
+      for (const url of ["/questions/new", "/flashcards/new", "/flashcards/sample-1/study"]) {
         const path = localized(prefix, url);
         test(`${width}px ${path}: no horizontal overflow, card inside the viewport`, async ({
           page,

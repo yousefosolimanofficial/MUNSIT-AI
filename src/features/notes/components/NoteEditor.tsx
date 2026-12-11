@@ -22,7 +22,12 @@ import {
   type NoteFolderId,
   type NoteLinkLecture,
 } from "../model/library";
-import { demoNotesStore, useDemoHydrated, useDemoNotes } from "../model/notes-demo-store.fixture";
+import {
+  demoNotesStore,
+  setDemoNoteFavorite,
+  useDemoHydrated,
+  useDemoNotes,
+} from "../model/notes-demo-store.fixture";
 import { LinkLectureDialog, MoveFolderDialog, NotesAssistant } from "./NoteDialogs";
 
 /*
@@ -287,6 +292,7 @@ function Editor({
       favorite: draft.favorite,
       folder: draft.folder,
     });
+    setDemoNoteFavorite(stored.id, draft.favorite);
     const next = { ...draft, title: draft.title.trim() };
     setDraft(next);
     setSaved(next);
