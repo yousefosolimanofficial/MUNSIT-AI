@@ -67,6 +67,8 @@ export const ROUTES = {
   /** Development-only demo fixtures (Batch 03): not routes in production builds. */
   "dev.recordingFixture": "/dev/fixtures/recording",
   "dev.tutorFixture": "/dev/fixtures/tutor",
+  // Batch 04 (Phase 20): Settings demo.
+  "dev.settingsFixture": "/dev/fixtures/settings",
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

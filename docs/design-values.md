@@ -1683,3 +1683,45 @@ components `2339:438`, Quick Quiz `2358:5734`, Session Completed `2358:5820`, As
 
 - Recording upload / save, transcription and processing contracts (Phase 12 backend).
 - AI Tutor service, conversation API, quiz generation; production tutor route (D-08).
+
+## 25. Batch 04 — Profile & Settings (page 14), 2026-12-11
+
+Figma (read-only): page 14 `2451:20302`; components `2461:2` (Navigation `2461:279`, Tabs `2461:514`,
+Toggle `2461:564`, Profile Input `2461:591`, Password Input `2461:622`, Avatar `2461:651`, preference
+selectors `2461:692`–`2461:1033`, Change Password `2462:1434`, Session card `2462:1461`, Plan card
+`2462:1489`, Logout `2462:1490`, End Sessions `2462:1551`, Delete Account flow `2462:1646`, Avatar modal
+`2462:1736`, Toast `2462:1771`, Error dialog `2462:1926`). Screens Desktop/Tablet/Mobile: Overview
+`2463:1162/1917/2538`, Edit Profile `2463:3109/3548/3954`, Preferences `2463:4291/4838/5356`,
+Notifications `2463:5806/6258/6681`, Security `2463:7036/7507/7949`, Subscription & Account
+`2463:8323/8758/9164`; state sheets `2464:5195/5347/5428/5664/5850`; Unsaved dialog `2611:4809`.
+Layout: desktop inline-start side nav; tablet chip tabs; mobile overview list, sub-pages with a back link.
+
+**Deviations / decisions**
+
+- Theme: Figma shows Dark only with Light / System "قريبا"; all three are enabled through the
+  ADR-007 provider (owner-approved themes) and apply immediately.
+- App language uses the real locale routing (link to the same page in the other locale).
+- Learning preferences persist on this device only (`munsit-learning-preferences`, localStorage) and
+  feed the AI Tutor setup defaults. No server sync.
+- Production routes have no profile, sessions, plan or notification data: honest unavailable states
+  (no sample account). Sample data appears only on `/dev/fixtures/settings` (404 in production).
+- Save profile, change password, end sessions, logout, data request and delete account never
+  succeed: they end in the designed failure / unavailable dialogs. Notification switches are
+  preview-only and never saved. Avatar upload actions are disabled.
+- The "account" nav item links to the `#account` section of Subscription & Account (Figma has no
+  separate account screen).
+- In-app / email notification rows have no hint (none in Figma).
+- PROPOSED copy: unavailable notices and notes, saveFailedBody, changeFailedBody, endFailed,
+  logoutFailed, avatarUnavailable, appliesNow, localNote, demoNote, newRequired, show / hide, all
+  English strings.
+
+**Backlog (Product Polish)**
+
+- Avatar crop / upload interaction and motion for the nav indicator and toggles.
+- Plan comparison / upgrade screen detail (explore and details buttons are disabled).
+
+**Backlog (Integration)**
+
+- Profile read / update, avatar upload, password change, sessions list / revoke, logout,
+  notification settings, subscription / billing, data export and account deletion contracts.
+- Server sync of learning preferences and theme / language.

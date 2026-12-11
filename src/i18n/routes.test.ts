@@ -62,6 +62,7 @@ const APPROVED_INVENTORY = {
   "dev.flashcardStudyFixture": "/dev/fixtures/flashcard-study",
   "dev.recordingFixture": "/dev/fixtures/recording",
   "dev.tutorFixture": "/dev/fixtures/tutor",
+  "dev.settingsFixture": "/dev/fixtures/settings",
 };
 
 describe("route constants (approved inventory)", () => {

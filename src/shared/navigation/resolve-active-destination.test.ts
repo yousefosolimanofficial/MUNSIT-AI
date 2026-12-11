@@ -66,6 +66,7 @@ const TABLE: readonly [path: string, routeKey: RouteKey, destination: Destinatio
   ["/dev/fixtures/flashcard-study", "dev.flashcardStudyFixture", null],
   ["/dev/fixtures/recording", "dev.recordingFixture", null],
   ["/dev/fixtures/tutor", "dev.tutorFixture", null],
+  ["/dev/fixtures/settings", "dev.settingsFixture", null],
 ];
 
 describe("route table", () => {

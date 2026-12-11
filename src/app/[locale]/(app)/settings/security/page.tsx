@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
+import { getLocale, getMessages } from "next-intl/server";
 
-import { placeholderMetadata, RoutePlaceholder } from "@/app/[locale]/_components/RoutePlaceholder";
+import { placeholderMetadata } from "@/app/[locale]/_components/RoutePlaceholder";
+import { PRODUCTION_SETTINGS_LINKS, SettingsView } from "@/features/settings";
+import type { AppLocale } from "@/i18n/routing";
 
-/** Phase 04 placeholder (route key `settings.security`; path in `src/i18n/routes.ts`). Not implemented yet. */
+/*
+ * Settings — security (Roadmap Phase 20, Batch 04). No account backend and Authentication is
+ * unavailable, so account data is never shown: profile, notification, security and subscription
+ * sections render their unavailable state. Theme, app language and learning defaults work locally.
+ */
+
 export function generateMetadata(): Promise<Metadata> {
   return placeholderMetadata("settings.security");
 }
 
-export default function Page() {
-  return <RoutePlaceholder routeKey="settings.security" />;
+export default async function Page() {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  return (
+    <SettingsView
+      screen="security"
+      copy={messages.settings}
+      links={PRODUCTION_SETTINGS_LINKS}
+      locale={locale as AppLocale}
+    />
+  );
 }

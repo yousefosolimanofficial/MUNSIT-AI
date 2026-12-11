@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { Link } from "@/i18n/navigation";
+import { useLearningPreferences } from "@/shared/preferences/learning-preferences";
 import type { ROUTES } from "@/i18n/routes";
 import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
@@ -81,7 +82,17 @@ export function TutorExperience({
   const [stage, setStage] = useState<"setup" | "workspace">(
     initial === "setup" ? "setup" : "workspace",
   );
-  const [settings, setSettings] = useState<TutorSettings>(DEFAULT_TUTOR_SETTINGS);
+  // Defaults come from Settings → Study preferences (stored on this device); a choice made here
+  // applies to this session only.
+  const [stored] = useLearningPreferences();
+  const [chosen, setSettings] = useState<TutorSettings | null>(null);
+  const settings: TutorSettings = chosen ?? {
+    ...DEFAULT_TUTOR_SETTINGS,
+    avatar: stored.avatar,
+    level: stored.level,
+    method: stored.style,
+    language: stored.explanationLanguage === "en" ? "en" : DEFAULT_TUTOR_SETTINGS.language,
+  };
   const total = lesson.steps.length;
 
   const [view, setView] = useState<BoardView>({
