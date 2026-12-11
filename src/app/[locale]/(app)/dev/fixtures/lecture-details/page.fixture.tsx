@@ -7,6 +7,7 @@ import {
   LectureDetailPage,
   type LectureDetailState,
 } from "@/features/lectures";
+import { ROUTES } from "@/i18n/routes";
 
 /*
  * Development-only FIXTURE for Lecture Details (Phase 11, Batch 01).
@@ -77,7 +78,13 @@ export default async function LectureDetailsFixturePage({
       >
         {BANNER[locale === "en" ? "en" : "ar"]}
       </p>
-      <LectureDetailPage state={stateFor(name)} copy={messages.lectureDetail} locale={locale} />
+      <LectureDetailPage
+        state={stateFor(name)}
+        copy={messages.lectureDetail}
+        locale={locale}
+        backPath={ROUTES["dev.lecturesFixture"]}
+        summaryLink={{ pathname: ROUTES["dev.summaryReaderFixture"], query: { id: "sx-1" } }}
+      />
     </div>
   );
 }

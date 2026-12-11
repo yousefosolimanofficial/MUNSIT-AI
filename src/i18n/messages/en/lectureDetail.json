@@ -54,7 +54,8 @@
     "subtitle": "The lecture's main ideas, organised for quick review.",
     "regenerate": "Regenerate summary",
     "saveToNotes": "Save to notes",
-    "copy": "Copy summary"
+    "copy": "Copy summary",
+    "openFull": "Open full summary"
   },
   "highlights": {
     "title": "Key points",

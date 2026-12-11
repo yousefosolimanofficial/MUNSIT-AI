@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 import type { AppMessages } from "@/i18n/messages";
+import { Link } from "@/i18n/navigation";
+import type { ROUTES } from "@/i18n/routes";
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { ErrorCard } from "@/shared/patterns/ErrorCard";
 import { Skeleton, SkeletonRegion, SkeletonText } from "@/shared/patterns/Skeleton";
@@ -24,11 +26,13 @@ import {
  *   (3 / 2 / 1 columns); "Load more" summary row.
  * - No Summaries backend: create, filters, sort, favourite, card menu, reader and load more render
  *   unavailable (`aria-disabled`). Search filters the loaded list locally.
- * - The Reader (`2388:3947`) and overlays are not part of this delivery; the route stays a
- *   placeholder.
+ * - "Read" links to the Reader only when `readerPath` is given (dev demo); production keeps it
+ *   unavailable because the Reader has no data source.
  */
 
 export type SummariesCopy = AppMessages["summaries"];
+
+type ReaderPath = (typeof ROUTES)["dev.summaryReaderFixture"];
 
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-accent-electric-sky";
@@ -100,10 +104,12 @@ function SummaryCard({
   summary,
   copy,
   locale,
+  readerPath,
 }: {
   summary: Summary;
   copy: SummariesCopy;
   locale: string;
+  readerPath: ReaderPath | undefined;
 }) {
   const type = TYPE_STYLE[summary.type];
   const small = `inline-flex size-[32px] items-center justify-center rounded-[10px] border cursor-not-allowed ${FOCUS}`;
@@ -162,9 +168,19 @@ function SummaryCard({
           {formatDate(summary.date, locale)}
         </span>
       </div>
-      <Button {...unavailable(copy)} className={`w-full ${UNAVAILABLE_PRIMARY}`}>
-        {copy.card.read}
-      </Button>
+      {readerPath ? (
+        <Link
+          href={{ pathname: readerPath, query: { id: summary.id } }}
+          data-summary-read=""
+          className={`inline-flex h-[44px] w-full items-center justify-center rounded-md bg-accent-electric-sky px-lg text-dashboard-button text-on-accent ${FOCUS}`}
+        >
+          {copy.card.read}
+        </Link>
+      ) : (
+        <Button {...unavailable(copy)} className={`w-full ${UNAVAILABLE_PRIMARY}`}>
+          {copy.card.read}
+        </Button>
+      )}
     </li>
   );
 }
@@ -174,11 +190,13 @@ function Library({
   stats,
   copy,
   locale,
+  readerPath,
 }: {
   summaries: readonly Summary[];
   stats: { total: number; courses: number; saved: number };
   copy: SummariesCopy;
   locale: string;
+  readerPath: ReaderPath | undefined;
 }) {
   const [search, setSearch] = useState("");
   const visible = filterSummaries(summaries, search);
@@ -254,7 +272,13 @@ function Library({
       ) : (
         <ul aria-label={copy.card.list} className="grid gap-[20px] rail:grid-cols-2 xl:grid-cols-3">
           {visible.map((s) => (
-            <SummaryCard key={s.id} summary={s} copy={copy} locale={locale} />
+            <SummaryCard
+              key={s.id}
+              summary={s}
+              copy={copy}
+              locale={locale}
+              readerPath={readerPath}
+            />
           ))}
         </ul>
       )}
@@ -278,10 +302,13 @@ export function SummariesPage({
   state,
   copy,
   locale,
+  readerPath,
 }: {
   state: SummaryLibraryState;
   copy: SummariesCopy;
   locale: string;
+  /** Dev demo only: the Reader fixture route. Omitted in production (reader stays unavailable). */
+  readerPath?: ReaderPath;
 }) {
   return (
     <div className="flex flex-col gap-[24px]" data-summaries-page={state.kind}>
@@ -313,7 +340,13 @@ export function SummariesPage({
           </div>
         </SkeletonRegion>
       ) : (
-        <Library summaries={state.summaries} stats={state.stats} copy={copy} locale={locale} />
+        <Library
+          summaries={state.summaries}
+          stats={state.stats}
+          copy={copy}
+          locale={locale}
+          readerPath={readerPath}
+        />
       )}
     </div>
   );

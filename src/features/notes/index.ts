@@ -21,3 +21,12 @@ export {
   NOTES_FIXTURE,
   NOTES_STATS_FIXTURE,
 } from "./model/notes.fixture";
+export {
+  NoteEditorPage,
+  type NoteEditorLinks,
+  type NoteEditorState,
+  type NotesEditorCopy,
+} from "./components/NoteEditor";
+export { NOTE_FOLDER_IDS, noteFolder, type NoteFolderId } from "./model/library";
+/** DEVELOPMENT FIXTURE ONLY: editor sample bodies and course options. */
+export { NOTE_COURSES_FIXTURE, NOTE_EDITOR_BODIES_FIXTURE } from "./model/notes.fixture";

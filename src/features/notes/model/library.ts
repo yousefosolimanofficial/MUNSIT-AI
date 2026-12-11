@@ -16,10 +16,19 @@ export interface Note {
   /** ISO date of the last edit. */
   readonly updated: string;
   readonly favorite: boolean;
+  /** Folder the note lives in; absent → derived (`lectures` when linked, else `personal`). */
+  readonly folder?: NoteFolderId;
 }
 
 export const NOTE_FOLDERS = ["all", "lectures", "personal", "exams"] as const;
 export type NoteFolder = (typeof NOTE_FOLDERS)[number];
+/** A real folder (not the "all notes" view). */
+export type NoteFolderId = Exclude<NoteFolder, "all">;
+export const NOTE_FOLDER_IDS: readonly NoteFolderId[] = ["lectures", "personal", "exams"];
+
+export function noteFolder(note: Note): NoteFolderId {
+  return note.folder ?? (note.lecture ? "lectures" : "personal");
+}
 
 export interface NotesStats {
   readonly total: number;

@@ -16,3 +16,20 @@ export {
 } from "./model/library";
 /** DEVELOPMENT FIXTURE ONLY: Figma sample cards for the dev fixture page and tests. */
 export { SUMMARIES_FIXTURE, SUMMARY_STATS_FIXTURE } from "./model/summaries.fixture";
+export {
+  SummaryReaderPage,
+  TreeDiagram,
+  type SummaryReaderCopy,
+  type SummaryReaderLinks,
+} from "./components/SummaryReader";
+export {
+  resolveSummaryReader,
+  summaryToText,
+  UNAVAILABLE_SUMMARY_READER_SOURCE,
+  type ReaderBlock,
+  type SummaryDocument,
+  type SummaryReaderSource,
+  type SummaryReaderState,
+} from "./model/reader";
+/** DEVELOPMENT FIXTURE ONLY: the Figma Reader sample (Binary Search Trees). */
+export { SUMMARY_DOCUMENT_FIXTURE, summaryDocumentFixture } from "./model/reader.fixture";

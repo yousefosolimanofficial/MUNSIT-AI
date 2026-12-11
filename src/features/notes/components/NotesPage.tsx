@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { AppMessages } from "@/i18n/messages";
+import { Link } from "@/i18n/navigation";
+import type { ROUTES } from "@/i18n/routes";
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { ErrorCard } from "@/shared/patterns/ErrorCard";
 import { Skeleton, SkeletonRegion, SkeletonText } from "@/shared/patterns/Skeleton";
@@ -17,6 +19,7 @@ import {
   type NoteFolder,
   type NotesLibraryState,
 } from "../model/library";
+import { useDemoNotes } from "../model/notes-demo-store.fixture";
 
 /*
  * My Notes library (Phase 16, Batch 01; Figma Desktop `2426:162`, Tablet `2426:1780`, Mobile
@@ -122,7 +125,50 @@ function StatCard({
   );
 }
 
-function NoteCard({ note, copy, locale }: { note: Note; copy: NotesCopy; locale: string }) {
+/** Dev demo only: the Note Editor fixture route (`?id=` a note id, or `new`). */
+type EditorPath = (typeof ROUTES)["dev.noteEditorFixture"];
+
+const LINK_PRIMARY =
+  "inline-flex h-[44px] items-center justify-center rounded-md bg-accent-electric-sky px-lg text-dashboard-button whitespace-nowrap text-on-accent";
+const LINK_SECONDARY =
+  "inline-flex h-[44px] items-center justify-center rounded-md border border-accent-electric-sky/30 bg-accent-electric-sky/8 px-lg text-dashboard-button whitespace-nowrap text-accent-electric-sky";
+
+function EditorLink({
+  path,
+  id,
+  secondary,
+  className = "",
+  children,
+  ...data
+}: {
+  path: EditorPath;
+  id: string;
+  secondary?: boolean;
+  className?: string;
+  children: ReactNode;
+} & Record<`data-${string}`, string>) {
+  return (
+    <Link
+      href={{ pathname: path, query: { id } }}
+      className={`${secondary ? LINK_SECONDARY : LINK_PRIMARY} ${FOCUS} ${className}`}
+      {...data}
+    >
+      {children}
+    </Link>
+  );
+}
+
+function NoteCard({
+  note,
+  copy,
+  locale,
+  editorPath,
+}: {
+  note: Note;
+  copy: NotesCopy;
+  locale: string;
+  editorPath: EditorPath | undefined;
+}) {
   const small = `inline-flex size-[32px] cursor-not-allowed items-center justify-center rounded-[10px] border ${FOCUS}`;
   const linked = note.lecture !== null;
   return (
@@ -196,13 +242,19 @@ function NoteCard({ note, copy, locale }: { note: Note; copy: NotesCopy; locale:
       <p className="text-dashboard-caption text-text-muted-readable">
         {fill(copy.card.updated, { date: formatDate(note.updated, locale) })}
       </p>
-      <Button
-        variant="secondary"
-        {...unavailable(copy)}
-        className={`w-full ${UNAVAILABLE_SECONDARY}`}
-      >
-        {copy.card.open}
-      </Button>
+      {editorPath ? (
+        <EditorLink path={editorPath} id={note.id} secondary className="w-full" data-note-open="">
+          {copy.card.open}
+        </EditorLink>
+      ) : (
+        <Button
+          variant="secondary"
+          {...unavailable(copy)}
+          className={`w-full ${UNAVAILABLE_SECONDARY}`}
+        >
+          {copy.card.open}
+        </Button>
+      )}
     </li>
   );
 }
@@ -211,27 +263,37 @@ function Library({
   state,
   copy,
   locale,
+  editorPath,
 }: {
   state: Extract<NotesLibraryState, { kind: "ready" }>;
   copy: NotesCopy;
   locale: string;
+  editorPath: EditorPath | undefined;
 }) {
   const [search, setSearch] = useState("");
   const [tag, setTag] = useState<string | null>(null);
-  const visible = filterNotes(state.notes, search, tag);
+  // Dev demo: overlay this tab's saved edits (session storage). Production passes no editorPath.
+  const notes = useDemoNotes(state.notes, editorPath !== undefined);
+  const visible = filterNotes(notes, search, tag);
   const t = copy.toolbar;
   const trigger = `${FIELD} cursor-not-allowed justify-between text-dashboard-body-medium text-text-muted ${FOCUS}`;
 
-  if (state.notes.length === 0) {
+  if (notes.length === 0) {
     return (
       <EmptyState
         icon="note"
         title={copy.empty.title}
         description={copy.empty.body}
         actions={
-          <Button {...unavailable(copy)} className={UNAVAILABLE_PRIMARY}>
-            {copy.empty.action}
-          </Button>
+          editorPath ? (
+            <EditorLink path={editorPath} id="new" data-note-create="">
+              {copy.empty.action}
+            </EditorLink>
+          ) : (
+            <Button {...unavailable(copy)} className={UNAVAILABLE_PRIMARY}>
+              {copy.empty.action}
+            </Button>
+          )
         }
       />
     );
@@ -344,7 +406,7 @@ function Library({
               className="grid gap-[20px] rail:grid-cols-2 xl:grid-cols-3"
             >
               {visible.map((n) => (
-                <NoteCard key={n.id} note={n} copy={copy} locale={locale} />
+                <NoteCard key={n.id} note={n} copy={copy} locale={locale} editorPath={editorPath} />
               ))}
             </ul>
           )}
@@ -366,10 +428,13 @@ export function NotesPage({
   state,
   copy,
   locale,
+  editorPath,
 }: {
   state: NotesLibraryState;
   copy: NotesCopy;
   locale: string;
+  /** Dev demo only: Note Editor fixture route; enables open/create links and session edits. */
+  editorPath?: EditorPath;
 }) {
   return (
     <div className="flex flex-col gap-[24px]" data-notes-page={state.kind}>
@@ -378,9 +443,15 @@ export function NotesPage({
           <h1 className="text-dashboard-title-l text-text-primary">{copy.title}</h1>
           <p className="text-dashboard-body text-text-secondary">{copy.subtitle}</p>
         </div>
-        <Button {...unavailable(copy)} className={`w-full rail:w-auto ${UNAVAILABLE_PRIMARY}`}>
-          {copy.create}
-        </Button>
+        {editorPath ? (
+          <EditorLink path={editorPath} id="new" className="w-full rail:w-auto" data-note-create="">
+            {copy.create}
+          </EditorLink>
+        ) : (
+          <Button {...unavailable(copy)} className={`w-full rail:w-auto ${UNAVAILABLE_PRIMARY}`}>
+            {copy.create}
+          </Button>
+        )}
       </header>
       {state.kind === "unavailable" ? (
         <Card padding="md">
@@ -401,7 +472,7 @@ export function NotesPage({
           </div>
         </SkeletonRegion>
       ) : (
-        <Library state={state} copy={copy} locale={locale} />
+        <Library state={state} copy={copy} locale={locale} editorPath={editorPath} />
       )}
     </div>
   );

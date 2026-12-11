@@ -81,3 +81,28 @@ export const NOTE_TAGS_FIXTURE: readonly string[] = [
   "Definitions",
   "Concepts",
 ];
+
+/**
+ * DEVELOPMENT FIXTURE ONLY — the full body drawn in the Note Editor (Figma `2429:2858`, Writing
+ * view) for "Binary Search Tree Properties", in the editor's plain-text markup (`## ` heading,
+ * `- ` bullet, `==…==` highlight, `> ` quote). Other sample notes open with their card body.
+ */
+export const NOTE_EDITOR_BODIES_FIXTURE: Readonly<Record<string, string>> = {
+  "nx-1": [
+    "## الخاصية الأساسية",
+    "القيم الأصغر من العقدة الحالية بتكون في الجزء الشمال، والقيم الأكبر في الجزء اليمين، وده بيساعدنا ننظم عملية البحث.",
+    "- Root Node: أول عقدة في الشجرة",
+    "- Left Subtree: القيم الأصغر",
+    "- Right Subtree: القيم الأكبر",
+    "==أهم نقطة: البحث بيبدأ من الـRoot ويقارن كل مرة.==",
+    "> مراجعة: الفرق بين Binary Tree وBST.",
+  ].join("\n"),
+};
+
+/** DEVELOPMENT FIXTURE ONLY — courses offered by the editor's course field (the sample cards' courses). */
+export const NOTE_COURSES_FIXTURE = [
+  { code: "CS201", name: "Data Structures" },
+  { code: "CS202", name: "Object-Oriented Programming" },
+  { code: "MATH101", name: "Calculus" },
+  { code: "AI301", name: "Artificial Intelligence" },
+] as const;

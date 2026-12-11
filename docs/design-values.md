@@ -1540,3 +1540,38 @@ accessible names, `transcript.more`, `transcript.seekTo`, `transcript.noMatches`
 `notes`: `unavailableAction`, `stats.label`, `toolbar.label`, `card.favorite`, `card.favorited`,
 `card.more`, `card.tags`, `card.list`, `states.unavailable`, `states.loading`. All English
 values are PROPOSED.
+
+### 22.4 Reader, Editor and dev demo (Batch 01 continuation, 2026-12-11)
+
+Figma nodes read: Summary Reader Desktop `2388:3947` (Short/Detailed content, `Tree Diagram`
+`2374:368`), Export `2392:4580`, Generate Questions `2392:4648`, Note Editor Desktop `2429:2858`
+(toolbar `2428:2126`, metadata `2428:2531`), Delete Confirmation `2432:4779`.
+
+- **Tree diagram** is drawn as inline SVG from data (node centres from the Large 520×230 frame;
+  Small scales the same viewBox) so it follows the theme tokens. It never mirrors in RTL.
+- **Reader layout:** main column at inline-start, 380px side column at inline-end on `xl`; below
+  `xl` the side column stacks under the main column (Tablet/Mobile frames `2388:4591`/`2388:5223`
+  not read; stacking is a minor positioning decision).
+- **Key Points** type: no frame read; it reuses Figma's Short/Detailed sample text.
+- **Rich text:** Figma states the toolbar is a prototype. The body is plain text; the toolbar
+  inserts markers (`# `, `## `, `- `, `1. `, `> `, `**`, `_`, `==`). Undo/Redo/Underline are
+  unavailable.
+- **Delete icon:** no trash icon in the 40-icon set; the shared `alert` icon is used.
+- **Dev demo routes** (development-only `page.fixture.tsx`, 404 in production):
+  `dev.lecturesFixture`, `dev.lectureDetailsFixture`, `dev.summariesFixture`,
+  `dev.summaryReaderFixture`, `dev.notesFixture`, `dev.noteEditorFixture`. Note edits persist in
+  `sessionStorage` of the current tab only (`notes-demo-store.fixture.ts`).
+
+PROPOSED copy (both locales unless noted): reader aria labels (type selector, actions group, tree
+diagram, search path), copy-success/failure toasts, "source lecture unavailable" body text,
+reader states, `lectureDetail.summary.openFull` ("فتح الملخص الكامل"); notes editor
+placeholders, save status "تم الحفظ"/"مسودة جديدة", toolbar aria labels, tag input hint, toasts,
+editor states. English for all Figma Arabic strings above.
+
+Not implemented (frames not read in this pass): Summary Card Options `2392:4188`, Course/Type/Sort
+filters `2392:4274`–`2392:4412`, Reader Assistant `2392:4475`, Create Summary `2392:4002`, Reader
+/Modal States `2394:7041`/`2394:7471`, List View `2383:1203`; Notes AI Assistant `2431:3238`,
+Organization `2431:4435`, Note Options `2432:4492`, Move To Folder `2432:4693`, Link Lecture
+`2432:4847`, Filters `2432:4933`–`2432:5142`, AI Suggestion States `2433:7611`, Transcript Note
+`2433:5723`; Lecture Details page-05 Playback Speed `2308:8699`, mobile AI sheet `2308:8579`,
+Slides `2297:3957` diagrams.

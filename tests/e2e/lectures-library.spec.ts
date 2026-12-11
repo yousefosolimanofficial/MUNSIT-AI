@@ -151,7 +151,8 @@ for (const l of LOCALES) {
       await open(page, `${l.prefix}${FIXTURE}`, 1440, 1400);
       const url = page.url();
       const all = page.locator(
-        "[data-lecture-action], [data-lecture-more], [data-lectures-upload]",
+        // The demo "open" link on ready cards (Batch 01 dev demo) is a real link, not unsupported.
+        "[data-lecture-action]:not([data-lecture-open]), [data-lecture-more], [data-lectures-upload]",
       );
       for (const el of await all.all()) {
         await expect(el).toHaveAttribute("aria-disabled", "true");

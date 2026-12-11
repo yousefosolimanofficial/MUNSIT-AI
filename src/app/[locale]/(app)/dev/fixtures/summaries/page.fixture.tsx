@@ -8,6 +8,7 @@ import {
   SummariesPage,
   type SummaryLibraryState,
 } from "@/features/summaries";
+import { ROUTES } from "@/i18n/routes";
 
 /*
  * Development-only FIXTURE for My Summaries (Phase 14, Batch 01). Not a route in production
@@ -62,7 +63,12 @@ export default async function SummariesFixturePage({
       >
         {BANNER[locale === "en" ? "en" : "ar"]}
       </p>
-      <SummariesPage state={stateFor(name)} copy={messages.summaries} locale={locale} />
+      <SummariesPage
+        state={stateFor(name)}
+        copy={messages.summaries}
+        locale={locale}
+        readerPath={ROUTES["dev.summaryReaderFixture"]}
+      />
     </div>
   );
 }

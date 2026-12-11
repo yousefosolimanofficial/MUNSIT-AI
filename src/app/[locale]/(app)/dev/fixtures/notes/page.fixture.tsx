@@ -10,6 +10,7 @@ import {
   NotesPage,
   type NotesLibraryState,
 } from "@/features/notes";
+import { ROUTES } from "@/i18n/routes";
 
 /*
  * Development-only FIXTURE for My Notes (Phase 16, Batch 01). Not a route in production
@@ -76,7 +77,12 @@ export default async function NotesFixturePage({
       >
         {BANNER[locale === "en" ? "en" : "ar"]}
       </p>
-      <NotesPage state={stateFor(name)} copy={messages.notes} locale={locale} />
+      <NotesPage
+        state={stateFor(name)}
+        copy={messages.notes}
+        locale={locale}
+        editorPath={ROUTES["dev.noteEditorFixture"]}
+      />
     </div>
   );
 }

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { AppMessages } from "@/i18n/messages";
+import { Link } from "@/i18n/navigation";
+import type { ROUTES } from "@/i18n/routes";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
 import { Sheet } from "@/shared/ui/Sheet";
@@ -437,7 +439,21 @@ function TranscriptPanel({
   );
 }
 
-function SummaryPanel({ lecture, copy }: { lecture: LectureDetail; copy: LectureDetailCopy }) {
+/** Dev demo only: link from the Summary tool to the Summary Reader fixture. */
+export interface LectureSummaryLink {
+  readonly pathname: (typeof ROUTES)["dev.summaryReaderFixture"];
+  readonly query: { readonly id: string };
+}
+
+function SummaryPanel({
+  lecture,
+  copy,
+  summaryLink,
+}: {
+  lecture: LectureDetail;
+  copy: LectureDetailCopy;
+  summaryLink: LectureSummaryLink | undefined;
+}) {
   const s = copy.summary;
   return (
     <div className={PANEL} data-panel="summary">
@@ -446,6 +462,16 @@ function SummaryPanel({ lecture, copy }: { lecture: LectureDetail; copy: Lecture
         subtitle={s.subtitle}
         actions={
           <>
+            {summaryLink ? (
+              <Link
+                href={{ pathname: summaryLink.pathname, query: { ...summaryLink.query } }}
+                data-lecture-open-summary=""
+                className="inline-flex h-[36px] items-center gap-[6px] rounded-[10px] bg-accent-electric-sky px-[12px] text-dashboard-caption text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-accent-electric-sky"
+              >
+                <Icon name="fileText" size={14} />
+                {s.openFull}
+              </Link>
+            ) : null}
             <Unavailable label={s.copy} copy={copy} />
             <Unavailable label={s.saveToNotes} copy={copy} />
             <Unavailable label={s.regenerate} copy={copy} />
@@ -882,9 +908,11 @@ function AssistantPanel({ lecture, copy }: { lecture: LectureDetail; copy: Lectu
 export function LectureWorkspace({
   lecture,
   copy,
+  summaryLink,
 }: {
   lecture: LectureDetail;
   copy: LectureDetailCopy;
+  summaryLink?: LectureSummaryLink | undefined;
 }) {
   const [position, setPosition] = useState(0);
   const [tool, setTool] = useState<Tool>("transcript");
@@ -894,7 +922,7 @@ export function LectureWorkspace({
 
   const panels: Record<Tool, ReactNode> = {
     transcript: <TranscriptPanel lecture={lecture} copy={copy} onSeek={seek} />,
-    summary: <SummaryPanel lecture={lecture} copy={copy} />,
+    summary: <SummaryPanel lecture={lecture} copy={copy} summaryLink={summaryLink} />,
     highlights: <HighlightsPanel lecture={lecture} copy={copy} onSeek={seek} />,
     questions: <QuestionsPanel lecture={lecture} copy={copy} />,
     notes: <NotesPanel lecture={lecture} copy={copy} onSeek={seek} />,

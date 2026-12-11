@@ -366,9 +366,9 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 11  | Lecture Details                     | In review (Batch 01, draft PR; UI-complete, fixtures)  |
 | 12  | Live Recording                      | Not started                                            |
 | 13  | AI Virtual Tutor                    | Not started                                            |
-| 14  | My Summaries                        | In review (Batch 01: Library only; Reader deferred)    |
+| 14  | My Summaries                        | In review (Batch 01: Library + Reader, fixtures)       |
 | 15  | AI Question Bank                    | Not started                                            |
-| 16  | My Notes                            | In review (Batch 01: Library only; Editor deferred)    |
+| 16  | My Notes                            | In review (Batch 01: Library + Editor, fixtures)       |
 | 17  | AI Flashcards                       | Not started                                            |
 | 18  | Favorites                           | Not started                                            |
 | 19  | My Folders                          | Not started                                            |

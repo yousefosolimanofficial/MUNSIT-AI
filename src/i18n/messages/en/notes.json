@@ -55,5 +55,73 @@
     "loading": "Loading notes…",
     "errorTitle": "Couldn't load notes",
     "errorBody": "We couldn't open your notes right now. Try again."
+  },
+  "editor": {
+    "pageTitle": "Note editor",
+    "newTitle": "New note",
+    "back": "Back to my notes",
+    "save": "Save",
+    "status": {
+      "unsaved": "Unsaved changes",
+      "saved": "Saved",
+      "new": "New draft"
+    },
+    "actionsLabel": "Note actions",
+    "ask": "Ask Munsit",
+    "favorite": "Add to favorites",
+    "more": "Note options",
+    "menu": {
+      "delete": "Delete note"
+    },
+    "titleLabel": "Note title",
+    "titlePlaceholder": "Note title",
+    "bodyLabel": "Note content",
+    "bodyPlaceholder": "Start writing here…",
+    "toolbar": {
+      "label": "Formatting",
+      "undo": "Undo",
+      "redo": "Redo",
+      "quote": "Quote",
+      "highlight": "Highlight",
+      "numbered": "Numbered list",
+      "bullet": "Bulleted list",
+      "underline": "Underline",
+      "italic": "Italic",
+      "bold": "Bold",
+      "h2": "Subheading",
+      "h1": "Heading"
+    },
+    "details": {
+      "title": "Note details",
+      "course": "Course",
+      "lecture": "Linked lecture",
+      "unlink": "Unlink",
+      "noLecture": "This note isn't linked to a lecture.",
+      "time": "Time in lecture",
+      "folder": "Folder",
+      "tags": "Tags",
+      "addTag": "Add tag",
+      "tagInput": "Type a tag and press Enter",
+      "removeTag": "Remove tag {tag}",
+      "modified": "Last modified"
+    },
+    "delete": {
+      "title": "Delete note?",
+      "body": "Are you sure you want to delete this note?",
+      "cancel": "Cancel",
+      "confirm": "Delete note"
+    },
+    "toast": {
+      "saved": "Note saved.",
+      "deleted": "Note deleted.",
+      "titleRequired": "Add a title before saving."
+    },
+    "states": {
+      "unavailable": "The note editor isn't available yet.",
+      "errorTitle": "Couldn't load the note",
+      "errorBody": "We couldn't open the note right now. Try again.",
+      "notFoundTitle": "This note doesn't exist",
+      "notFoundBody": "It may have been deleted in this preview."
+    }
   }
 }

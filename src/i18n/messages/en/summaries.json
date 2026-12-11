@@ -47,5 +47,61 @@
     "loading": "Loading summaries…",
     "errorTitle": "Couldn't load summaries",
     "errorBody": "Something went wrong while loading summaries. Try again later."
+  },
+  "reader": {
+    "pageTitle": "Summary reader",
+    "back": "Back to summaries",
+    "breadcrumbRoot": "My summaries",
+    "sourceLecture": "Source lecture:",
+    "typeLabel": "Summary type",
+    "actionsLabel": "Summary actions",
+    "actions": {
+      "favorite": "Add to favorites",
+      "copy": "Copy content",
+      "export": "Export",
+      "more": "More",
+      "openLecture": "Open source lecture",
+      "toQuestions": "Turn summary into questions",
+      "ask": "Ask Munsit",
+      "simplify": "Simplify"
+    },
+    "tree": {
+      "label": "Binary search tree diagram",
+      "path": "Search path"
+    },
+    "copied": "Summary content copied.",
+    "copyFailed": "Couldn't copy the content. Try again.",
+    "export": {
+      "title": "Export summary",
+      "body": "Export isn't available in this version. You can copy the summary content instead.",
+      "copy": "Copy content",
+      "close": "Close"
+    },
+    "questions": {
+      "title": "Turn summary into questions",
+      "body": "An illustrative preview of a question based on the Binary Search Trees summary. Real questions are created from the question bank.",
+      "sampleLabel": "Sample question",
+      "question": "Where are values smaller than the current node stored in a Binary Search Tree?",
+      "answers": ["The left subtree", "The right subtree", "The root only"],
+      "continue": "Continue",
+      "close": "Close"
+    },
+    "lectureMissing": {
+      "title": "Source lecture unavailable",
+      "body": "The lecture linked to this summary isn't available right now.",
+      "close": "Close"
+    },
+    "states": {
+      "unavailable": "The summary reader isn't available yet.",
+      "errorTitle": "Something went wrong while loading the summary",
+      "errorBody": "Please try again shortly.",
+      "notFoundTitle": "This summary isn't available",
+      "notFoundBody": "The preview has content for one summary only (Binary Search Trees)."
+    },
+    "segments": {
+      "short": "Short",
+      "detailed": "Detailed",
+      "keyPoints": "Key points"
+    }
   }
 }

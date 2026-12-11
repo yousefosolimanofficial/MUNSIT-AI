@@ -1,7 +1,7 @@
 import { Button } from "@/shared/ui/Button";
 
 import type { LectureLibraryState } from "../model/library";
-import type { LecturesCopy } from "./LectureCard";
+import type { LectureDetailPath, LecturesCopy } from "./LectureCard";
 import { LectureLibrary } from "./LectureLibrary";
 import { UNAVAILABLE_ACTION } from "./unavailable-action";
 
@@ -20,10 +20,13 @@ export function LectureLibraryPage({
   state,
   copy,
   locale,
+  detailPath,
 }: {
   state: LectureLibraryState;
   copy: LecturesCopy;
   locale: string;
+  /** Dev demo only: ready cards link to the Lecture Details fixture. */
+  detailPath?: LectureDetailPath;
 }) {
   return (
     <div className="flex flex-col gap-[24px]" data-lectures-page="">
@@ -44,7 +47,7 @@ export function LectureLibraryPage({
           {copy.upload}
         </Button>
       </header>
-      <LectureLibrary state={state} copy={copy} locale={locale} />
+      <LectureLibrary state={state} copy={copy} locale={locale} detailPath={detailPath} />
     </div>
   );
 }

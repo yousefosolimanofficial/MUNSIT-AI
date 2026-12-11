@@ -49,6 +49,13 @@ export const ROUTES = {
   "dev.errorTest": "/dev/error-test",
   /** Development-only E2E fixture (`page.fixture.tsx`): not a route in production builds. */
   "dev.navigationGuardFixture": "/dev/fixtures/navigation-guard",
+  /** Development-only demo fixtures (Batch 01): not routes in production builds. */
+  "dev.lecturesFixture": "/dev/fixtures/lectures",
+  "dev.lectureDetailsFixture": "/dev/fixtures/lecture-details",
+  "dev.summariesFixture": "/dev/fixtures/summaries",
+  "dev.summaryReaderFixture": "/dev/fixtures/summary-reader",
+  "dev.notesFixture": "/dev/fixtures/notes",
+  "dev.noteEditorFixture": "/dev/fixtures/note-editor",
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;
