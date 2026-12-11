@@ -64,6 +64,9 @@ export const ROUTES = {
   "dev.flashcardCreateFixture": "/dev/fixtures/flashcard-create",
   "dev.flashcardDeckFixture": "/dev/fixtures/flashcard-deck",
   "dev.flashcardStudyFixture": "/dev/fixtures/flashcard-study",
+  /** Development-only demo fixtures (Batch 03): not routes in production builds. */
+  "dev.recordingFixture": "/dev/fixtures/recording",
+  "dev.tutorFixture": "/dev/fixtures/tutor",
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

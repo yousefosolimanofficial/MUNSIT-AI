@@ -46,7 +46,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
  * dashboard-home.spec.ts covers it. The Lecture Library (`lectures`) is not a placeholder since
  * Phase 10 P10-1; lectures-library.spec.ts covers it. Batch 01 screens (Lecture Details, My
  * Summaries + Reader, My Notes + Editor) are covered by batch-01*.spec.ts; the Question Bank and
- * Flashcards libraries (Batch 02) by batch-02-demo.spec.ts.
+ * Flashcards libraries (Batch 02) by batch-02-demo.spec.ts; Live Recording (Batch 03, honest
+ * unavailable notice) by batch-03-demo.spec.ts.
  */
 const NOT_PLACEHOLDERS = new Set([
   "landing",
@@ -58,6 +59,7 @@ const NOT_PLACEHOLDERS = new Set([
   "dashboard",
   "lectures",
   "lectures.detail",
+  "lectures.record",
   "summaries",
   "summaries.reader",
   "notes",

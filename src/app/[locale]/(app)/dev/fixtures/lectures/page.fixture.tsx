@@ -76,6 +76,7 @@ export default async function LectureLibraryFixturePage({
         copy={messages.lectures}
         locale={locale}
         detailPath={ROUTES["dev.lectureDetailsFixture"]}
+        recordPath={ROUTES["dev.recordingFixture"]}
       />
     </div>
   );

@@ -364,12 +364,12 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
 | 10  | Lecture Management                  | In progress (P10-1 Library UI merged, #122)            |
 | 11  | Lecture Details                     | UI-complete, fixtures (merged #126, 36df9ab)           |
-| 12  | Live Recording                      | Not started                                            |
-| 13  | AI Virtual Tutor                    | Not started                                            |
+| 12  | Live Recording                      | In progress (Batch 03; UI, fixtures, local audio)      |
+| 13  | AI Virtual Tutor                    | In progress (Batch 03; UI, fixtures)                   |
 | 14  | My Summaries                        | UI-complete, fixtures (merged #126, 36df9ab)           |
-| 15  | AI Question Bank                    | In progress (Batch 02; UI, fixtures)                   |
+| 15  | AI Question Bank                    | UI-complete, fixtures (merged #127)                    |
 | 16  | My Notes                            | UI-complete, fixtures (merged #126, 36df9ab)           |
-| 17  | AI Flashcards                       | In progress (Batch 02; UI, fixtures)                   |
+| 17  | AI Flashcards                       | UI-complete, fixtures (merged #127)                    |
 | 18  | Favorites                           | Not started                                            |
 | 19  | My Folders                          | Not started                                            |
 | 20  | Profile & Settings                  | Not started                                            |
@@ -445,6 +445,35 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-11: Batch 02 CLOSED** — PR #127 squash-merged as `084ff08` (head `a783c1a`); post-merge
+CI on `main` (run 48821326849): `check` success; `e2e` first attempt failed installing browsers
+(apt 403 from packages.microsoft.com, before any test ran); the re-run passed. Phases 15 / 17:
+UI-complete with fixtures, not functional.
+
+**2026-12-11: Batch 03, Live Recording (Phase 12) + AI Tutor (Phase 13)** (branch
+`phase/12-13-live-recording-ai-tutor`, one Draft PR; not merged without owner approval).
+"UI-complete, not functional".
+
+- **Production:** `/lectures/record` resolves `UNAVAILABLE_RECORDING_SOURCE` → header + honest
+  notice; the microphone is never requested. No production AI Tutor route (D-08 stays deferred).
+- **Dev fixtures (404 in production, banner):** `/dev/fixtures/recording` (`?preview=saving|saved|
+processing|save-failed|connection`), `/dev/fixtures/tutor` (`?state=setup|workspace|sample|
+loading|error|completed|unavailable`).
+- **Live Recording:** real local recording (getUserMedia + MediaRecorder + AnalyserNode waveform)
+  only after an explicit click; pause / resume / end confirm / review with `<audio>` playback /
+  discard confirm; mic selector; permission-denied, no-mic, unsupported, interrupted states; local
+  timestamped notes; navigation guard; tracks and AudioContext released on stop, discard and
+  unmount. Nothing is uploaded, saved, transcribed or analysed (Save stays unavailable).
+- **AI Tutor:** setup (3 avatars, level, method, language), workspace (avatar panel, whiteboard BST
+  with node states, 5 Figma steps + simpler + example, play / pause auto-advance, speed, captions,
+  prev / next / replay), ask panel (desktop aside, Sheet below 80rem; quick actions, menu,
+  suggestions), quick quiz (1 Figma question, honest counter), completion summary. Typed questions
+  always return the designed error — no answer is fabricated; the Figma sample exchange appears
+  only at `?state=sample`, labelled as a fixture.
+- **Links:** Lecture Library → recorder fixture; Lecture Details → tutor fixture; tutor → back to
+  Lecture Details.
+- Values, deviations and backlog: docs/design-values.md §24.
 
 **2026-12-11: Batch 01 CLOSED** — PR #126 squash-merged as `36df9ab` (head `4a35de8`); post-merge
 CI on `main` (run 48787992188) `check` + `e2e` success. Phases 11 / 14 / 16: UI-complete with

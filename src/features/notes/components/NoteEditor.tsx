@@ -143,13 +143,14 @@ function Toolbar({
   const tool = (label: string, content: ReactNode, insert: Insert | null) => (
     <button
       type="button"
-      aria-label={label}
       title={label}
       onClick={insert ? () => onInsert(insert) : undefined}
       {...(insert ? {} : unavailable(copy))}
       className={`${TOOL} ${insert ? "" : "cursor-not-allowed opacity-50"}`}
     >
-      <span aria-hidden="true" className="contents">
+      {/* Name from sr-only text (not aria-label) so the visible glyph never mismatches it. */}
+      <span className="sr-only">{label}</span>
+      <span aria-hidden="true" className="inline-flex items-center justify-center">
         {content}
       </span>
     </button>
