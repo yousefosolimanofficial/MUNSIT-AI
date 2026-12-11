@@ -2,6 +2,8 @@ import { useId, type ReactNode } from "react";
 
 import type { IconName } from "@/design-system/icons/manifest";
 import type { AppMessages } from "@/i18n/messages";
+import { Link } from "@/i18n/navigation";
+import type { ROUTES } from "@/i18n/routes";
 import { StatusBadge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
@@ -37,7 +39,11 @@ export interface LectureCardProps {
   layout: LectureCardLayout;
   copy: LecturesCopy;
   locale: string;
+  /** Dev demo only: Lecture Details fixture route; ready cards then link to it. */
+  detailPath?: LectureDetailPath;
 }
+
+export type LectureDetailPath = (typeof ROUTES)["dev.lectureDetailsFixture"];
 
 const CARD_BASE =
   "rounded-[16px] border border-accent-electric-sky/12 bg-surface-obsidian/88 transition-[background-color,border-color,box-shadow] duration-base ease-standard [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent-electric-sky/42 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-surface-obsidian/97 [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-[0_8px_14px_color-mix(in_srgb,var(--color-accent-electric-sky)_14%,transparent)]";
@@ -72,13 +78,28 @@ function CardAction({
   copy,
   describedBy,
   className,
+  href,
 }: {
   status: LectureStatus;
   copy: LecturesCopy;
   describedBy: string;
   className: string;
+  href?: { pathname: LectureDetailPath; query: { id: string } } | undefined;
 }) {
   const action = actionFor(status, copy);
+  if (href && status === "ready") {
+    return (
+      <Link
+        href={href}
+        aria-describedby={describedBy}
+        data-lecture-action={status}
+        data-lecture-open=""
+        className={`inline-flex h-[44px] items-center justify-center rounded-md bg-accent-electric-sky px-lg text-dashboard-button whitespace-nowrap text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-accent-electric-sky ${className}`}
+      >
+        {action.label}
+      </Link>
+    );
+  }
   return (
     <Button
       variant={action.variant}
@@ -247,7 +268,8 @@ function ListFeatures({ status, copy }: { status: LectureStatus; copy: LecturesC
   }
 }
 
-export function LectureCard({ lecture, layout, copy, locale }: LectureCardProps) {
+export function LectureCard({ lecture, layout, copy, locale, detailPath }: LectureCardProps) {
+  const href = detailPath ? { pathname: detailPath, query: { id: lecture.id } } : undefined;
   const titleId = useId();
   const course = courseLabel(lecture.course);
   const badge = (
@@ -293,6 +315,7 @@ export function LectureCard({ lecture, layout, copy, locale }: LectureCardProps)
             <GridFeatures status={lecture.status} copy={copy} />
           </div>
           <CardAction
+            href={href}
             status={lecture.status}
             copy={copy}
             describedBy={titleId}
@@ -319,6 +342,7 @@ export function LectureCard({ lecture, layout, copy, locale }: LectureCardProps)
       <div className="flex shrink-0 items-center gap-[16px]">
         {badge}
         <CardAction
+          href={href}
           status={lecture.status}
           copy={copy}
           describedBy={titleId}

@@ -1,0 +1,133 @@
+{
+  "pageTitle": "Lecture details",
+  "back": "Back to My Lectures",
+  "breadcrumbLabel": "Breadcrumb",
+  "libraryCrumb": "My Lectures",
+  "recording": "Audio recording",
+  "ready": "Ready",
+  "favorite": "Add to favorites",
+  "download": "Download content",
+  "more": "Lecture options",
+  "unavailableAction": "Not available yet",
+  "player": {
+    "label": "Lecture player",
+    "play": "Play",
+    "back10": "Back 10 seconds",
+    "forward10": "Forward 10 seconds",
+    "speed": "Playback speed",
+    "volume": "Volume",
+    "seek": "Playback position",
+    "more": "Player options",
+    "pause": "Pause",
+    "demoAudio": "Play an audio file from your device (preview)",
+    "demoAudioHint": "Development preview only: the file plays locally on your device and is never uploaded.",
+    "demoAudioLoaded": "File:"
+  },
+  "tabs": {
+    "label": "Lecture tools",
+    "transcript": "Transcript",
+    "summary": "AI summary",
+    "highlights": "Key points",
+    "questions": "Questions",
+    "notes": "Notes",
+    "slides": "Slides"
+  },
+  "categories": {
+    "definition": "Key definition",
+    "concept": "Core concept",
+    "review": "Review point",
+    "example": "Example"
+  },
+  "transcript": {
+    "title": "Lecture transcript",
+    "subtitle": "Review what the lecturer said, with timestamps.",
+    "search": "Search the lecture...",
+    "copySelected": "Copy selection",
+    "filter": "Filter highlights",
+    "more": "Transcript options",
+    "seekTo": "Go to",
+    "errorTitle": "Couldn't load the transcript",
+    "errorBody": "We couldn't load the transcript. Try again.",
+    "retry": "Try again",
+    "emptyTitle": "No transcript",
+    "emptyBody": "No transcript is available for this lecture.",
+    "noMatches": "No matching results."
+  },
+  "summary": {
+    "title": "AI summary",
+    "subtitle": "The lecture's main ideas, organised for quick review.",
+    "regenerate": "Regenerate summary",
+    "saveToNotes": "Save to notes",
+    "copy": "Copy summary",
+    "openFull": "Open full summary"
+  },
+  "highlights": {
+    "title": "Key points",
+    "subtitle": "Everything worth focusing on, in one place.",
+    "source": "Source: transcript",
+    "save": "Save to notes",
+    "ask": "Ask Munsit",
+    "filterLabel": "Filter by type"
+  },
+  "questions": {
+    "title": "Test your understanding",
+    "subtitle": "Turn what you learned into questions.",
+    "typeLabel": "Question type",
+    "typeValue": "Multiple choice",
+    "difficultyLabel": "Difficulty",
+    "difficultyValue": "Medium",
+    "countLabel": "Number of questions",
+    "countValue": "5 questions",
+    "start": "Start quiz",
+    "progress": "Question {current} of {total}",
+    "confirm": "Confirm answer",
+    "correct": "Correct!",
+    "incorrect": "Incorrect",
+    "source": "Source: {time} in the lecture"
+  },
+  "notes": {
+    "title": "My notes",
+    "subtitle": "All your notes for this lecture, in one place.",
+    "search": "Search notes...",
+    "add": "+ Add note",
+    "titleField": "Note title",
+    "bodyField": "Note text",
+    "linkedTime": "Linked timestamp",
+    "delete": "Delete",
+    "save": "Save",
+    "listLabel": "Lecture notes"
+  },
+  "slides": {
+    "title": "Lecture slides",
+    "subtitle": "Review the slides next to the explanation and notes.",
+    "expand": "Expanded view",
+    "ask": "Ask Munsit about this slide",
+    "prev": "Previous slide",
+    "next": "Next slide",
+    "thumbs": "All slides"
+  },
+  "assistant": {
+    "title": "Munsit AI assistant",
+    "subtitle": "Ask about any part of the lecture.",
+    "minimize": "Minimise assistant",
+    "welcomeTitle": "Hi! 👋",
+    "welcome": "I'm here to help you understand {lecture}. Ask me about anything unclear.",
+    "suggestionsTitle": "Suggestions",
+    "suggestion1": "Explain Binary Search Trees simply",
+    "suggestion2": "How is it different from a Binary Tree?",
+    "suggestion3": "Give me a practical example",
+    "suggestion4": "Test my understanding",
+    "placeholder": "Ask Munsit about the lecture...",
+    "send": "Send",
+    "open": "Munsit AI assistant",
+    "close": "Close"
+  },
+  "states": {
+    "unavailable": "Lecture details are not available yet.",
+    "loading": "Loading the lecture…",
+    "errorTitle": "Couldn't load the lecture",
+    "errorBody": "Something went wrong while loading the lecture. Try again later.",
+    "processingTitle": "Analysing the lecture…",
+    "processingBody": "The AI tools will appear when it's done."
+  }
+}

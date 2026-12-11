@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
+import { getLocale, getMessages } from "next-intl/server";
 
-import { placeholderMetadata, RoutePlaceholder } from "@/app/[locale]/_components/RoutePlaceholder";
+import { placeholderMetadata } from "@/app/[locale]/_components/RoutePlaceholder";
+import { NoteEditorPage } from "@/features/notes";
 
-/** Phase 04 placeholder (route key `notes.editor`; path in `src/i18n/routes.ts`). Not implemented yet. */
+/*
+ * Note Editor (Roadmap Phase 16, Batch 01). No Notes backend contract exists, so the
+ * route renders the honest unavailable state, never sample notes. The designed editor is previewed
+ * only on the dev fixture route.
+ */
+
 export function generateMetadata(): Promise<Metadata> {
   return placeholderMetadata("notes.editor");
 }
 
-export default function Page() {
-  return <RoutePlaceholder routeKey="notes.editor" />;
+export default async function NoteEditorRoute() {
+  const [messages, locale] = await Promise.all([getMessages(), getLocale()]);
+  return <NoteEditorPage state={{ kind: "unavailable" }} copy={messages.notes} locale={locale} />;
 }

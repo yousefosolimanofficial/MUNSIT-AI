@@ -1,0 +1,133 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+import type { Note } from "./library";
+
+/*
+ * DEVELOPMENT FIXTURE ONLY: session-local persistence for the My Notes demo (Batch 01).
+ * - Stores edits, new notes and deletions in `sessionStorage` (this tab only; cleared when the tab
+ *   closes). Nothing is sent anywhere; there is no Notes backend contract.
+ * - Used only by the dev fixture pages (`/dev/fixtures/notes`, `/dev/fixtures/note-editor`).
+ *   Production routes resolve `UNAVAILABLE_NOTES_SOURCE` and never read this store.
+ */
+
+const KEY = "munsit.demo.notes.v1";
+const EVENT = "munsit-demo-notes";
+
+interface Stored {
+  readonly upserts: Readonly<Record<string, Note>>;
+  readonly deleted: readonly string[];
+  /** Ids in creation order (newest last) for notes that are not in the seed. */
+  readonly created: readonly string[];
+}
+
+const EMPTY: Stored = { upserts: {}, deleted: [], created: [] };
+
+let cacheRaw: string | null = null;
+let cacheValue: Stored = EMPTY;
+
+function read(): Stored {
+  let raw: string | null = null;
+  try {
+    raw = window.sessionStorage.getItem(KEY);
+  } catch {
+    raw = null;
+  }
+  if (raw === cacheRaw) return cacheValue;
+  cacheRaw = raw;
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    cacheValue = isStored(parsed) ? parsed : EMPTY;
+  } catch {
+    cacheValue = EMPTY;
+  }
+  return cacheValue;
+}
+
+function isStored(v: unknown): v is Stored {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  return (
+    typeof o.upserts === "object" &&
+    o.upserts !== null &&
+    Array.isArray(o.deleted) &&
+    Array.isArray(o.created)
+  );
+}
+
+function write(next: Stored): void {
+  try {
+    window.sessionStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Storage full or blocked: the demo keeps working for this render only.
+  }
+  window.dispatchEvent(new Event(EVENT));
+}
+
+function subscribe(onChange: () => void): () => void {
+  window.addEventListener(EVENT, onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener(EVENT, onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+function merge(seed: readonly Note[], stored: Stored): readonly Note[] {
+  const fromSeed = seed
+    .filter((n) => !stored.deleted.includes(n.id))
+    .map((n) => stored.upserts[n.id] ?? n);
+  const created = [...stored.created]
+    .reverse()
+    .filter((id) => !stored.deleted.includes(id))
+    .map((id) => stored.upserts[id])
+    .filter((n): n is Note => n !== undefined);
+  return [...created, ...fromSeed];
+}
+
+/** The seed list with this tab's demo edits applied. `enabled: false` returns the seed as-is. */
+export function useDemoNotes(seed: readonly Note[], enabled: boolean): readonly Note[] {
+  const stored = useSyncExternalStore(
+    subscribe,
+    () => (enabled ? read() : EMPTY),
+    () => EMPTY,
+  );
+  return enabled ? merge(seed, stored) : seed;
+}
+
+/** `true` once the client store has been read (server render returns `false`). */
+export function useDemoHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
+
+let counter = 0;
+
+export const demoNotesStore = {
+  /** Creates (when `note.id` is empty) or updates a note; returns the stored note. */
+  save(note: Note): Note {
+    const current = read();
+    const isNew = note.id === "";
+    counter += 1;
+    const id = isNew ? `local-${Date.now().toString(36)}-${counter}` : note.id;
+    const saved: Note = { ...note, id };
+    write({
+      upserts: { ...current.upserts, [id]: saved },
+      deleted: current.deleted.filter((d) => d !== id),
+      created: isNew ? [...current.created, id] : current.created,
+    });
+    return saved;
+  },
+  remove(id: string): void {
+    const current = read();
+    if (current.deleted.includes(id)) return;
+    write({ ...current, deleted: [...current.deleted, id] });
+  },
+  reset(): void {
+    write(EMPTY);
+  },
+};

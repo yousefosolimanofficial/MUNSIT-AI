@@ -1,0 +1,185 @@
+{
+  "title": "My smart notes",
+  "subtitle": "All your ideas and notes in one place, organised and ready for review.",
+  "create": "+ New note",
+  "unavailableAction": "Not available yet",
+  "stats": {
+    "label": "Notes overview",
+    "total": "Total notes",
+    "linked": "Notes linked to lectures",
+    "favorites": "Favorite notes"
+  },
+  "toolbar": {
+    "label": "Note tools",
+    "search": "Search your notes...",
+    "course": "All courses",
+    "tags": "All tags",
+    "folders": "All folders",
+    "sort": "Recently edited",
+    "courseLabel": "Course",
+    "tagLabel": "Tag",
+    "folderLabel": "Folder",
+    "sortLabel": "Sort",
+    "sortNewest": "Recently edited",
+    "sortOldest": "Oldest edited",
+    "sortTitle": "By title"
+  },
+  "folders": {
+    "label": "Folders",
+    "all": "All notes",
+    "lectures": "Lecture notes",
+    "personal": "Personal notes",
+    "exams": "Exam review",
+    "tags": "Tags"
+  },
+  "card": {
+    "open": "Open note",
+    "noCourse": "No course",
+    "unlinked": "Not linked to a lecture",
+    "updated": "Last edited: {date}",
+    "favorite": "Add to favorites",
+    "favorited": "In favorites",
+    "more": "Note options",
+    "tags": "Tags",
+    "list": "Notes"
+  },
+  "loadMore": {
+    "shown": "Showing {shown} of {total} notes",
+    "button": "Show more"
+  },
+  "empty": {
+    "title": "No notes yet!",
+    "body": "Write your first note and keep your important ideas in one place.",
+    "action": "Create note"
+  },
+  "noResults": {
+    "title": "No notes match your search",
+    "body": "Try a different search term or filters.",
+    "action": "Clear filters"
+  },
+  "states": {
+    "unavailable": "Notes are not available yet.",
+    "loading": "Loading notes…",
+    "errorTitle": "Couldn't load notes",
+    "errorBody": "We couldn't open your notes right now. Try again."
+  },
+  "editor": {
+    "pageTitle": "Note editor",
+    "newTitle": "New note",
+    "back": "Back to my notes",
+    "save": "Save",
+    "status": {
+      "unsaved": "Unsaved changes",
+      "saved": "Saved",
+      "new": "New draft"
+    },
+    "actionsLabel": "Note actions",
+    "ask": "Ask Munsit",
+    "favorite": "Add to favorites",
+    "more": "Note options",
+    "menu": {
+      "delete": "Delete note"
+    },
+    "titleLabel": "Note title",
+    "titlePlaceholder": "Note title",
+    "bodyLabel": "Note content",
+    "bodyPlaceholder": "Start writing here…",
+    "toolbar": {
+      "label": "Formatting",
+      "undo": "Undo",
+      "redo": "Redo",
+      "quote": "Quote",
+      "highlight": "Highlight",
+      "numbered": "Numbered list",
+      "bullet": "Bulleted list",
+      "underline": "Underline",
+      "italic": "Italic",
+      "bold": "Bold",
+      "h2": "Subheading",
+      "h1": "Heading"
+    },
+    "details": {
+      "title": "Note details",
+      "course": "Course",
+      "lecture": "Linked lecture",
+      "unlink": "Unlink",
+      "noLecture": "This note isn't linked to a lecture.",
+      "time": "Time in lecture",
+      "folder": "Folder",
+      "tags": "Tags",
+      "addTag": "Add tag",
+      "tagInput": "Type a tag and press Enter",
+      "removeTag": "Remove tag {tag}",
+      "modified": "Last modified"
+    },
+    "delete": {
+      "title": "Delete note?",
+      "body": "Are you sure you want to delete this note?",
+      "cancel": "Cancel",
+      "confirm": "Delete note"
+    },
+    "toast": {
+      "saved": "Note saved.",
+      "deleted": "Note deleted.",
+      "titleRequired": "Add a title before saving."
+    },
+    "states": {
+      "unavailable": "The note editor isn't available yet.",
+      "errorTitle": "Couldn't load the note",
+      "errorBody": "We couldn't open the note right now. Try again.",
+      "notFoundTitle": "This note doesn't exist",
+      "notFoundBody": "It may have been deleted in this preview."
+    }
+  },
+  "menu": {
+    "edit": "Edit",
+    "copy": "Copy",
+    "move": "Move to folder",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "delete": "Delete"
+  },
+  "move": {
+    "title": "Move note",
+    "body": "Choose the folder you want to move the note to.",
+    "cancel": "Cancel",
+    "confirm": "Move",
+    "close": "Close"
+  },
+  "link": {
+    "title": "Link note to a lecture",
+    "body": "Choose the lecture this note belongs to.",
+    "cancel": "Cancel",
+    "confirm": "Link",
+    "open": "Link to a lecture",
+    "close": "Close"
+  },
+  "toast": {
+    "copied": "Note copied.",
+    "copyFailed": "Couldn't copy. Try again.",
+    "moved": "Note moved to {folder}.",
+    "favorited": "Added to favorites.",
+    "unfavorited": "Removed from favorites.",
+    "linked": "Note linked to the lecture."
+  },
+  "assistant": {
+    "title": "Munsit notes assistant",
+    "subtitle": "Let Munsit help you organize your thoughts and understand them more clearly.",
+    "context": "Note: {title}",
+    "prompt": "What would you like to do?",
+    "simplifyTitle": "Simplify the note",
+    "simplifyBody": "Simpler wording without changing the meaning",
+    "organizeTitle": "Organize the ideas",
+    "organizeBody": "Suggested structure: definition, idea, example, reminder",
+    "extractTitle": "Extract key points",
+    "extractBody": "Editable points from your note's text",
+    "questionsTitle": "Turn it into questions",
+    "questionsBody": "Settings preview (needs product support)",
+    "exampleTitle": "Explain with an example",
+    "exampleBody": "An example that clarifies the idea",
+    "placeholder": "Ask Munsit about the note...",
+    "send": "Send",
+    "close": "Close",
+    "notice": "The assistant isn't available in this demo; nothing is generated."
+  }
+}

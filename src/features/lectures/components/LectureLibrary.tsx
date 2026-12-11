@@ -17,7 +17,7 @@ import {
   PAGE_SIZE,
   type LectureQuery,
 } from "../model/query";
-import { LectureCard, type LecturesCopy } from "./LectureCard";
+import { LectureCard, type LectureDetailPath, type LecturesCopy } from "./LectureCard";
 import { LectureToolbar, type LectureView } from "./LectureToolbar";
 import { UNAVAILABLE_ACTION } from "./unavailable-action";
 
@@ -41,6 +41,8 @@ export interface LectureLibraryProps {
   state: LectureLibraryState;
   copy: LecturesCopy;
   locale: string;
+  /** Dev demo only: ready cards link to the Lecture Details fixture. */
+  detailPath?: LectureDetailPath | undefined;
 }
 
 function fill(template: string, values: Record<string, string | number>): string {
@@ -49,7 +51,7 @@ function fill(template: string, values: Record<string, string | number>): string
   );
 }
 
-export function LectureLibrary({ state, copy, locale }: LectureLibraryProps) {
+export function LectureLibrary({ state, copy, locale, detailPath }: LectureLibraryProps) {
   switch (state.kind) {
     case "unavailable":
       return (
@@ -85,6 +87,7 @@ export function LectureLibrary({ state, copy, locale }: LectureLibraryProps) {
       }
       return (
         <ReadyLibrary
+          detailPath={detailPath}
           lectures={state.lectures}
           partial={state.partial}
           copy={copy}
@@ -123,11 +126,13 @@ function ReadyLibrary({
   partial,
   copy,
   locale,
+  detailPath,
 }: {
   lectures: readonly Lecture[];
   partial: boolean;
   copy: LecturesCopy;
   locale: string;
+  detailPath: LectureDetailPath | undefined;
 }) {
   const [query, setQueryState] = useState<LectureQuery>(DEFAULT_QUERY);
   const [view, setView] = useState<LectureView>("grid");
@@ -220,7 +225,13 @@ function ReadyLibrary({
           >
             {shown.map((lecture) => (
               <li key={lecture.id}>
-                <LectureCard lecture={lecture} layout={view} copy={copy} locale={locale} />
+                <LectureCard
+                  lecture={lecture}
+                  layout={view}
+                  copy={copy}
+                  locale={locale}
+                  detailPath={detailPath}
+                />
               </li>
             ))}
           </ul>

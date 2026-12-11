@@ -10,8 +10,9 @@ import type { LectureCourse } from "../model/library";
 import { ALL, DEFAULT_QUERY, LECTURE_SORTS, type LectureQuery } from "../model/query";
 import { LECTURE_STATUSES } from "../model/library";
 import type { LecturesCopy } from "./LectureCard";
-import { FilterDropdown, type FilterOption } from "./FilterDropdown";
-import { LectureGlyph } from "./LectureGlyph";
+import { FilterDropdown, type FilterOption } from "@/shared/patterns/FilterDropdown";
+import { ControlGlyph } from "@/shared/patterns/ControlGlyph";
+import { ViewSwitcher } from "@/shared/patterns/ViewSwitcher";
 
 /*
  * Lecture Library toolbar (Figma Desktop Toolbar `2263:1426`, Tablet `2269:1676`, Mobile Search
@@ -133,41 +134,15 @@ export function LectureToolbar({
             className="w-full"
           />
         </div>
-        <div
-          role="radiogroup"
-          aria-label={t.viewLabel}
-          className="flex items-center gap-[4px] justify-self-end rounded-[12px] border border-accent-electric-sky/12 bg-text-primary/4 p-[4px] rail:col-start-6 rail:row-start-1"
-        >
-          {(["list", "grid"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="radio"
-              aria-checked={view === v}
-              aria-label={v === "grid" ? t.viewGrid : t.viewList}
-              data-lecture-view={v}
-              onClick={() => onViewChange(v)}
-              onKeyDown={(e) => {
-                if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
-                  e.preventDefault();
-                  const next = v === "grid" ? "list" : "grid";
-                  onViewChange(next);
-                  e.currentTarget.parentElement
-                    ?.querySelector<HTMLButtonElement>(`[data-lecture-view="${next}"]`)
-                    ?.focus();
-                }
-              }}
-              tabIndex={view === v ? 0 : -1}
-              className={`flex size-[36px] cursor-pointer items-center justify-center rounded-[9px] border transition-colors duration-fast ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-electric-sky ${
-                view === v
-                  ? "border-accent-electric-sky/32 bg-accent-electric-sky/14 text-accent-electric-sky"
-                  : "border-transparent text-text-secondary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-text-primary/5"
-              }`}
-            >
-              <LectureGlyph name={v} />
-            </button>
-          ))}
-        </div>
+        <ViewSwitcher
+          view={view}
+          onViewChange={onViewChange}
+          label={t.viewLabel}
+          gridLabel={t.viewGrid}
+          listLabel={t.viewList}
+          itemAttribute="data-lecture-view"
+          className="justify-self-end rail:col-start-6 rail:row-start-1"
+        />
       </div>
 
       <button
@@ -178,7 +153,7 @@ export function LectureToolbar({
         onClick={() => setSheetOpen(true)}
         className={`flex size-[44px] shrink-0 cursor-pointer items-center justify-center text-accent-electric-sky rail:hidden ${FIELD} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-electric-sky`}
       >
-        <LectureGlyph name="filter" />
+        <ControlGlyph name="filter" />
       </button>
 
       <FilterSheet

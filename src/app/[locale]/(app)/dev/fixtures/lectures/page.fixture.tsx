@@ -7,6 +7,7 @@ import {
   LectureLibraryPage,
   type LectureLibraryState,
 } from "@/features/lectures";
+import { ROUTES } from "@/i18n/routes";
 
 /*
  * Development-only FIXTURE for the Lecture Library (Phase 10 P10-1, owner decision D-P10-3).
@@ -70,7 +71,12 @@ export default async function LectureLibraryFixturePage({
       >
         {BANNER[locale === "en" ? "en" : "ar"]}
       </p>
-      <LectureLibraryPage state={stateFor(name)} copy={messages.lectures} locale={locale} />
+      <LectureLibraryPage
+        state={stateFor(name)}
+        copy={messages.lectures}
+        locale={locale}
+        detailPath={ROUTES["dev.lectureDetailsFixture"]}
+      />
     </div>
   );
 }

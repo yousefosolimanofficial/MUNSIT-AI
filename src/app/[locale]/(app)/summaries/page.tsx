@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
+import { getLocale, getMessages } from "next-intl/server";
 
-import { placeholderMetadata, RoutePlaceholder } from "@/app/[locale]/_components/RoutePlaceholder";
+import { placeholderMetadata } from "@/app/[locale]/_components/RoutePlaceholder";
+import {
+  SummariesPage,
+  resolveSummaryLibrary,
+  UNAVAILABLE_SUMMARY_SOURCE,
+} from "@/features/summaries";
 
-/** Phase 04 placeholder (route key `summaries`; path in `src/i18n/routes.ts`). Not implemented yet. */
+/*
+ * My Summaries (Roadmap Phase 14, Batch 01). No backend contract exists, so the source is always
+ * `UNAVAILABLE_SUMMARY_SOURCE`: the page header and an honest unavailable notice, never sample data. The
+ * designed library is previewed only on the dev fixture route.
+ */
+
 export function generateMetadata(): Promise<Metadata> {
   return placeholderMetadata("summaries");
 }
 
-export default function Page() {
-  return <RoutePlaceholder routeKey="summaries" />;
+export default async function SummariesPageRoute() {
+  const [state, messages, locale] = await Promise.all([
+    resolveSummaryLibrary(UNAVAILABLE_SUMMARY_SOURCE),
+    getMessages(),
+    getLocale(),
+  ]);
+  return <SummariesPage state={state} copy={messages.summaries} locale={locale} />;
 }

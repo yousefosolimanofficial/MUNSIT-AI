@@ -363,12 +363,12 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)       |
 | 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
 | 10  | Lecture Management                  | In progress (P10-1 Library UI merged, #122)            |
-| 11  | Lecture Details                     | Not started                                            |
+| 11  | Lecture Details                     | In review (Batch 01 final pass; UI-complete, fixtures) |
 | 12  | Live Recording                      | Not started                                            |
 | 13  | AI Virtual Tutor                    | Not started                                            |
-| 14  | My Summaries                        | Not started                                            |
+| 14  | My Summaries                        | In review (Batch 01 final pass; UI-complete, fixtures) |
 | 15  | AI Question Bank                    | Not started                                            |
-| 16  | My Notes                            | Not started                                            |
+| 16  | My Notes                            | In review (Batch 01 final pass; UI-complete, fixtures) |
 | 17  | AI Flashcards                       | Not started                                            |
 | 18  | Favorites                           | Not started                                            |
 | 19  | My Folders                          | Not started                                            |
@@ -445,6 +445,28 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-11: Batch 01, Lecture Details + My Summaries + My Notes** (branch
+`feature/batch-01-lecture-summaries-notes`, one draft PR). "UI-complete, not functional".
+
+- **Routes:** `/lectures/[lectureId]`, `/summaries`, `/notes` resolve `UNAVAILABLE_*` sources
+  (no backend contracts) → page header + honest unavailable notice; never sample data.
+- **Lecture Details (Figma page 05):** header, Audio Player (local position / ±10 / timestamp seek;
+  Play, speed, volume unavailable: no audio source), six tool tabs (Transcript with search,
+  highlight legend, Error / Empty; Summary; Key Points; Questions with a local answer check;
+  Notes list + editor; Slides with navigation), AI Assistant panel (≥ 80rem) and FAB + Sheet
+  (below). Loading / Processing / Error states.
+- **My Summaries (page 08) / My Notes (page 10):** library pages — overview cards, toolbar (local
+  search; filters / sort unavailable), card grids, Notes folder navigator with tag filter, Empty /
+  No results / Loading / Error states.
+- **Fixtures (development only, 404 in production):** `/dev/fixtures/lecture-details`,
+  `/dev/fixtures/summaries`, `/dev/fixtures/notes` (`?state=`), Figma sample content.
+- **Not in this batch (no invented designs; routes stay placeholders):** Summary Reader
+  (`2388:3947`), Note Editor (`2429:2858`), `notes/new`, and all overlays/dialogs on pages 05,
+  08, 10 (Playback Speed, Create Summary, Note Options, Move to Folder, Delete, …).
+- **Unavailable actions:** every save / delete / copy / create / favourite / download / ask /
+  regenerate / export uses the D-P10-4 unavailable look (`aria-disabled` + description).
+- Values, deviations and PROPOSED copy: docs/design-values.md §22.
 
 **2026-12-09: Phase 10 P10-1, Lecture Library UI** (branch `phase/10-p1-lecture-library`, draft
 PR; owner decisions D-P10-1 … D-P10-7). "UI-complete, not functional".

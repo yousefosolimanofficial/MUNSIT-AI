@@ -46,6 +46,12 @@ const APPROVED_INVENTORY = {
   "dev.tokens": "/dev/tokens",
   "dev.errorTest": "/dev/error-test",
   "dev.navigationGuardFixture": "/dev/fixtures/navigation-guard",
+  "dev.lecturesFixture": "/dev/fixtures/lectures",
+  "dev.lectureDetailsFixture": "/dev/fixtures/lecture-details",
+  "dev.summariesFixture": "/dev/fixtures/summaries",
+  "dev.summaryReaderFixture": "/dev/fixtures/summary-reader",
+  "dev.notesFixture": "/dev/fixtures/notes",
+  "dev.noteEditorFixture": "/dev/fixtures/note-editor",
 };
 
 describe("route constants (approved inventory)", () => {

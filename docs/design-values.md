@@ -1493,3 +1493,124 @@ Brand surfaces that stay dark in Light (`data-theme="dark"`): Lecture grid thumb
 status badge and more button, Welcome hero, Upgrade card, upload
 quick action. Logo in Light: `public/brand/Munsit_Logo_Horizontal_Light.png`, derived from the original with only the wordmark pixels set to `#0d1117` (18.9:1 on white; alpha kept, symbol untouched, same 908 × 236 size; checksum in `brand.test.ts`). Full and Symbol variants are unchanged (Symbol needs no Light copy).
 Excluded, Dark-only: Landing, Authentication, flashcard study.
+
+## 22. Batch 01 — Lecture Details, My Summaries, My Notes (read-only Figma, 2026-12-11)
+
+Figma file `Avyn9kL0drXepQyTXTLXXb`: page 05 `2173:810` (Desktop `2277:2`, Tablet `2277:74`,
+Mobile `2277:143`, workspace views `2297:*`, Transcript Error `2586:943`, Empty `2586:957`);
+page 08 `2309:12689` (Desktop `2383:248`, Empty & Error `2394:7575`); page 10 `2309:12691`
+(Library Desktop `2426:162`, Empty & Error `2433:7903`). Values are read from `get_design_context`.
+
+### 22.1 Values used
+
+| Element                | Value                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| Audio Player Card      | Obsidian 88%, Sky 12% border, radius 20, padding 20 (Mobile 16)                       |
+| Waveform               | Figma SVG assets, 1120×56 (Desktop/Tablet), 318×40 (Mobile)                           |
+| Progress               | track 4 white 10%; fill Info Blue → Electric Sky; thumb 12                            |
+| Tool panel             | Obsidian 88%, Sky 12% border, radius 16, padding 20, gap 16                           |
+| AI Assistant panel     | 380 wide, min 660 high, Obsidian 92%, Sky 28% border, radius 20                       |
+| Highlight categories   | definition Sky · concept Green · review Coral · example Info Blue                     |
+| Category chip          | colour 12% fill, 26% border, dot 6, radius 8                                          |
+| Quiz option states     | default white 3/10 · selected Sky 10/55 · correct Green 10/55 · incorrect Coral 10/55 |
+| Summary / Note card    | Obsidian 88%, Sky 12% border, radius 16, padding 16                                   |
+| Summary type badge     | short Info Blue · detailed Electric Sky · key points Success Green                    |
+| Notes Folder Navigator | 240 wide, radius 18, Sky 14% border                                                   |
+
+### 22.2 Deviations (documented, not silent)
+
+- Mobile FAB 56 / radius 18 sits at `bottom: 96px` to clear the Mobile bottom bar.
+- Slide thumbnails and the main slide show the slide title and caption only; the illustrative
+  tree vectors are not reproduced (no exportable asset per slide).
+- Active-folder count text uses Text Primary instead of Electric Sky (Sky on Sky 20% is 4.33:1,
+  below WCAG AA 4.5:1).
+- Playback-speed chip: visible "1×" plus an sr-only "سرعة التشغيل" (label-content-name-match).
+- Filter / sort triggers on Summaries and Notes render unavailable (no filter contract); search
+  and Notes tag chips filter the loaded fixture list locally.
+
+### 22.3 PROPOSED copy (not in Figma; owner approval needed)
+
+`lectureDetail`: `pageTitle`, `breadcrumbLabel`, `more`, `unavailableAction`, all `player.*`
+accessible names, `transcript.more`, `transcript.seekTo`, `transcript.noMatches`,
+`highlights.filterLabel`, `notes.titleField`, `notes.bodyField`, `notes.listLabel`,
+`slides.prev`, `slides.next`, `slides.thumbs`, `assistant.send`, `assistant.open`,
+`assistant.close`, and all `states.*` (the Loading / Processing / Error frames `2582:1368`,
+`2582:1418` were not read for copy). `summaries`: `unavailableAction`, `stats.label`,
+`toolbar.label`, `card.favorite`, `card.favorited`, `card.more`, `card.list`, `states.*`.
+`notes`: `unavailableAction`, `stats.label`, `toolbar.label`, `card.favorite`, `card.favorited`,
+`card.more`, `card.tags`, `card.list`, `states.unavailable`, `states.loading`. All English
+values are PROPOSED.
+
+### 22.4 Reader, Editor and dev demo (Batch 01 continuation, 2026-12-11)
+
+Figma nodes read: Summary Reader Desktop `2388:3947` (Short/Detailed content, `Tree Diagram`
+`2374:368`), Export `2392:4580`, Generate Questions `2392:4648`, Note Editor Desktop `2429:2858`
+(toolbar `2428:2126`, metadata `2428:2531`), Delete Confirmation `2432:4779`.
+
+- **Tree diagram** is drawn as inline SVG from data (node centres from the Large 520×230 frame;
+  Small scales the same viewBox) so it follows the theme tokens. It never mirrors in RTL.
+- **Reader layout:** main column at inline-start, 380px side column at inline-end on `xl`; below
+  `xl` the side column stacks under the main column (Tablet/Mobile frames `2388:4591`/`2388:5223`
+  not read; stacking is a minor positioning decision).
+- **Key Points** type: no frame read; it reuses Figma's Short/Detailed sample text.
+- **Rich text:** Figma states the toolbar is a prototype. The body is plain text; the toolbar
+  inserts markers (`# `, `## `, `- `, `1. `, `> `, `**`, `_`, `==`). Undo/Redo/Underline are
+  unavailable.
+- **Delete icon:** no trash icon in the 40-icon set; the shared `alert` icon is used.
+- **Dev demo routes** (development-only `page.fixture.tsx`, 404 in production):
+  `dev.lecturesFixture`, `dev.lectureDetailsFixture`, `dev.summariesFixture`,
+  `dev.summaryReaderFixture`, `dev.notesFixture`, `dev.noteEditorFixture`. Note edits persist in
+  `sessionStorage` of the current tab only (`notes-demo-store.fixture.ts`).
+
+PROPOSED copy (both locales unless noted): reader aria labels (type selector, actions group, tree
+diagram, search path), copy-success/failure toasts, "source lecture unavailable" body text,
+reader states, `lectureDetail.summary.openFull` ("فتح الملخص الكامل"); notes editor
+placeholders, save status "تم الحفظ"/"مسودة جديدة", toolbar aria labels, tag input hint, toasts,
+editor states. English for all Figma Arabic strings above.
+
+Not implemented in §22.4 were completed in §22.5.
+
+### 22.5 Final completion pass (Batch 01, 2026-12-11)
+
+Figma nodes read: Summary Options Menu `2392:4242`, Filter Menus course `2392:4328` / type
+`2392:4395` / sort `2392:4466`, Summary Assistant Panel `2389:3734`, Create Summary Modal
+`2391:3821`, List View `2383:1203` (row card `2383:1349`, View Switcher `2383:1241`); Note Options
+Menu `2432:4566`, Move To Folder `2432:4265`, Link Lecture `2432:4322`, Notes Assistant Panel
+`2431:3716`, Course filter `2432:4987`; Speed Menu `2308:8753`, Mobile AI Bottom Sheet Welcome
+`2308:8398`, Slides Viewer `2297:4284` (`2294:815`).
+
+- **Shared patterns** (moved / added under `src/shared/patterns`): `FilterDropdown` and
+  `ControlGlyph` (moved from Lectures unchanged), `ViewSwitcher` (extracted from the Lectures
+  toolbar), `ChoiceList` (radio rows of the Create / Move / Link dialogs), `AssistantShell`
+  (Summary and Notes assistant frame; input and Send always unavailable).
+- **Speed Menu:** the shared context `Menu` (220 wide) is used instead of the 132-wide Figma menu;
+  items, order, check and Sky 12% selected fill match. Speed is local state; without an audio
+  source it changes no playback.
+- **Mobile AI sheet:** the existing FAB + `Sheet` already renders the Welcome state copy verbatim;
+  Conversation / Loading states are not shown because no assistant exists.
+- **Slides:** BST deck drawn as one SVG (`SlideArt`, 720×405) for the slide and thumbnails; node
+  positions from Figma; theme tokens instead of the fixed dark gradient; never mirrored. "عرض
+  موسّع" opens a 640 dialog; "اسأل مُنصت عن هذه الشريحة" stays unavailable.
+- **List row:** title + meta + preview at inline-start, then type badge, "قراءة الملخص" (132),
+  favourite, more; stacks below `rail`.
+- **Create Summary:** submit stays at 45% until lecture and type are chosen; pressing it shows an
+  inline "needs the AI service" notice — no summary is generated or added.
+- **Notes overview / folder counts / tags** are derived from the current (demo) list, so the
+  Figma totals (24 / 18 / 6) become the six sample notes' real numbers.
+- **Move to "كل الملاحظات"** clears the explicit folder (the note falls back to lectures /
+  personal).
+- **Dev-only audio:** the Lecture Details fixture offers "play a file from your device": an object
+  URL of a user-chosen file (never uploaded, nothing bundled, no new dependency) drives Play,
+  position and speed. Production shows no picker and Play stays unavailable.
+- **Delete guard fix:** the editor navigates after the re-render that disables the unsaved guard,
+  so a confirmed delete never shows the unsaved-changes prompt.
+
+PROPOSED copy (both locales): summaries filter labels and "كل الأنواع", sort labels, menu
+"إزالة من المفضلة", delete-summary dialog, toasts, create "{type} موجود" chip pattern and the
+unavailable notice, assistant notices; notes filter / sort labels ("الأقدم تعديلًا",
+"حسب العنوان"), menu labels, move / link close labels, toasts; player "إيقاف مؤقت" and the
+dev-audio strings. English for every Figma Arabic string.
+
+Not implemented (deferred to Product Polish): Reader / modal loading-error states
+`2394:7041`/`2394:7471`, Notes Organization `2431:4435`, AI Suggestion States `2433:7611`,
+Transcript Note `2433:5723`, assistant Conversation / Loading states, rich-text editing.

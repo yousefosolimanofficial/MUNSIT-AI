@@ -2,8 +2,8 @@
  * Three control glyphs drawn inline on Figma page 04 that are not in the shared icon library
  * (`src/design-system/icons`): View Switcher List / Grid (`2261:1433`, `2261:1437`, 18 × 18) and
  * the Mobile Filter Button (`2269:2074`, 20 × 20). Geometry is copied unchanged from the Figma SVG
- * exports (docs/design-values.md §19); only the stroke colour is `currentColor`. They stay
- * feature-local until the library adopts them. Decorative: the button carries the name.
+ * exports (docs/design-values.md §19); only the stroke colour is `currentColor`. Shared by the
+ * Lectures, Summaries and Notes toolbars. Decorative: the button carries the name.
  */
 
 type GlyphName = "list" | "grid" | "filter";
@@ -45,7 +45,7 @@ const GLYPHS: Record<GlyphName, { size: number; strokeWidth: string; paths: read
   },
 };
 
-export function LectureGlyph({ name }: { name: GlyphName }) {
+export function ControlGlyph({ name }: { name: GlyphName }) {
   const glyph = GLYPHS[name];
   return (
     <svg

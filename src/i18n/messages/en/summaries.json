@@ -1,0 +1,166 @@
+{
+  "title": "My smart summaries",
+  "subtitle": "All your lecture summaries in one place, for faster review.",
+  "create": "+ Create summary",
+  "unavailableAction": "Not available yet",
+  "stats": {
+    "label": "Summaries overview",
+    "total": "Total summaries",
+    "courses": "Courses",
+    "saved": "Saved summaries"
+  },
+  "toolbar": {
+    "label": "Summary tools",
+    "search": "Search your summaries...",
+    "course": "All courses",
+    "type": "Summary type",
+    "sort": "Sort",
+    "courseLabel": "Course",
+    "typeLabel": "Summary type",
+    "sortLabel": "Sort",
+    "allCourses": "All courses",
+    "allTypes": "All types",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "sortName": "By name",
+    "viewLabel": "View",
+    "viewGrid": "Grid view",
+    "viewList": "List view"
+  },
+  "types": {
+    "short": "Short summary",
+    "detailed": "Detailed summary",
+    "keyPoints": "Key points"
+  },
+  "card": {
+    "read": "Read summary",
+    "favorite": "Add to favorites",
+    "favorited": "In favorites",
+    "more": "Summary options",
+    "list": "Summaries"
+  },
+  "loadMore": {
+    "shown": "Showing {shown} of {total} summaries",
+    "button": "Show more"
+  },
+  "empty": {
+    "title": "No summaries yet!",
+    "body": "Pick a lecture and let Munsit turn it into a summary.",
+    "action": "Create your first summary"
+  },
+  "noResults": {
+    "title": "No summaries match your search",
+    "body": "Try a different search term or filters.",
+    "action": "Clear filters"
+  },
+  "states": {
+    "unavailable": "Summaries are not available yet.",
+    "loading": "Loading summaries…",
+    "errorTitle": "Couldn't load summaries",
+    "errorBody": "Something went wrong while loading summaries. Try again later."
+  },
+  "reader": {
+    "pageTitle": "Summary reader",
+    "back": "Back to summaries",
+    "breadcrumbRoot": "My summaries",
+    "sourceLecture": "Source lecture:",
+    "typeLabel": "Summary type",
+    "actionsLabel": "Summary actions",
+    "actions": {
+      "favorite": "Add to favorites",
+      "copy": "Copy content",
+      "export": "Export",
+      "more": "More",
+      "openLecture": "Open source lecture",
+      "toQuestions": "Turn summary into questions",
+      "ask": "Ask Munsit",
+      "simplify": "Simplify"
+    },
+    "tree": {
+      "label": "Binary search tree diagram",
+      "path": "Search path"
+    },
+    "copied": "Summary content copied.",
+    "copyFailed": "Couldn't copy the content. Try again.",
+    "export": {
+      "title": "Export summary",
+      "body": "Export isn't available in this version. You can copy the summary content instead.",
+      "copy": "Copy content",
+      "close": "Close"
+    },
+    "questions": {
+      "title": "Turn summary into questions",
+      "body": "An illustrative preview of a question based on the Binary Search Trees summary. Real questions are created from the question bank.",
+      "sampleLabel": "Sample question",
+      "question": "Where are values smaller than the current node stored in a Binary Search Tree?",
+      "answers": ["The left subtree", "The right subtree", "The root only"],
+      "continue": "Continue",
+      "close": "Close"
+    },
+    "lectureMissing": {
+      "title": "Source lecture unavailable",
+      "body": "The lecture linked to this summary isn't available right now.",
+      "close": "Close"
+    },
+    "states": {
+      "unavailable": "The summary reader isn't available yet.",
+      "errorTitle": "Something went wrong while loading the summary",
+      "errorBody": "Please try again shortly.",
+      "notFoundTitle": "This summary isn't available",
+      "notFoundBody": "The preview has content for one summary only (Binary Search Trees)."
+    },
+    "segments": {
+      "short": "Short",
+      "detailed": "Detailed",
+      "keyPoints": "Key points"
+    }
+  },
+  "menu": {
+    "read": "Read summary",
+    "copy": "Copy content",
+    "export": "Export",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "delete": "Delete"
+  },
+  "deleteDialog": {
+    "title": "Delete summary?",
+    "body": "“{title}” will be removed from your summaries in this demo.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "copied": "Content copied",
+    "copyFailed": "Couldn't copy. Try again.",
+    "deleted": "Summary deleted",
+    "favorited": "Added to favorites",
+    "unfavorited": "Removed from favorites"
+  },
+  "createDialog": {
+    "title": "Create a new summary",
+    "body": "Choose the lecture and the summary type that suits how you study.",
+    "lectureLabel": "Choose the lecture",
+    "typeLabel": "Summary type",
+    "existing": "{type} exists",
+    "cancel": "Cancel",
+    "submit": "Create summary",
+    "unavailable": "Creating summaries needs the AI service, which isn't available in this demo.",
+    "close": "Close"
+  },
+  "readerAssistant": {
+    "title": "Ask Munsit about the summary",
+    "subtitle": "Stuck on a point? Ask about any part of the summary.",
+    "botLabel": "Munsit",
+    "welcomeTitle": "Hi! 👋",
+    "welcome": "I'm here to help you understand the {title} summary. Ask me about anything unclear, or let me simplify part of it for you.",
+    "suggestionsTitle": "Suggestions to start",
+    "suggestion1": "Explain this idea simply",
+    "suggestion2": "Give me a practical example",
+    "suggestion3": "What's the most important point to review?",
+    "suggestion4": "Test my understanding",
+    "placeholder": "Ask Munsit about the summary...",
+    "send": "Send",
+    "close": "Close",
+    "notice": "The assistant isn't available in this demo; no answers are generated."
+  }
+}
