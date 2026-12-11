@@ -1647,3 +1647,39 @@ header row; card flip / result ring animation tuning; Figma 132-wide filter menu
 tablet navigator as a sheet. **Integration backlog:** Question Bank, Flashcards and AI generation
 APIs; Results / Review routes (D-08 / D-09); real lecture ids on sets / decks. **Quality backlog:**
 Firefox / WebKit pass for the study keyboard shortcuts; automated a11y on dialogs in open state.
+
+## 24. Batch 03 — Live Recording (page 06) and AI Tutor (page 07), 2026-12-11
+
+Figma (read-only): page 06 `2309:12687` (Desktop `2312:2`, Tablet `2312:74`, Mobile `2312:143`,
+components `2312:506`, workspace variants `2325:1547`, overlays incl. Leave Guard `2744:5118`);
+page 07 `2309:12688` (Desktop `2336:2`, setup `2336:50/140/210`, Tablet `2336:98`, Mobile `2336:182`,
+components `2339:438`, Quick Quiz `2358:5734`, Session Completed `2358:5820`, Ask error
+`2747:23864`). Avatars exported from Figma to `public/images/tutor/` (illustrative, labelled).
+
+**Deviations / decisions**
+
+- Saved, processing, save-failed and connection overlays exist only as labelled `?preview=` states;
+  the live flow ends at a local review (no backend to save to).
+- Transcript and highlights show only their waiting / unavailable states — no sample text.
+- Tutor "typing" appears only at `?state=loading`; sending a question renders the error at once
+  (annotation `2595:9714`: never fabricate an answer). Error body copy is PROPOSED to state that the
+  tutor is unavailable.
+- Quiz has the single Figma question; the counter shows "1 of 1" instead of Figma's "1 of 3".
+- The Figma sample answer is condensed to one paragraph (fixture-only, labelled).
+- Volume control is unavailable (no audio); the language setting does not change the sample lesson.
+- The whiteboard tree is drawn LTR in both locales (left = smaller is semantic).
+- PROPOSED copy: liveRecording unavailable, permission help, unsupported, interrupted, end-confirm
+  body, review / discard, notes labels, preview label; aiTutor unavailable, sampleNote, labels for
+  welcome / sample, quiz finish / result / incorrect, all English strings; lectureDetail.openTutor,
+  lectures.record.
+
+**Backlog (Product Polish)**
+
+- Avatar PNGs are ~1.5 MB each (served through next/image); export smaller sources.
+- Animated avatar / speaking states, real audio narration, node transition motion.
+- Highlights card and quick-note designs beyond the empty state once transcription exists.
+
+**Backlog (Integration)**
+
+- Recording upload / save, transcription and processing contracts (Phase 12 backend).
+- AI Tutor service, conversation API, quiz generation; production tutor route (D-08).

@@ -16,7 +16,8 @@
  * PROPOSED. The `lectureDetail` namespace (Phase 11, Batch 01): Arabic verbatim from Figma page 05
  * except the strings listed as PROPOSED in docs/design-values.md §22; English is PROPOSED. The
  * `summaries` (Phase 14) and `notes` (Phase 16) namespaces follow the same rule (Figma pages 08, 10), as do `questionBank` (Phase 15,
- * page 09) and `flashcards` (Phase 17, page 11).
+ * page 09) and `flashcards` (Phase 17, page 11), `liveRecording` (Phase 12, page 06) and `aiTutor`
+ * (Phase 13, page 07).
  */
 import arAuthentication from "./ar/authentication.json";
 import arCommon from "./ar/common.json";
@@ -26,6 +27,8 @@ import arErrors from "./ar/errors.json";
 import arLanding from "./ar/landing.json";
 import arLectureDetail from "./ar/lectureDetail.json";
 import arLectures from "./ar/lectures.json";
+import arLiveRecording from "./ar/liveRecording.json";
+import arAiTutor from "./ar/aiTutor.json";
 import arNav from "./ar/nav.json";
 import arNotes from "./ar/notes.json";
 import arPages from "./ar/pages.json";
@@ -42,6 +45,8 @@ import enErrors from "./en/errors.json";
 import enLanding from "./en/landing.json";
 import enLectureDetail from "./en/lectureDetail.json";
 import enLectures from "./en/lectures.json";
+import enLiveRecording from "./en/liveRecording.json";
+import enAiTutor from "./en/aiTutor.json";
 import enNav from "./en/nav.json";
 import enNotes from "./en/notes.json";
 import enPages from "./en/pages.json";
@@ -68,6 +73,8 @@ export const MESSAGES = {
     landing: arLanding,
     lectureDetail: arLectureDetail,
     lectures: arLectures,
+    liveRecording: arLiveRecording,
+    aiTutor: arAiTutor,
     notes: arNotes,
     shell: arShell,
     summaries: arSummaries,
@@ -86,6 +93,8 @@ export const MESSAGES = {
     landing: enLanding,
     lectureDetail: enLectureDetail,
     lectures: enLectures,
+    liveRecording: enLiveRecording,
+    aiTutor: enAiTutor,
     notes: enNotes,
     shell: enShell,
     summaries: enSummaries,

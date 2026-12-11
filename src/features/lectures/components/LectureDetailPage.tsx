@@ -25,6 +25,8 @@ import { unavailableProps } from "./unavailable-action";
  * - `ready`: header + the client workspace (player, tools, assistant).
  */
 
+type LectureTutorPath = (typeof ROUTES)["dev.tutorFixture"];
+
 type LectureBackPath = (typeof ROUTES)["lectures"] | (typeof ROUTES)["dev.lecturesFixture"];
 
 const ACTION =
@@ -66,11 +68,13 @@ function Header({
   copy,
   locale,
   ready,
+  tutorPath,
 }: {
   lecture: LectureDetailHeader;
   copy: LectureDetailCopy;
   locale: string;
   ready: boolean;
+  tutorPath?: LectureTutorPath;
 }) {
   const date = formatLectureDate(lecture.date, locale);
   const duration = formatDuration(lecture.durationSeconds);
@@ -103,6 +107,16 @@ function Header({
         </ul>
       </div>
       <div className="grid grid-cols-3 gap-[8px] rail:flex">
+        {tutorPath ? (
+          <Link
+            href={tutorPath}
+            className="col-span-3 inline-flex h-[44px] items-center justify-center gap-[8px] rounded-md bg-accent-electric-sky px-[16px] text-dashboard-button text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-electric-sky"
+            data-lecture-tutor=""
+          >
+            <Icon name="sparkles" size={18} />
+            {copy.openTutor}
+          </Link>
+        ) : null}
         <button type="button" {...unavailableProps(copy)} className={ACTION}>
           <Icon name="star" size={18} />
           <span className="sr-only rail:not-sr-only">{copy.favorite}</span>
@@ -131,6 +145,7 @@ export function LectureDetailPage({
   backPath = ROUTES.lectures,
   summaryLink,
   questionBankPath,
+  tutorPath,
   demoAudio = false,
 }: {
   state: LectureDetailState;
@@ -142,6 +157,8 @@ export function LectureDetailPage({
   summaryLink?: LectureSummaryLink;
   /** Dev demo only: Questions tool links to the Quiz Generator fixture. */
   questionBankPath?: LectureQuestionBankPath;
+  /** Dev demo only: opens the AI Tutor fixture. */
+  tutorPath?: LectureTutorPath;
   /** Dev demo only: offer playing a locally chosen audio file. */
   demoAudio?: boolean;
 }) {
@@ -188,7 +205,7 @@ export function LectureDetailPage({
         </>
       ) : (
         <>
-          <Header lecture={state.lecture} copy={copy} locale={locale} ready />
+          <Header lecture={state.lecture} copy={copy} locale={locale} ready tutorPath={tutorPath} />
           <LectureWorkspace
             lecture={state.lecture}
             copy={copy}

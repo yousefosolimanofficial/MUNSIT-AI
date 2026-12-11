@@ -85,6 +85,7 @@ export default async function LectureDetailsFixturePage({
         backPath={ROUTES["dev.lecturesFixture"]}
         summaryLink={{ pathname: ROUTES["dev.summaryReaderFixture"], query: { id: "sx-1" } }}
         questionBankPath={ROUTES["dev.questionGeneratorFixture"]}
+        tutorPath={ROUTES["dev.tutorFixture"]}
         demoAudio
       />
     </div>

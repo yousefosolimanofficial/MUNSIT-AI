@@ -1,0 +1,127 @@
+{
+  "header": {
+    "title": "Your AI tutor with Munsit",
+    "subtitle": "Stuck on a point? Let Munsit explain it your way.",
+    "back": "Back to lecture",
+    "breadcrumbLabel": "Breadcrumb",
+    "crumbLibrary": "My Lectures",
+    "crumbLecture": "Lecture details",
+    "crumbCurrent": "AI Tutor",
+    "settings": "Explanation settings",
+    "status": {
+      "ready": "Ready to start",
+      "active": "Explaining",
+      "paused": "Paused",
+      "done": "Completed"
+    }
+  },
+  "unavailable": "The AI Tutor is unavailable until the AI service is connected.",
+  "setup": {
+    "title": "Choose the tutor that suits you",
+    "subtitle": "Pick a tutor persona and the explanation style you prefer.",
+    "avatarsLabel": "Tutor",
+    "representative": "Illustrative image",
+    "level": "Explanation level",
+    "levels": { "simple": "Simple", "medium": "Intermediate", "advanced": "Advanced" },
+    "method": "Explanation style",
+    "methods": {
+      "steps": "Step by step",
+      "examples": "With examples",
+      "quick": "Quick review"
+    },
+    "language": "Explanation language",
+    "languages": { "ar": "العربية", "en": "English" },
+    "start": "Start explanation",
+    "sampleNote": "The explanation that follows is a fixed sample lesson for preview, not AI-generated."
+  },
+  "avatars": {
+    "adam": { "name": "Mr. Adam", "role": "Calm, organised tutor" },
+    "nour": { "name": "Ms. Nour", "role": "Clear, direct tutor" },
+    "munsit": { "name": "Munsit Tutor", "role": "Munsit's friendly tutor" }
+  },
+  "avatar": {
+    "kind": "Virtual tutor · Demo",
+    "idle": "Ready to start?",
+    "explaining": "The tutor is explaining",
+    "paused": "Explanation paused",
+    "completed": "Explanation finished",
+    "notStarted": "Not started yet",
+    "step": "Step {current} of {total}",
+    "disclaimer": "Demo only: no real voice or animated avatar."
+  },
+  "board": {
+    "label": "Smart whiteboard",
+    "simplerChip": "Simpler version",
+    "exampleChip": "Extra example"
+  },
+  "controls": {
+    "label": "Explanation controls",
+    "captions": "Captions",
+    "volume": "Sound",
+    "volumeUnavailable": "There is no sound in this preview.",
+    "speed": "Explanation speed",
+    "replay": "Replay step",
+    "previous": "Previous step",
+    "next": "Next step",
+    "play": "Play explanation",
+    "pause": "Pause explanation"
+  },
+  "panel": {
+    "title": "Ask your tutor",
+    "subtitle": "Anything unclear? Ask, and Munsit will help you understand it.",
+    "collapse": "Close the questions panel",
+    "open": "Ask your tutor",
+    "quick": {
+      "again": "Explain again",
+      "simpler": "Simplify",
+      "quiz": "Quiz me",
+      "example": "Give an example"
+    },
+    "menuTitle": "Choose an explanation style",
+    "menuOpen": "More explanation styles",
+    "menu": {
+      "simpler": "Explain more simply",
+      "example": "Give a different example",
+      "steps": "Explain step by step",
+      "repeat": "Repeat the last point"
+    },
+    "menuBack": "Back to questions",
+    "tutorName": "Your AI tutor",
+    "welcome": "Hi! I'm your AI tutor for the {lecture} lecture. Ask me about anything unclear, or pick one of the suggestions.",
+    "welcomeLabel": "Fixed welcome message · Demo",
+    "source": "Source:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "followUp": "Ask a follow-up",
+    "suggestionsTitle": "Suggestions to start",
+    "inputLabel": "Your question",
+    "placeholder": "Type your question here...",
+    "send": "Send",
+    "typing": "The tutor is writing an answer...",
+    "errorTitle": "Couldn't create an answer",
+    "errorBody": "The AI tutor isn't available right now, so we can't answer your question yet.",
+    "retry": "Try again",
+    "sampleLabel": "Sample conversation from the design · not a real answer",
+    "messagesLabel": "Conversation"
+  },
+  "quiz": {
+    "title": "Let's check the idea landed!",
+    "counter": "Question {current} of {total} · Demo",
+    "confirm": "Confirm answer",
+    "next": "Next question",
+    "finish": "Finish quiz",
+    "close": "Close",
+    "correct": "Correct answer",
+    "incorrect": "Incorrect answer",
+    "result": "You answered {correct} of {total} correctly."
+  },
+  "completion": {
+    "title": "Well done! You finished the explanation 🎉",
+    "body": "We covered the key ideas of the lecture. Now you can test your understanding or go back to any point.",
+    "summaryLabel": "Session summary · Demo",
+    "reviewed": "Reviewed {done} of {total} explanation steps",
+    "quiz": "Test my understanding",
+    "replay": "Replay explanation",
+    "back": "Back to lecture"
+  }
+}

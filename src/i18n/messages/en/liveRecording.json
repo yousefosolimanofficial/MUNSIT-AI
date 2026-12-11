@@ -1,0 +1,136 @@
+{
+  "pageTitle": "Record a new lecture",
+  "subtitle": "Record your lecture and let Munsit help you keep every important point.",
+  "back": "Back to My Lectures",
+  "breadcrumbLabel": "Breadcrumb",
+  "crumbLibrary": "My Lectures",
+  "courseLabel": "Course",
+  "lectureLabel": "Lecture name",
+  "unavailable": "Live recording is unavailable until the lecture storage service is connected.",
+  "status": {
+    "idle": "Ready to record",
+    "recording": "Recording",
+    "paused": "Paused",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Recording failed"
+  },
+  "timerLabel": "Recording time",
+  "waveformLabel": "Microphone level",
+  "mic": {
+    "default": "Default microphone",
+    "ready": "Ready",
+    "active": "Microphone is on",
+    "needsPermission": "Needs permission",
+    "none": "No microphone",
+    "unavailable": "Unavailable",
+    "menuTitle": "Choose a microphone",
+    "trigger": "Choose microphone",
+    "lockedWhileRecording": "You can change the microphone before you start recording."
+  },
+  "controls": {
+    "start": "Start recording",
+    "pause": "Pause",
+    "resume": "Resume recording",
+    "end": "End recording",
+    "settings": "Recording settings"
+  },
+  "permission": {
+    "title": "Microphone permission needed",
+    "body": "We need microphone permission to start recording.",
+    "allow": "Allow microphone access",
+    "help": "How to enable permission",
+    "helpBody": "Open the site settings from the lock icon next to the address, allow the microphone, then try again."
+  },
+  "noMic": {
+    "title": "No microphone available",
+    "body": "We can't find an available microphone. Connect one or choose another and try again.",
+    "choose": "Choose a microphone",
+    "retry": "Try again"
+  },
+  "unsupported": {
+    "title": "This browser can't record",
+    "body": "This browser doesn't support audio recording. Try the latest Chrome, Edge, Firefox or Safari."
+  },
+  "interrupted": {
+    "title": "The microphone disconnected during recording.",
+    "body": "We stopped recording. The part already recorded is still on your device for review."
+  },
+  "saveFailed": {
+    "title": "Couldn't save the lecture",
+    "body": "Something went wrong while saving the lecture. Try saving again.",
+    "cancel": "Cancel",
+    "retry": "Retry saving"
+  },
+  "connection": {
+    "title": "Connection lost temporarily.",
+    "body": "Live transcription is paused until the connection returns. Check your internet connection.",
+    "reconnect": "Reconnect"
+  },
+  "highlights": {
+    "title": "Key points",
+    "subtitle": "Suggested highlights — confirmed after processing.",
+    "empty": "Key points will appear here once recording starts and will be confirmed after processing."
+  },
+  "notes": {
+    "title": "My notes",
+    "subtitle": "Each note is saved with its timestamp.",
+    "label": "New note",
+    "placeholder": "Write an important note during the lecture...",
+    "add": "Add note",
+    "remove": "Delete note",
+    "list": "Recording notes",
+    "localOnly": "Notes are kept on this page only."
+  },
+  "transcript": {
+    "title": "Live transcript",
+    "subtitle": "Follow the lecturer moment by moment and return to any point easily.",
+    "waiting": "Waiting for speech",
+    "empty": "The transcript will appear here as soon as speech starts.",
+    "unavailable": "Transcription unavailable",
+    "unavailableBody": "Live transcription needs the transcription service to be connected. Audio recording itself works on your device."
+  },
+  "endConfirm": {
+    "title": "End the lecture recording?",
+    "body": "We'll stop recording. In this preview the recording stays on your device and is not uploaded.",
+    "continue": "Keep recording",
+    "confirm": "End recording"
+  },
+  "review": {
+    "title": "Recording ready for review",
+    "body": "The recording is kept temporarily in this browser only and is not uploaded. It is removed when you close the page.",
+    "player": "Play recording",
+    "duration": "Duration",
+    "save": "Save lecture",
+    "saveUnavailable": "Saving lectures is unavailable right now.",
+    "discard": "Delete recording",
+    "newRecording": "New recording"
+  },
+  "discard": {
+    "title": "Delete the recording?",
+    "body": "The recording will be removed from this device and can't be recovered.",
+    "cancel": "Cancel",
+    "confirm": "Delete recording"
+  },
+  "saving": {
+    "title": "Saving the lecture…",
+    "body": "Don't close the page while saving."
+  },
+  "saved": {
+    "title": "Lecture saved",
+    "body": "Your lecture is ready for processing.",
+    "note": "Saved only. The summary and questions will be ready once processing completes.",
+    "processing": "View processing status",
+    "open": "Go to the lecture"
+  },
+  "processing": {
+    "title": "Processing the lecture",
+    "body": "We're preparing the transcript and review tools.",
+    "steps": ["Save recording", "Prepare transcript", "Analyse content", "Prepare review tools"],
+    "done": "Done",
+    "running": "In progress…",
+    "waiting": "Waiting",
+    "back": "Back to My Lectures"
+  },
+  "preview": "Design state preview — not a real recording result."
+}

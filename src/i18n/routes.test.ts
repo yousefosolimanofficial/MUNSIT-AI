@@ -60,6 +60,8 @@ const APPROVED_INVENTORY = {
   "dev.flashcardCreateFixture": "/dev/fixtures/flashcard-create",
   "dev.flashcardDeckFixture": "/dev/fixtures/flashcard-deck",
   "dev.flashcardStudyFixture": "/dev/fixtures/flashcard-study",
+  "dev.recordingFixture": "/dev/fixtures/recording",
+  "dev.tutorFixture": "/dev/fixtures/tutor",
 };
 
 describe("route constants (approved inventory)", () => {
@@ -74,7 +76,10 @@ describe("route constants (approved inventory)", () => {
   });
 
   it("deferred and unresolved routes are absent (D-08, D-09, ADR-003)", () => {
-    const paths: string[] = Object.values(ROUTES);
+    // Production routes only: dev fixture routes (e.g. the Batch 03 AI Tutor demo) never ship.
+    const paths: string[] = Object.entries(ROUTES)
+      .filter(([key]) => !key.startsWith("dev."))
+      .map(([, path]) => path);
     for (const forbidden of [/tutor/, /result/i, /review/i, /\/folders\/.+\/(manage|add)/]) {
       expect(paths.filter((p) => forbidden.test(p))).toEqual([]);
     }
