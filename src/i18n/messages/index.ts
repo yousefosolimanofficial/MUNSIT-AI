@@ -15,7 +15,8 @@
  * Figma page 04 except the strings listed as PROPOSED in docs/design-values.md §19; English is
  * PROPOSED. The `lectureDetail` namespace (Phase 11, Batch 01): Arabic verbatim from Figma page 05
  * except the strings listed as PROPOSED in docs/design-values.md §22; English is PROPOSED. The
- * `summaries` (Phase 14) and `notes` (Phase 16) namespaces follow the same rule (Figma pages 08, 10).
+ * `summaries` (Phase 14) and `notes` (Phase 16) namespaces follow the same rule (Figma pages 08, 10), as do `questionBank` (Phase 15,
+ * page 09) and `flashcards` (Phase 17, page 11).
  */
 import arAuthentication from "./ar/authentication.json";
 import arCommon from "./ar/common.json";
@@ -29,6 +30,8 @@ import arNav from "./ar/nav.json";
 import arNotes from "./ar/notes.json";
 import arPages from "./ar/pages.json";
 import arPatterns from "./ar/patterns.json";
+import arFlashcards from "./ar/flashcards.json";
+import arQuestionBank from "./ar/questionBank.json";
 import arShell from "./ar/shell.json";
 import arSummaries from "./ar/summaries.json";
 import enAuthentication from "./en/authentication.json";
@@ -43,6 +46,8 @@ import enNav from "./en/nav.json";
 import enNotes from "./en/notes.json";
 import enPages from "./en/pages.json";
 import enPatterns from "./en/patterns.json";
+import enFlashcards from "./en/flashcards.json";
+import enQuestionBank from "./en/questionBank.json";
 import enShell from "./en/shell.json";
 import enSummaries from "./en/summaries.json";
 
@@ -57,6 +62,8 @@ export const MESSAGES = {
     nav: arNav,
     pages: arPages,
     patterns: arPatterns,
+    flashcards: arFlashcards,
+    questionBank: arQuestionBank,
     errors: arErrors,
     landing: arLanding,
     lectureDetail: arLectureDetail,
@@ -73,6 +80,8 @@ export const MESSAGES = {
     nav: enNav,
     pages: enPages,
     patterns: enPatterns,
+    flashcards: enFlashcards,
+    questionBank: enQuestionBank,
     errors: enErrors,
     landing: enLanding,
     lectureDetail: enLectureDetail,

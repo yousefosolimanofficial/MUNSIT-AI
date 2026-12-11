@@ -73,6 +73,7 @@ export default async function SummaryReaderFixturePage({
         links={{
           back: ROUTES["dev.summariesFixture"],
           lecture: ROUTES["dev.lectureDetailsFixture"],
+          questions: ROUTES["dev.questionGeneratorFixture"],
         }}
       />
     </div>

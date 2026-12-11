@@ -1,12 +1,28 @@
 import type { Metadata } from "next";
+import { getMessages } from "next-intl/server";
 
-import { placeholderMetadata, RoutePlaceholder } from "@/app/[locale]/_components/RoutePlaceholder";
+import { placeholderMetadata } from "@/app/[locale]/_components/RoutePlaceholder";
+import {
+  FlashcardsPage,
+  isoDay,
+  resolveFlashcards,
+  UNAVAILABLE_FLASHCARDS_SOURCE,
+} from "@/features/flashcards";
 
-/** Phase 04 placeholder (route key `flashcards`; path in `src/i18n/routes.ts`). Not implemented yet. */
+/*
+ * AI Flashcards (Roadmap Phase 17, Batch 02). No backend contract exists, so the source is always
+ * `UNAVAILABLE_FLASHCARDS_SOURCE`: header and an honest unavailable notice, never sample decks.
+ * The designed screens are previewed only on the dev fixture routes.
+ */
+
 export function generateMetadata(): Promise<Metadata> {
   return placeholderMetadata("flashcards");
 }
 
-export default function Page() {
-  return <RoutePlaceholder routeKey="flashcards" />;
+export default async function FlashcardsPageRoute() {
+  const [state, messages] = await Promise.all([
+    resolveFlashcards(UNAVAILABLE_FLASHCARDS_SOURCE),
+    getMessages(),
+  ]);
+  return <FlashcardsPage state={state} copy={messages.flashcards} today={isoDay(new Date())} />;
 }

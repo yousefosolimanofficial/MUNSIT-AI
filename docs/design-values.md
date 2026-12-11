@@ -1614,3 +1614,36 @@ dev-audio strings. English for every Figma Arabic string.
 Not implemented (deferred to Product Polish): Reader / modal loading-error states
 `2394:7041`/`2394:7471`, Notes Organization `2431:4435`, AI Suggestion States `2433:7611`,
 Transcript Note `2433:5723`, assistant Conversation / Loading states, rich-text editing.
+
+## 23. Batch 02 — AI Question Bank (page 09) and AI Flashcards (page 11), 2026-12-11
+
+Figma read: page 09 `2309:12690` (Library `2404:128` / List `2404:974` / Tablet / Mobile / Filter
+Sheet `2404:3412` / Empty `2512:11102`; Generator `2408:3283`, Validation `2408:3984`, Invalid
+Count `2494:9656`; Quiz `2413:4165` / `2413:4722`; Exit `2413:7128`, Submit `2413:7196`, Time
+Expired `2413:7282`, Ask `2413:7347`, Navigator `2413:8209`; Results `2414:5374`; Review
+`2415:7466`; Mode Select `2416:7864`, Delete `2416:7968`, Card Options `2416:8042`, filter menus;
+state sheets `2418:8925` / `2418:9265` / `2418:9512` / `2418:9651`) and page 11 `2670:2` (50
+frames: Library / Empty / Search Results / No Results, Create / Loading / Error, Deck Details,
+Study Front / Back / Card 05 / Final Card, Session Complete — Desktop, Tablet, Mobile).
+
+- **Honesty:** generation (questions and cards) never runs; the submit shows an unavailable
+  notice. Ask Munsit uses `AssistantShell` (input and Send unavailable). All scores, stats,
+  "today's review" and recall come from the learner's own answers / ratings plus labelled seed
+  answers, and carry the note "أرقام محسوبة من بيانات المعاينة".
+- **Sample counts differ from Figma:** sets have 4–15 hand-written questions (Figma 10–25) and
+  decks 5–8 cards (Figma 18–30), so card counts and totals are the real sample numbers. The BST
+  seed attempt reproduces the Figma result (13 / 15, topics 4/4 · 3/4 · 4/4 · 2/3).
+- **Generator:** all five steps on one page with the summary panel on every breakpoint (Figma
+  mobile uses step-by-step screens — Product Polish). Custom count 1–50, validated on blur.
+- **Flashcards Create Loading / Error:** previewed only via fixture `?state=` (no fake delay).
+- **Results / Review:** local views of the quiz fixture (no routes — Handoff D-08 / D-09 open).
+- **PROPOSED copy (not in Figma):** unavailable notices, "أرقام محسوبة من بيانات المعاينة",
+  duplicate / reset / delete deck menu items and toasts, generator validation messages, quiz
+  "السؤال التالي" / "تسليم الاختبار", flashcards keyboard hint, "ابدأ المجموعة من الأول",
+  "افتح بنك الأسئلة". All English values PROPOSED.
+
+**Product Polish backlog (Batch 02):** mobile step-by-step generator; QB "متابعة آخر اختبار" in the
+header row; card flip / result ring animation tuning; Figma 132-wide filter menus vs shared Menu;
+tablet navigator as a sheet. **Integration backlog:** Question Bank, Flashcards and AI generation
+APIs; Results / Review routes (D-08 / D-09); real lecture ids on sets / decks. **Quality backlog:**
+Firefox / WebKit pass for the study keyboard shortcuts; automated a11y on dialogs in open state.

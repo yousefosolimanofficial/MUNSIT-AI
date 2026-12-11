@@ -363,13 +363,13 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)       |
 | 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
 | 10  | Lecture Management                  | In progress (P10-1 Library UI merged, #122)            |
-| 11  | Lecture Details                     | In review (Batch 01 final pass; UI-complete, fixtures) |
+| 11  | Lecture Details                     | UI-complete, fixtures (merged #126, 36df9ab)           |
 | 12  | Live Recording                      | Not started                                            |
 | 13  | AI Virtual Tutor                    | Not started                                            |
-| 14  | My Summaries                        | In review (Batch 01 final pass; UI-complete, fixtures) |
-| 15  | AI Question Bank                    | Not started                                            |
-| 16  | My Notes                            | In review (Batch 01 final pass; UI-complete, fixtures) |
-| 17  | AI Flashcards                       | Not started                                            |
+| 14  | My Summaries                        | UI-complete, fixtures (merged #126, 36df9ab)           |
+| 15  | AI Question Bank                    | In progress (Batch 02; UI, fixtures)                   |
+| 16  | My Notes                            | UI-complete, fixtures (merged #126, 36df9ab)           |
+| 17  | AI Flashcards                       | In progress (Batch 02; UI, fixtures)                   |
 | 18  | Favorites                           | Not started                                            |
 | 19  | My Folders                          | Not started                                            |
 | 20  | Profile & Settings                  | Not started                                            |
@@ -445,6 +445,35 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-11: Batch 01 CLOSED** — PR #126 squash-merged as `36df9ab` (head `4a35de8`); post-merge
+CI on `main` (run 48787992188) `check` + `e2e` success. Phases 11 / 14 / 16: UI-complete with
+fixtures, not functional (no backend contracts).
+
+**2026-12-11: Batch 02, AI Question Bank (Phase 15) + AI Flashcards (Phase 17)** (branch
+`phase/15-17-question-bank-flashcards`, one Draft PR; not merged without owner approval).
+"UI-complete, not functional".
+
+- **Production:** `/questions` and `/flashcards` resolve `UNAVAILABLE_*` sources → header + honest
+  unavailable notice. `questions/new`, `questions/[setId]/quiz`, `flashcards/new`,
+  `flashcards/[deckId]` stay Phase 04 placeholders.
+- **Dev fixtures (404 in production, banner):** `/dev/fixtures/questions`, `question-generator`,
+  `quiz` (`?id=&mode=&view=review&seconds=`), `flashcards`, `flashcard-create`
+  (`?state=loading|error`), `flashcard-deck`, `flashcard-study` (`?only=due`).
+- **Question Bank:** library (stats, search, course / type / difficulty / sort, grid / list,
+  mobile filter sheet, card menu, duplicate, delete, mode dialog, resume); generator (5 settings,
+  summary, validation, insufficient / unavailable — never generates); quiz (practice feedback,
+  exam timer, mark, navigator, exit / submit / time-expired dialogs, Ask Munsit unavailable);
+  results (score ring, topic breakdown, practise mistakes, retake) and answer review (filters).
+- **Flashcards:** library (today's review, stats, subject chips, sort menu, search, deck menu,
+  reset, delete); create (source / content / title / count / difficulty, validation, Loading /
+  Error previews, unavailable — never creates); deck details (progress, preview, show all); study
+  (3D flip, ratings, keyboard Space / 1-2-3, progress, completion, review hard cards).
+- **Links:** Lecture Details Questions tool and Summary Reader questions dialog → generator
+  fixture; generator → sample quiz; results / review → Lecture Details (BST set).
+- **Persistence:** `sessionStorage` demo stores (`munsit.demo.questionBank.v1`,
+  `munsit.demo.flashcards.v1`), fixture-only.
+- Values, deviations and backlog: docs/design-values.md §23.
 
 **2026-12-11: Batch 01, Lecture Details + My Summaries + My Notes** (branch
 `feature/batch-01-lecture-summaries-notes`, one draft PR). "UI-complete, not functional".

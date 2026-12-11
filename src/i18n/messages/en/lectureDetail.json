@@ -78,6 +78,7 @@
     "difficultyValue": "Medium",
     "countLabel": "Number of questions",
     "countValue": "5 questions",
+    "openBank": "Open the Question Bank",
     "start": "Start quiz",
     "progress": "Question {current} of {total}",
     "confirm": "Confirm answer",

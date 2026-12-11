@@ -1,0 +1,273 @@
+{
+  "title": "Smart Question Bank",
+  "subtitle": "Test your understanding, review your mistakes, and let Munsit help you prepare for any exam.",
+  "resume": "Continue last quiz",
+  "create": "+ Create new quiz",
+  "unavailableAction": "Not available yet — the Question Bank service is not connected.",
+  "states": {
+    "unavailable": "The Question Bank is not available yet. It will appear here once the service is ready.",
+    "loading": "Loading quizzes…",
+    "errorTitle": "Couldn't load quizzes",
+    "errorBody": "Something went wrong while loading. Please try again shortly.",
+    "retry": "Try again"
+  },
+  "stats": {
+    "label": "Overview",
+    "average": "Average score",
+    "reviewed": "Questions reviewed",
+    "completed": "Completed quizzes",
+    "sets": "Question sets",
+    "sample": "Figures computed from preview data"
+  },
+  "toolbar": {
+    "label": "Search and filters",
+    "search": "Search quizzes...",
+    "courseLabel": "Course",
+    "allCourses": "All courses",
+    "typeLabel": "Question type",
+    "allTypes": "All types",
+    "difficultyLabel": "Difficulty",
+    "allDifficulties": "All levels",
+    "sortLabel": "Sort",
+    "sortNewest": "Newest",
+    "sortOldest": "Oldest",
+    "sortName": "Name",
+    "sortScore": "Highest score",
+    "viewLabel": "View",
+    "viewGrid": "Grid",
+    "viewList": "List",
+    "filters": "Filters",
+    "applyFilters": "Apply filters",
+    "resetFilters": "Reset",
+    "results": "{count} quizzes"
+  },
+  "difficulty": { "easy": "Easy", "medium": "Medium", "hard": "Hard", "mixed": "Mixed" },
+  "questionType": {
+    "mcq": "Multiple choice",
+    "trueFalse": "True or false",
+    "short": "Short answer",
+    "mixed": "Mixed questions"
+  },
+  "status": { "ready": "Ready", "completed": "Completed", "inProgress": "Unfinished" },
+  "card": {
+    "list": "Question sets",
+    "more": "Quiz options",
+    "questions": "{count} questions",
+    "notStarted": "Not started yet",
+    "previous": "Previous score",
+    "resumeAt": "Stopped at question {current} of {total}",
+    "start": "Start quiz",
+    "retake": "Retake quiz",
+    "continue": "Continue quiz",
+    "lecture": "Lecture {number}"
+  },
+  "menu": {
+    "start": "Start quiz",
+    "review": "Review answers",
+    "duplicate": "Duplicate quiz",
+    "delete": "Delete quiz"
+  },
+  "mode": {
+    "title": "Choose a quiz mode",
+    "meta": "{count} questions · {title}",
+    "practice": "Practice mode",
+    "practiceBody": "Answer and learn from each answer as you go.",
+    "practicePoints": ["Instant feedback", "An explanation for every answer", "No required timer"],
+    "practiceStart": "Start practice mode",
+    "exam": "Exam mode",
+    "examBody": "Test yourself in a setting closer to a real exam.",
+    "examPoints": [
+      "Correct answers stay hidden",
+      "Optional timer",
+      "Submit once, then see your score"
+    ],
+    "examStart": "Start exam mode",
+    "close": "Close"
+  },
+  "deleteDialog": {
+    "title": "Delete quiz?",
+    "body": "\"{title}\" and its results will be removed from this preview. This can't be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
+  "toast": {
+    "deleted": "Quiz deleted",
+    "duplicated": "Quiz duplicated",
+    "reset": "Preview data reset"
+  },
+  "empty": {
+    "title": "No quizzes here yet!",
+    "body": "Pick a lecture and let Munsit prepare questions to help you review.",
+    "action": "Create your first quiz"
+  },
+  "noResults": {
+    "title": "No quizzes match your search",
+    "body": "Try a different search term or filters.",
+    "action": "Clear filters"
+  },
+  "noSource": {
+    "title": "No lectures are ready for questions",
+    "body": "Upload a lecture or wait for your current lectures to finish processing.",
+    "action": "Go to My Lectures"
+  },
+  "generator": {
+    "title": "Create your smart quiz",
+    "subtitle": "Choose the source and settings, and Munsit prepares the questions.",
+    "back": "Back to Question Bank",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "source": "Choose the question source",
+      "type": "Question type",
+      "difficulty": "Difficulty level",
+      "count": "Number of questions",
+      "mode": "Quiz mode"
+    },
+    "sourceKind": { "lecture": "From a lecture", "summary": "From a summary" },
+    "sourceContent": "Choose content",
+    "processing": "Processing — not available yet",
+    "difficultyHint": {
+      "easy": "Direct questions on the basics",
+      "medium": "Understanding and applying concepts",
+      "hard": "Analysis and harder cases",
+      "mixed": "A mix of every level"
+    },
+    "custom": "Custom",
+    "customLabel": "Custom count",
+    "countHint": "Pick a number above zero. The actual number available depends on the content size.",
+    "countInvalid": "Enter a whole number from 1 to 50.",
+    "sourceRequired": "Choose a question source first.",
+    "summary": "Settings summary",
+    "summaryRows": {
+      "source": "Source",
+      "count": "Questions",
+      "type": "Type",
+      "difficulty": "Difficulty",
+      "mode": "Mode"
+    },
+    "notSelected": "Not selected",
+    "generate": "Generate questions",
+    "next": "Next",
+    "previous": "Back",
+    "unavailableTitle": "AI question generation is not available yet",
+    "unavailableBody": "The question generation service is not connected yet, so no questions were created. You can try the existing preview quizzes.",
+    "openSample": "Try a preview quiz",
+    "insufficientTitle": "Not enough content",
+    "insufficientBody": "The selected content is too short for this many questions. Lower the count or pick another source."
+  },
+  "quiz": {
+    "exit": "Exit quiz",
+    "progress": "Question {current} of {total}",
+    "counter": "Question {current} / {total}",
+    "mark": "Mark for review",
+    "marked": "Marked for review",
+    "confirm": "Confirm answer",
+    "next": "Next question",
+    "previous": "Previous",
+    "finish": "Submit quiz",
+    "correct": "Correct answer!",
+    "incorrect": "Incorrect answer",
+    "correctAnswer": "Correct answer: {answer}",
+    "explanation": "Explanation",
+    "options": "Options",
+    "timer": "Time left",
+    "ask": "Ask Munsit",
+    "navigator": {
+      "title": "Question navigator",
+      "current": "Current",
+      "answered": "Answered",
+      "marked": "Marked for review",
+      "unanswered": "Not answered",
+      "goTo": "Question {number}",
+      "open": "Show all questions"
+    },
+    "exitDialog": {
+      "title": "Leave the quiz?",
+      "body": "Your progress in this preview is saved and you can continue later.",
+      "stay": "Keep going",
+      "leave": "Leave"
+    },
+    "submitDialog": {
+      "title": "Ready to submit?",
+      "body": "After submitting, you can see your score and review your answers.",
+      "total": "Total questions",
+      "answered": "Answered",
+      "unanswered": "Unanswered",
+      "marked": "Marked for review",
+      "warningGeneric": "{count} questions are still unanswered. You can go back and answer them, or submit now.",
+      "confirm": "Confirm submission",
+      "back": "Back to the quiz"
+    },
+    "timeDialog": {
+      "title": "Time's up!",
+      "body": "Your answers were submitted automatically. You can see your score now.",
+      "results": "View score"
+    },
+    "assistant": {
+      "title": "Ask Munsit about the question",
+      "subtitle": "Not sure why this answer is right? Let Munsit explain it.",
+      "welcomeTitle": "Munsit",
+      "welcome": "Hi! 👋 I'm here to help you understand the question and the answer. Ask about anything unclear, or let me simplify the explanation.",
+      "suggestionsLabel": "Suggestions to start",
+      "suggestions": [
+        "Explain the answer simply",
+        "Why is this option wrong?",
+        "Give me a similar example",
+        "Ask me another question"
+      ],
+      "placeholder": "Ask Munsit about the question...",
+      "send": "Send",
+      "close": "Close",
+      "unavailable": "The Munsit assistant is not available yet — no replies are generated in this preview."
+    }
+  },
+  "results": {
+    "title": "Quiz result",
+    "done": "You finished the quiz! 🎉",
+    "scoreLabel": "Score",
+    "correct": "Correct",
+    "wrong": "Wrong",
+    "unanswered": "Unanswered",
+    "total": "Total questions",
+    "nextSteps": "Next steps",
+    "review": "Review answers",
+    "practiceMistakes": "Practise your mistakes",
+    "retake": "Retake quiz",
+    "backToLecture": "Back to the lecture",
+    "backToBank": "Back to Question Bank",
+    "byTopic": "Performance by topic",
+    "needsReview": "This topic needs extra review",
+    "reviewTopic": "Review topic",
+    "noMistakes": "No mistakes to practise — all your answers are correct."
+  },
+  "review": {
+    "title": "Answer review",
+    "filters": "Filter questions",
+    "all": "All questions",
+    "correct": "Correct answers",
+    "wrong": "Wrong answers",
+    "unanswered": "Unanswered",
+    "marked": "Marked for review",
+    "correctBadge": "Correct",
+    "wrongBadge": "Wrong",
+    "unansweredBadge": "Unanswered",
+    "yourAnswer": "Your answer",
+    "noAnswer": "Not answered",
+    "rightAnswer": "Correct answer",
+    "explanation": "Explanation",
+    "source": "Source: {lecture}",
+    "similar": "Practise a similar question",
+    "ask": "Ask Munsit",
+    "openLecture": "Open lecture",
+    "topicsTitle": "Topics that need review",
+    "empty": "No questions in this category.",
+    "back": "Back to the score"
+  },
+  "errors": {
+    "sourceUnavailable": "Source unavailable",
+    "loadFailed": "Couldn't load the quiz",
+    "submitFailed": "Couldn't submit the quiz",
+    "interrupted": "The session was interrupted",
+    "resultUnavailable": "Result unavailable",
+    "notFound": "This quiz doesn't exist in the preview."
+  }
+}

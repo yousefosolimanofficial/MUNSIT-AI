@@ -52,6 +52,14 @@ const APPROVED_INVENTORY = {
   "dev.summaryReaderFixture": "/dev/fixtures/summary-reader",
   "dev.notesFixture": "/dev/fixtures/notes",
   "dev.noteEditorFixture": "/dev/fixtures/note-editor",
+  /** Development-only demo fixtures (Batch 02): not routes in production builds. */
+  "dev.questionsFixture": "/dev/fixtures/questions",
+  "dev.questionGeneratorFixture": "/dev/fixtures/question-generator",
+  "dev.quizFixture": "/dev/fixtures/quiz",
+  "dev.flashcardsFixture": "/dev/fixtures/flashcards",
+  "dev.flashcardCreateFixture": "/dev/fixtures/flashcard-create",
+  "dev.flashcardDeckFixture": "/dev/fixtures/flashcard-deck",
+  "dev.flashcardStudyFixture": "/dev/fixtures/flashcard-study",
 };
 
 describe("route constants (approved inventory)", () => {
