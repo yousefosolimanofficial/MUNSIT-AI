@@ -149,7 +149,9 @@ function Toolbar({
       {...(insert ? {} : unavailable(copy))}
       className={`${TOOL} ${insert ? "" : "cursor-not-allowed opacity-50"}`}
     >
-      {content}
+      <span aria-hidden="true" className="contents">
+        {content}
+      </span>
     </button>
   );
   const sep = <span aria-hidden className="mx-[2px] h-[20px] w-px bg-text-primary/12" />;

@@ -574,6 +574,9 @@ function TranscriptPanel({
   );
 }
 
+/** Dev demo only: the Questions tool links to the Quiz Generator fixture. */
+export type LectureQuestionBankPath = (typeof ROUTES)["dev.questionGeneratorFixture"];
+
 /** Dev demo only: link from the Summary tool to the Summary Reader fixture. */
 export interface LectureSummaryLink {
   readonly pathname: (typeof ROUTES)["dev.summaryReaderFixture"];
@@ -687,7 +690,15 @@ const OPTION_STATE = {
   incorrect: "border-accent-coral-pulse/55 bg-accent-coral-pulse/10",
 } as const;
 
-function QuestionsPanel({ lecture, copy }: { lecture: LectureDetail; copy: LectureDetailCopy }) {
+function QuestionsPanel({
+  lecture,
+  copy,
+  questionBankPath,
+}: {
+  lecture: LectureDetail;
+  copy: LectureDetailCopy;
+  questionBankPath: LectureQuestionBankPath | undefined;
+}) {
   const q = copy.questions;
   const quiz = lecture.quiz;
   const [choice, setChoice] = useState<QuizOptionId | null>(null);
@@ -714,9 +725,19 @@ function QuestionsPanel({ lecture, copy }: { lecture: LectureDetail; copy: Lectu
         {field(q.typeLabel, q.typeValue)}
         {field(q.difficultyLabel, q.difficultyValue)}
         {field(q.countLabel, q.countValue)}
-        <Button {...unavailableProps(copy)} className={UNAVAILABLE_ACTION.primary}>
-          {q.start}
-        </Button>
+        {questionBankPath ? (
+          <Link
+            href={questionBankPath}
+            className={`inline-flex h-[44px] shrink-0 items-center justify-center rounded-md bg-accent-electric-sky px-lg text-dashboard-button text-on-accent ${FOCUS}`}
+            data-lecture-open-bank=""
+          >
+            {q.openBank}
+          </Link>
+        ) : (
+          <Button {...unavailableProps(copy)} className={UNAVAILABLE_ACTION.primary}>
+            {q.start}
+          </Button>
+        )}
       </div>
       <fieldset className="flex flex-col gap-[12px] rounded-[18px] border border-accent-electric-sky/16 p-lg">
         <div className="flex items-center justify-between gap-[8px] text-dashboard-caption">
@@ -1063,11 +1084,14 @@ export function LectureWorkspace({
   lecture,
   copy,
   summaryLink,
+  questionBankPath,
   demoAudio = false,
 }: {
   lecture: LectureDetail;
   copy: LectureDetailCopy;
   summaryLink?: LectureSummaryLink | undefined;
+  /** Dev demo only: Questions tool opens the Quiz Generator fixture. */
+  questionBankPath?: LectureQuestionBankPath | undefined;
   /** Dev demo only: offer playing a locally chosen audio file (never uploaded). */
   demoAudio?: boolean;
 }) {
@@ -1081,7 +1105,7 @@ export function LectureWorkspace({
     transcript: <TranscriptPanel lecture={lecture} copy={copy} onSeek={seek} />,
     summary: <SummaryPanel lecture={lecture} copy={copy} summaryLink={summaryLink} />,
     highlights: <HighlightsPanel lecture={lecture} copy={copy} onSeek={seek} />,
-    questions: <QuestionsPanel lecture={lecture} copy={copy} />,
+    questions: <QuestionsPanel lecture={lecture} copy={copy} questionBankPath={questionBankPath} />,
     notes: <NotesPanel lecture={lecture} copy={copy} onSeek={seek} />,
     slides: <SlidesPanel lecture={lecture} copy={copy} />,
   };

@@ -46,6 +46,8 @@ export interface SummaryReaderLinks {
   readonly back: (typeof ROUTES)["summaries"] | (typeof ROUTES)["dev.summariesFixture"];
   /** Lecture Details route for "open source lecture" (`?id=`), or null when not linkable. */
   readonly lecture: (typeof ROUTES)["dev.lectureDetailsFixture"] | null;
+  /** Quiz Generator route for "continue" in the questions dialog, or omitted. */
+  readonly questions?: (typeof ROUTES)["dev.questionGeneratorFixture"];
 }
 
 const FOCUS =
@@ -508,9 +510,19 @@ function Reader({
             <Button variant="secondary" className="flex-1" onClick={() => setDialog(null)}>
               {t.questions.close}
             </Button>
-            <Button {...unavailable(copy)} className="flex-1 cursor-not-allowed opacity-45">
-              {t.questions.continue}
-            </Button>
+            {links?.questions ? (
+              <Link
+                href={links.questions}
+                className={`inline-flex h-[44px] flex-1 items-center justify-center rounded-md bg-accent-electric-sky px-lg text-dashboard-button text-on-accent ${FOCUS}`}
+                data-summary-questions-continue=""
+              >
+                {t.questions.continue}
+              </Link>
+            ) : (
+              <Button {...unavailable(copy)} className="flex-1 cursor-not-allowed opacity-45">
+                {t.questions.continue}
+              </Button>
+            )}
           </>
         }
       >

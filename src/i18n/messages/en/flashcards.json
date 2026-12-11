@@ -1,0 +1,159 @@
+{
+  "title": "Flashcards",
+  "subtitle": "Review what you know, the smarter way",
+  "create": "Create new flashcards",
+  "unavailableAction": "Not available yet — the Flashcards service is not connected.",
+  "states": {
+    "unavailable": "Flashcards are not available yet. They will appear here once the service is ready.",
+    "loading": "Loading flashcards…",
+    "errorTitle": "Couldn't load flashcards",
+    "errorBody": "Something went wrong while loading. Please try again shortly."
+  },
+  "today": {
+    "title": "Today's review",
+    "remaining": "{count} cards left to finish today's review",
+    "done": "Today's review is done 🎉"
+  },
+  "stats": {
+    "label": "Overview",
+    "cards": "Cards",
+    "decks": "Decks",
+    "recall": "Recall rate",
+    "sample": "Figures computed from preview data"
+  },
+  "toolbar": {
+    "label": "Search and filters",
+    "search": "Search flashcards",
+    "clear": "Clear search",
+    "all": "All",
+    "subjects": "Subjects",
+    "sortLabel": "Sort",
+    "sortRecent": "Last reviewed",
+    "sortName": "Name",
+    "sortProgress": "Progress",
+    "sortDue": "Needs review first"
+  },
+  "myDecks": "My decks",
+  "deckCount": "{count} decks",
+  "status": {
+    "inReview": "In review",
+    "needsReview": "Needs review",
+    "new": "New",
+    "mastered": "Mastered"
+  },
+  "deck": {
+    "lecture": "Lecture {number} · {course}",
+    "progress": "Review progress",
+    "lastReviewed": "Last reviewed: {when}",
+    "never": "Not reviewed yet",
+    "today": "today",
+    "daysAgo": "{count} days ago",
+    "cards": "{count} cards",
+    "start": "Start review",
+    "more": "Deck options",
+    "open": "View details",
+    "reset": "Reset progress",
+    "delete": "Delete deck"
+  },
+  "deleteDialog": {
+    "title": "Delete deck?",
+    "body": "\"{title}\" and its progress will be removed from this preview. This can't be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete"
+  },
+  "toast": {
+    "deleted": "Deck deleted",
+    "reset": "Progress reset"
+  },
+  "empty": {
+    "title": "You don't have any flashcards yet",
+    "body": "Turn your lectures and summaries into cards that help you review and remember.",
+    "action": "Create your first deck"
+  },
+  "noResults": {
+    "title": "No matching results",
+    "body": "Try a different search term or clear the filters to see all cards.",
+    "action": "Clear search and filters"
+  },
+  "createPage": {
+    "title": "Create flashcards",
+    "subtitle": "Choose a content source and set up the deck",
+    "back": "Back to flashcards",
+    "source": "Content source",
+    "sources": {
+      "lecture": "Lecture",
+      "lectureHint": "From the lecture recording",
+      "summary": "Summary",
+      "summaryHint": "From the smart summary",
+      "notes": "Notes",
+      "notesHint": "From your notes"
+    },
+    "pickSource": "Choose the lecture",
+    "pickSummary": "Choose the summary",
+    "pickNote": "Choose the note",
+    "deckTitle": "Deck title",
+    "titleRequired": "Enter a deck title.",
+    "count": "Number of cards",
+    "difficulty": "Difficulty",
+    "levels": { "easy": "Easy", "medium": "Medium", "hard": "Hard" },
+    "summary": "Creation summary",
+    "summaryRows": {
+      "source": "Source",
+      "content": "Content",
+      "title": "Deck title",
+      "count": "Cards",
+      "difficulty": "Difficulty"
+    },
+    "hint": "Cards will be created from the selected source.",
+    "generate": "Create cards with AI",
+    "loading": "Creating cards...",
+    "loadingHint": "This may take a few seconds",
+    "errorTitle": "Couldn't create cards",
+    "errorBody": "Something went wrong. Check your connection and try again.",
+    "retry": "Try again",
+    "unavailableTitle": "AI flashcard creation is not available yet",
+    "unavailableBody": "The creation service is not connected yet, so no cards were created. You can study the existing preview decks.",
+    "openSample": "Study a preview deck"
+  },
+  "details": {
+    "title": "Deck details",
+    "back": "Back",
+    "linkedLecture": "Linked lecture:",
+    "progress": "Review progress",
+    "total": "Total cards",
+    "reviewed": "Reviewed",
+    "due": "Need review",
+    "preview": "Card preview",
+    "showing": "First {shown} of {total} cards",
+    "showAll": "Show all cards",
+    "showLess": "Show less",
+    "start": "Start studying",
+    "rating": { "know": "Knew it", "hard": "Hard", "forgot": "Forgot", "unseen": "Not reviewed" },
+    "notFound": "This deck doesn't exist in the preview."
+  },
+  "study": {
+    "back": "Exit study",
+    "progress": "Card {current} of {total}",
+    "question": "Question",
+    "answer": "Answer",
+    "reveal": "Tap to show the answer",
+    "backToQuestion": "Back to question",
+    "explanation": "Short explanation",
+    "complexity": "Complexity",
+    "ratePrompt": "How well did you remember?",
+    "rate": { "forgot": "Forgot", "hard": "Hard", "know": "Knew it" },
+    "previous": "Previous card",
+    "keyboard": "Space flips the card · 1 / 2 / 3 to rate"
+  },
+  "complete": {
+    "title": "Well done! Review complete",
+    "body": "You reviewed {count} cards from {deck}",
+    "recall": "recall",
+    "sessionProgress": "Session progress",
+    "reviewed": "Cards reviewed",
+    "reviewHard": "Review the hard cards",
+    "noHard": "No hard cards — you remembered them all.",
+    "backToDecks": "Back to flashcards",
+    "restart": "Restart the deck"
+  }
+}

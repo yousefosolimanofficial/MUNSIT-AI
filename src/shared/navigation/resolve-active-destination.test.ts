@@ -57,6 +57,13 @@ const TABLE: readonly [path: string, routeKey: RouteKey, destination: Destinatio
   ["/dev/fixtures/summary-reader", "dev.summaryReaderFixture", null],
   ["/dev/fixtures/notes", "dev.notesFixture", null],
   ["/dev/fixtures/note-editor", "dev.noteEditorFixture", null],
+  ["/dev/fixtures/questions", "dev.questionsFixture", null],
+  ["/dev/fixtures/question-generator", "dev.questionGeneratorFixture", null],
+  ["/dev/fixtures/quiz", "dev.quizFixture", null],
+  ["/dev/fixtures/flashcards", "dev.flashcardsFixture", null],
+  ["/dev/fixtures/flashcard-create", "dev.flashcardCreateFixture", null],
+  ["/dev/fixtures/flashcard-deck", "dev.flashcardDeckFixture", null],
+  ["/dev/fixtures/flashcard-study", "dev.flashcardStudyFixture", null],
 ];
 
 describe("route table", () => {

@@ -45,7 +45,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
  * direction, noindex, layout and axe. The Dashboard is not a placeholder since Dashboard D1;
  * dashboard-home.spec.ts covers it. The Lecture Library (`lectures`) is not a placeholder since
  * Phase 10 P10-1; lectures-library.spec.ts covers it. Batch 01 screens (Lecture Details, My
- * Summaries + Reader, My Notes + Editor) are covered by batch-01*.spec.ts.
+ * Summaries + Reader, My Notes + Editor) are covered by batch-01*.spec.ts; the Question Bank and
+ * Flashcards libraries (Batch 02) by batch-02-demo.spec.ts.
  */
 const NOT_PLACEHOLDERS = new Set([
   "landing",
@@ -62,6 +63,8 @@ const NOT_PLACEHOLDERS = new Set([
   "notes",
   "notes.new",
   "notes.editor",
+  "questions",
+  "flashcards",
 ]);
 const PLACEHOLDERS = Object.entries(ROUTES)
   .filter(([key]) => !key.startsWith("dev.") && !NOT_PLACEHOLDERS.has(key))
@@ -203,7 +206,7 @@ for (const { locale, dir, prefix } of LOCALES) {
   test.describe(`placeholders: accessibility and keyboard (${locale})`, () => {
     const AXE_URLS = [
       "/login",
-      "/questions",
+      "/favorites",
       "/lectures/sample-1",
       "/flashcards/sample-1/study",
       "/settings/security",
@@ -224,7 +227,7 @@ for (const { locale, dir, prefix } of LOCALES) {
     }
 
     test("a placeholder has no interactive elements (no stray tab stops)", async ({ page }) => {
-      await page.goto(localized(prefix, "/questions"));
+      await page.goto(localized(prefix, "/favorites"));
       const focusable = await page
         .locator("main")
         .locator("a, button, input, select, textarea, [tabindex]")
@@ -235,7 +238,7 @@ for (const { locale, dir, prefix } of LOCALES) {
 
   test.describe(`placeholders: viewports (${locale})`, () => {
     for (const width of [1440, 768, 390, 320]) {
-      for (const url of ["/questions", "/settings/subscription", "/flashcards/sample-1/study"]) {
+      for (const url of ["/favorites", "/settings/subscription", "/flashcards/sample-1/study"]) {
         const path = localized(prefix, url);
         test(`${width}px ${path}: no horizontal overflow, card inside the viewport`, async ({
           page,

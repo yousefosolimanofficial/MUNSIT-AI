@@ -78,6 +78,7 @@
     "difficultyValue": "متوسط",
     "countLabel": "عدد الأسئلة",
     "countValue": "5 أسئلة",
+    "openBank": "افتح بنك الأسئلة",
     "start": "ابدأ الاختبار",
     "progress": "السؤال {current} من {total}",
     "confirm": "تأكيد الإجابة",

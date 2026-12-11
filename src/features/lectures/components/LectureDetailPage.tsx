@@ -11,6 +11,7 @@ import { formatDuration, formatLectureDate } from "../model/format";
 import {
   LectureWorkspace,
   type LectureDetailCopy,
+  type LectureQuestionBankPath,
   type LectureSummaryLink,
 } from "./LectureWorkspace";
 import { unavailableProps } from "./unavailable-action";
@@ -129,6 +130,7 @@ export function LectureDetailPage({
   locale,
   backPath = ROUTES.lectures,
   summaryLink,
+  questionBankPath,
   demoAudio = false,
 }: {
   state: LectureDetailState;
@@ -138,6 +140,8 @@ export function LectureDetailPage({
   backPath?: LectureBackPath;
   /** Dev demo only: Summary tool links to the Summary Reader fixture. */
   summaryLink?: LectureSummaryLink;
+  /** Dev demo only: Questions tool links to the Quiz Generator fixture. */
+  questionBankPath?: LectureQuestionBankPath;
   /** Dev demo only: offer playing a locally chosen audio file. */
   demoAudio?: boolean;
 }) {
@@ -189,6 +193,7 @@ export function LectureDetailPage({
             lecture={state.lecture}
             copy={copy}
             summaryLink={summaryLink}
+            questionBankPath={questionBankPath}
             demoAudio={demoAudio}
           />
         </>
