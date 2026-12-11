@@ -13,7 +13,9 @@
  * The `dashboard` namespace's English values are PROPOSED (Dashboard D1, not approved); Arabic is
  * verbatim from Figma page 03. The `lectures` namespace (Phase 10 P10-1): Arabic verbatim from
  * Figma page 04 except the strings listed as PROPOSED in docs/design-values.md §19; English is
- * PROPOSED.
+ * PROPOSED. The `lectureDetail` namespace (Phase 11, Batch 01): Arabic verbatim from Figma page 05
+ * except the strings listed as PROPOSED in docs/design-values.md §22; English is PROPOSED. The
+ * `summaries` (Phase 14) and `notes` (Phase 16) namespaces follow the same rule (Figma pages 08, 10).
  */
 import arAuthentication from "./ar/authentication.json";
 import arCommon from "./ar/common.json";
@@ -21,22 +23,28 @@ import arDashboard from "./ar/dashboard.json";
 import arDev from "./ar/dev.json";
 import arErrors from "./ar/errors.json";
 import arLanding from "./ar/landing.json";
+import arLectureDetail from "./ar/lectureDetail.json";
 import arLectures from "./ar/lectures.json";
 import arNav from "./ar/nav.json";
+import arNotes from "./ar/notes.json";
 import arPages from "./ar/pages.json";
 import arPatterns from "./ar/patterns.json";
 import arShell from "./ar/shell.json";
+import arSummaries from "./ar/summaries.json";
 import enAuthentication from "./en/authentication.json";
 import enCommon from "./en/common.json";
 import enDashboard from "./en/dashboard.json";
 import enDev from "./en/dev.json";
 import enErrors from "./en/errors.json";
 import enLanding from "./en/landing.json";
+import enLectureDetail from "./en/lectureDetail.json";
 import enLectures from "./en/lectures.json";
 import enNav from "./en/nav.json";
+import enNotes from "./en/notes.json";
 import enPages from "./en/pages.json";
 import enPatterns from "./en/patterns.json";
 import enShell from "./en/shell.json";
+import enSummaries from "./en/summaries.json";
 
 import type { AppLocale } from "../routing";
 
@@ -51,8 +59,11 @@ export const MESSAGES = {
     patterns: arPatterns,
     errors: arErrors,
     landing: arLanding,
+    lectureDetail: arLectureDetail,
     lectures: arLectures,
+    notes: arNotes,
     shell: arShell,
+    summaries: arSummaries,
   },
   en: {
     authentication: enAuthentication,
@@ -64,8 +75,11 @@ export const MESSAGES = {
     patterns: enPatterns,
     errors: enErrors,
     landing: enLanding,
+    lectureDetail: enLectureDetail,
     lectures: enLectures,
+    notes: enNotes,
     shell: enShell,
+    summaries: enSummaries,
   },
 } as const satisfies Record<AppLocale, Record<string, unknown>>;
 

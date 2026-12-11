@@ -1,0 +1,51 @@
+{
+  "title": "My smart summaries",
+  "subtitle": "All your lecture summaries in one place, for faster review.",
+  "create": "+ Create summary",
+  "unavailableAction": "Not available yet",
+  "stats": {
+    "label": "Summaries overview",
+    "total": "Total summaries",
+    "courses": "Courses",
+    "saved": "Saved summaries"
+  },
+  "toolbar": {
+    "label": "Summary tools",
+    "search": "Search your summaries...",
+    "course": "All courses",
+    "type": "Summary type",
+    "sort": "Sort"
+  },
+  "types": {
+    "short": "Short summary",
+    "detailed": "Detailed summary",
+    "keyPoints": "Key points"
+  },
+  "card": {
+    "read": "Read summary",
+    "favorite": "Add to favorites",
+    "favorited": "In favorites",
+    "more": "Summary options",
+    "list": "Summaries"
+  },
+  "loadMore": {
+    "shown": "Showing {shown} of {total} summaries",
+    "button": "Show more"
+  },
+  "empty": {
+    "title": "No summaries yet!",
+    "body": "Pick a lecture and let Munsit turn it into a summary.",
+    "action": "Create your first summary"
+  },
+  "noResults": {
+    "title": "No summaries match your search",
+    "body": "Try a different search term or filters.",
+    "action": "Clear filters"
+  },
+  "states": {
+    "unavailable": "Summaries are not available yet.",
+    "loading": "Loading summaries…",
+    "errorTitle": "Couldn't load summaries",
+    "errorBody": "Something went wrong while loading summaries. Try again later."
+  }
+}

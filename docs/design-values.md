@@ -1493,3 +1493,50 @@ Brand surfaces that stay dark in Light (`data-theme="dark"`): Lecture grid thumb
 status badge and more button, Welcome hero, Upgrade card, upload
 quick action. Logo in Light: `public/brand/Munsit_Logo_Horizontal_Light.png`, derived from the original with only the wordmark pixels set to `#0d1117` (18.9:1 on white; alpha kept, symbol untouched, same 908 × 236 size; checksum in `brand.test.ts`). Full and Symbol variants are unchanged (Symbol needs no Light copy).
 Excluded, Dark-only: Landing, Authentication, flashcard study.
+
+## 22. Batch 01 — Lecture Details, My Summaries, My Notes (read-only Figma, 2026-12-11)
+
+Figma file `Avyn9kL0drXepQyTXTLXXb`: page 05 `2173:810` (Desktop `2277:2`, Tablet `2277:74`,
+Mobile `2277:143`, workspace views `2297:*`, Transcript Error `2586:943`, Empty `2586:957`);
+page 08 `2309:12689` (Desktop `2383:248`, Empty & Error `2394:7575`); page 10 `2309:12691`
+(Library Desktop `2426:162`, Empty & Error `2433:7903`). Values are read from `get_design_context`.
+
+### 22.1 Values used
+
+| Element                | Value                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| Audio Player Card      | Obsidian 88%, Sky 12% border, radius 20, padding 20 (Mobile 16)                       |
+| Waveform               | Figma SVG assets, 1120×56 (Desktop/Tablet), 318×40 (Mobile)                           |
+| Progress               | track 4 white 10%; fill Info Blue → Electric Sky; thumb 12                            |
+| Tool panel             | Obsidian 88%, Sky 12% border, radius 16, padding 20, gap 16                           |
+| AI Assistant panel     | 380 wide, min 660 high, Obsidian 92%, Sky 28% border, radius 20                       |
+| Highlight categories   | definition Sky · concept Green · review Coral · example Info Blue                     |
+| Category chip          | colour 12% fill, 26% border, dot 6, radius 8                                          |
+| Quiz option states     | default white 3/10 · selected Sky 10/55 · correct Green 10/55 · incorrect Coral 10/55 |
+| Summary / Note card    | Obsidian 88%, Sky 12% border, radius 16, padding 16                                   |
+| Summary type badge     | short Info Blue · detailed Electric Sky · key points Success Green                    |
+| Notes Folder Navigator | 240 wide, radius 18, Sky 14% border                                                   |
+
+### 22.2 Deviations (documented, not silent)
+
+- Mobile FAB 56 / radius 18 sits at `bottom: 96px` to clear the Mobile bottom bar.
+- Slide thumbnails and the main slide show the slide title and caption only; the illustrative
+  tree vectors are not reproduced (no exportable asset per slide).
+- Active-folder count text uses Text Primary instead of Electric Sky (Sky on Sky 20% is 4.33:1,
+  below WCAG AA 4.5:1).
+- Playback-speed chip: visible "1×" plus an sr-only "سرعة التشغيل" (label-content-name-match).
+- Filter / sort triggers on Summaries and Notes render unavailable (no filter contract); search
+  and Notes tag chips filter the loaded fixture list locally.
+
+### 22.3 PROPOSED copy (not in Figma; owner approval needed)
+
+`lectureDetail`: `pageTitle`, `breadcrumbLabel`, `more`, `unavailableAction`, all `player.*`
+accessible names, `transcript.more`, `transcript.seekTo`, `transcript.noMatches`,
+`highlights.filterLabel`, `notes.titleField`, `notes.bodyField`, `notes.listLabel`,
+`slides.prev`, `slides.next`, `slides.thumbs`, `assistant.send`, `assistant.open`,
+`assistant.close`, and all `states.*` (the Loading / Processing / Error frames `2582:1368`,
+`2582:1418` were not read for copy). `summaries`: `unavailableAction`, `stats.label`,
+`toolbar.label`, `card.favorite`, `card.favorited`, `card.more`, `card.list`, `states.*`.
+`notes`: `unavailableAction`, `stats.label`, `toolbar.label`, `card.favorite`, `card.favorited`,
+`card.more`, `card.tags`, `card.list`, `states.unavailable`, `states.loading`. All English
+values are PROPOSED.

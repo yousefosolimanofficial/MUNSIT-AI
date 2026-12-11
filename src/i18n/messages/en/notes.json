@@ -1,0 +1,59 @@
+{
+  "title": "My smart notes",
+  "subtitle": "All your ideas and notes in one place, organised and ready for review.",
+  "create": "+ New note",
+  "unavailableAction": "Not available yet",
+  "stats": {
+    "label": "Notes overview",
+    "total": "Total notes",
+    "linked": "Notes linked to lectures",
+    "favorites": "Favorite notes"
+  },
+  "toolbar": {
+    "label": "Note tools",
+    "search": "Search your notes...",
+    "course": "All courses",
+    "tags": "All tags",
+    "folders": "All folders",
+    "sort": "Recently edited"
+  },
+  "folders": {
+    "label": "Folders",
+    "all": "All notes",
+    "lectures": "Lecture notes",
+    "personal": "Personal notes",
+    "exams": "Exam review",
+    "tags": "Tags"
+  },
+  "card": {
+    "open": "Open note",
+    "noCourse": "No course",
+    "unlinked": "Not linked to a lecture",
+    "updated": "Last edited: {date}",
+    "favorite": "Add to favorites",
+    "favorited": "In favorites",
+    "more": "Note options",
+    "tags": "Tags",
+    "list": "Notes"
+  },
+  "loadMore": {
+    "shown": "Showing {shown} of {total} notes",
+    "button": "Show more"
+  },
+  "empty": {
+    "title": "No notes yet!",
+    "body": "Write your first note and keep your important ideas in one place.",
+    "action": "Create note"
+  },
+  "noResults": {
+    "title": "No notes match your search",
+    "body": "Try a different search term or filters.",
+    "action": "Clear filters"
+  },
+  "states": {
+    "unavailable": "Notes are not available yet.",
+    "loading": "Loading notes…",
+    "errorTitle": "Couldn't load notes",
+    "errorBody": "We couldn't open your notes right now. Try again."
+  }
+}
