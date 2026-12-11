@@ -1,4 +1,4 @@
-import type { Note, NoteFolder, NotesStats } from "./library";
+import type { Note, NoteFolder, NoteLinkLecture, NotesStats } from "./library";
 
 /*
  * DEVELOPMENT FIXTURE ONLY — the six sample cards, folder counts, tags and overview numbers drawn
@@ -106,3 +106,10 @@ export const NOTE_COURSES_FIXTURE = [
   { code: "MATH101", name: "Calculus" },
   { code: "AI301", name: "Artificial Intelligence" },
 ] as const;
+
+/** DEVELOPMENT FIXTURE ONLY — the three lectures of the Link Lecture dialog (`2432:4322`). */
+export const NOTE_LINK_LECTURES_FIXTURE: readonly NoteLinkLecture[] = [
+  { title: "Lecture 4: Binary Search Trees", course: "CS201 — Data Structures" },
+  { title: "Lecture 5: AVL Trees", course: "CS201 — Data Structures" },
+  { title: "Lecture 1: Introduction to AI", course: "AI301 — Artificial Intelligence" },
+];

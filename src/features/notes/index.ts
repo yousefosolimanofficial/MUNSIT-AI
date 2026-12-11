@@ -29,4 +29,8 @@ export {
 } from "./components/NoteEditor";
 export { NOTE_FOLDER_IDS, noteFolder, type NoteFolderId } from "./model/library";
 /** DEVELOPMENT FIXTURE ONLY: editor sample bodies and course options. */
-export { NOTE_COURSES_FIXTURE, NOTE_EDITOR_BODIES_FIXTURE } from "./model/notes.fixture";
+export {
+  NOTE_COURSES_FIXTURE,
+  NOTE_EDITOR_BODIES_FIXTURE,
+  NOTE_LINK_LECTURES_FIXTURE,
+} from "./model/notes.fixture";

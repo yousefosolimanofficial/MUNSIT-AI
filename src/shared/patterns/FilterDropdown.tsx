@@ -12,6 +12,8 @@ import { Menu, MenuItemRadio, MenuRadioGroup } from "@/shared/ui/Menu";
  * Trigger: 44 high, radius 12, padding 16, gap 12, white 4% fill, Sky 12% border; Open: Sky 6% fill,
  * Sky 50% border. Value `Dashboard/Body Medium`; chevron 18 at the inline end. Its accessible name
  * is "<field>، <value>", so it contains the visible value (WCAG 2.5.3).
+ *
+ * Shared by Lectures, Summaries and Notes (moved from the Lectures feature in Batch 01).
  */
 
 export interface FilterOption {
@@ -59,7 +61,7 @@ export function FilterDropdown({
           {...props}
           type="button"
           aria-label={`${fieldLabel}، ${triggerLabel ?? ""}`}
-          data-lecture-filter={fieldLabel}
+          data-filter={fieldLabel}
           className={`${TRIGGER} ${className ?? ""}`}
         >
           <span className="min-w-0 flex-1 truncate">

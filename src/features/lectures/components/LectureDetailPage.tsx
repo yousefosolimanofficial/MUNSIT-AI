@@ -129,6 +129,7 @@ export function LectureDetailPage({
   locale,
   backPath = ROUTES.lectures,
   summaryLink,
+  demoAudio = false,
 }: {
   state: LectureDetailState;
   copy: LectureDetailCopy;
@@ -137,6 +138,8 @@ export function LectureDetailPage({
   backPath?: LectureBackPath;
   /** Dev demo only: Summary tool links to the Summary Reader fixture. */
   summaryLink?: LectureSummaryLink;
+  /** Dev demo only: offer playing a locally chosen audio file. */
+  demoAudio?: boolean;
 }) {
   const lecture = state.kind === "ready" || state.kind === "processing" ? state.lecture : undefined;
   return (
@@ -182,7 +185,12 @@ export function LectureDetailPage({
       ) : (
         <>
           <Header lecture={state.lecture} copy={copy} locale={locale} ready />
-          <LectureWorkspace lecture={state.lecture} copy={copy} summaryLink={summaryLink} />
+          <LectureWorkspace
+            lecture={state.lecture}
+            copy={copy}
+            summaryLink={summaryLink}
+            demoAudio={demoAudio}
+          />
         </>
       )}
     </div>

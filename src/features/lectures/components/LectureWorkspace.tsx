@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { AppMessages } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import type { ROUTES } from "@/i18n/routes";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
+import { Dialog } from "@/shared/ui/Dialog";
+import { Menu, MenuItemRadio, MenuRadioGroup } from "@/shared/ui/Menu";
 import { Sheet } from "@/shared/ui/Sheet";
 import { Tab, TabList, TabPanel, Tabs } from "@/shared/ui/Tabs";
 
@@ -18,15 +20,19 @@ import {
   type LectureDetail,
   type QuizOptionId,
 } from "../model/detail";
+import { SlideArt } from "./SlideArt";
 import { UNAVAILABLE_ACTION, unavailableProps } from "./unavailable-action";
 
 /*
  * Lecture Details workspace (Phase 11, Batch 01; Figma page 05). Client Component: player
  * position, tab selection, quiz answer, selected note and slide are local UI state.
  *
- * - Audio Player Card (`2277:2` / Mobile `2277:143`): no audio source exists, so Play, speed,
- *   volume and the player menu render unavailable. The position slider, ±10 and transcript
- *   timestamps move a local position only (no playback).
+ * - Audio Player Card (`2277:2` / Mobile `2277:143`): no lecture audio source exists, so Play
+ *   and the player menu render unavailable. The position slider, ±10 and transcript timestamps
+ *   move a local position. Speed Menu (`2308:8753`): 1× / 1.25× / 1.5× / 2× (local preference).
+ * - Dev demo only (`demoAudio`): the tester may pick an audio file on their own device; it plays
+ *   from an object URL (never uploaded, nothing bundled) and drives Play, position and speed.
+ * - Slides (`2297:3957`): illustrative BST artwork (`SlideArt`), thumbnails and Expanded View.
  * - Tool tabs: shared `Tabs` — "default" from 45rem, "compact" 3 × 2 grid on Mobile.
  * - AI Assistant: side panel from 80rem; a FAB + bottom Sheet below. No assistant backend:
  *   suggestions, input and send render unavailable.
@@ -193,20 +199,69 @@ function PanelHeader({
 
 /* ----------------------------------------------------------------------------------------- */
 
+const SPEEDS = ["1", "1.25", "1.5", "2"] as const;
+
+/** Dev demo only: play an audio file chosen on this device (object URL, never uploaded). */
+function useLocalAudio(position: number, rate: number, onSeek: (s: number) => void) {
+  const ref = useRef<HTMLAudioElement>(null);
+  const [file, setFile] = useState<{ url: string; name: string } | null>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => () => (file ? URL.revokeObjectURL(file.url) : undefined), [file]);
+  useEffect(() => {
+    if (ref.current) ref.current.playbackRate = rate;
+  }, [rate, file]);
+  useEffect(() => {
+    const el = ref.current;
+    if (el && Math.abs(el.currentTime - position) > 1.5) el.currentTime = position;
+  }, [position]);
+  const element = file ? (
+    <audio
+      ref={ref}
+      src={file.url}
+      preload="metadata"
+      onTimeUpdate={(e) => onSeek(Math.floor(e.currentTarget.currentTime))}
+      onPlay={() => setPlaying(true)}
+      onPause={() => setPlaying(false)}
+      onEnded={() => setPlaying(false)}
+      data-demo-audio=""
+    />
+  ) : null;
+  return {
+    file,
+    playing,
+    element,
+    choose: (f: File) => {
+      setPlaying(false);
+      setFile({ url: URL.createObjectURL(f), name: f.name });
+    },
+    toggle: () => {
+      const el = ref.current;
+      if (!el) return;
+      if (el.paused) void el.play().catch(() => setPlaying(false));
+      else el.pause();
+    },
+  };
+}
+
 function AudioPlayer({
   lecture,
   position,
   onSeek,
   copy,
+  demoAudio,
 }: {
   lecture: LectureDetail;
   position: number;
   onSeek: (s: number) => void;
   copy: LectureDetailCopy;
+  demoAudio: boolean;
 }) {
   const p = copy.player;
   const total = lecture.durationSeconds;
   const pct = total > 0 ? (position / total) * 100 : 0;
+  const [rate, setRate] = useState<(typeof SPEEDS)[number]>("1");
+  const audio = useLocalAudio(position, Number(rate), onSeek);
+  const fileInput = useRef<HTMLInputElement>(null);
   return (
     <section
       aria-label={p.label}
@@ -278,14 +333,33 @@ function AudioPlayer({
           >
             10+
           </button>
-          <button
-            type="button"
-            aria-label={p.play}
-            {...unavailableProps(copy)}
-            className={`inline-flex size-[48px] cursor-not-allowed items-center justify-center rounded-full bg-neutral-slate text-text-muted ${FOCUS}`}
-          >
-            <Icon name="play" size={20} />
-          </button>
+          {audio.file ? (
+            <button
+              type="button"
+              aria-label={audio.playing ? p.pause : p.play}
+              onClick={audio.toggle}
+              className={`inline-flex size-[48px] items-center justify-center rounded-full bg-accent-electric-sky text-on-accent ${FOCUS}`}
+              data-player-play=""
+            >
+              {audio.playing ? (
+                <span aria-hidden className="flex gap-[4px]">
+                  <span className="h-[16px] w-[4px] rounded-[1px] bg-current" />
+                  <span className="h-[16px] w-[4px] rounded-[1px] bg-current" />
+                </span>
+              ) : (
+                <Icon name="play" size={20} />
+              )}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label={p.play}
+              {...unavailableProps(copy)}
+              className={`inline-flex size-[48px] cursor-not-allowed items-center justify-center rounded-full bg-neutral-slate text-text-muted ${FOCUS}`}
+            >
+              <Icon name="play" size={20} />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onSeek(Math.max(0, position - 10))}
@@ -297,16 +371,38 @@ function AudioPlayer({
           </button>
         </div>
         <div className="flex items-center gap-[8px]">
-          <button
-            type="button"
-            {...unavailableProps(copy)}
-            dir="ltr"
-            className={`inline-flex h-[36px] items-center gap-[4px] rounded-[10px] border border-accent-electric-sky/20 px-[10px] text-dashboard-meta ${UNAVAILABLE_ICON} ${FOCUS}`}
+          <Menu
+            label={p.speed}
+            align="end"
+            trigger={(props) => (
+              <button
+                {...props}
+                type="button"
+                aria-label={`${p.speed}، ${rate}×`}
+                className={`inline-flex h-[36px] items-center gap-[4px] rounded-[10px] border border-accent-electric-sky/20 px-[10px] font-mono text-dashboard-meta text-text-primary aria-expanded:border-accent-electric-sky/50 ${FOCUS}`}
+                data-player-speed={rate}
+              >
+                <span aria-hidden dir="ltr">
+                  {rate}×
+                </span>
+                <Icon name="chevDown" size={14} />
+              </button>
+            )}
           >
-            1×
-            <span className="sr-only"> {p.speed}</span>
-            <Icon name="chevDown" size={14} />
-          </button>
+            <MenuRadioGroup
+              value={rate}
+              onValueChange={(v) => setRate(SPEEDS.find((x) => x === v) ?? "1")}
+              label={p.speed}
+            >
+              {SPEEDS.map((v) => (
+                <MenuItemRadio key={v} value={v}>
+                  <span dir="ltr" className="font-mono">
+                    {v}×
+                  </span>
+                </MenuItemRadio>
+              ))}
+            </MenuRadioGroup>
+          </Menu>
           <button
             type="button"
             aria-label={p.more}
@@ -317,6 +413,45 @@ function AudioPlayer({
           </button>
         </div>
       </div>
+      {demoAudio ? (
+        <div
+          className="flex flex-wrap items-center gap-[10px] rounded-[12px] border border-dashed border-semantic-warning/50 px-[12px] py-[8px]"
+          data-demo-audio-picker=""
+        >
+          <input
+            ref={fileInput}
+            type="file"
+            accept="audio/*"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) audio.choose(f);
+              e.target.value = "";
+            }}
+            data-demo-audio-input=""
+          />
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            className={`inline-flex h-[36px] items-center gap-[6px] rounded-[10px] border border-accent-electric-sky/30 bg-accent-electric-sky/8 px-[12px] text-dashboard-caption text-accent-electric-sky ${FOCUS}`}
+          >
+            <Icon name="upload" size={14} />
+            {p.demoAudio}
+          </button>
+          <p className="min-w-0 flex-1 text-dashboard-caption text-text-secondary">
+            {audio.file ? (
+              <>
+                {p.demoAudioLoaded} <bdi>{audio.file.name}</bdi>
+              </>
+            ) : (
+              p.demoAudioHint
+            )}
+          </p>
+          {audio.element}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -750,10 +885,46 @@ function NotesPanel({
 function SlidesPanel({ lecture, copy }: { lecture: LectureDetail; copy: LectureDetailCopy }) {
   const s = copy.slides;
   const [index, setIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const count = lecture.slides.length;
   const slide = lecture.slides[index];
   if (!slide) return null;
-  const nav = `inline-flex size-[40px] items-center justify-center rounded-full border border-accent-electric-sky/20 bg-surface-void-black/60 text-text-primary disabled:opacity-40 ${FOCUS}`;
+  const footer = `Munsit AI · ${lecture.course.code}`;
+  const nav = `absolute top-1/2 inline-flex size-[40px] -translate-y-1/2 items-center justify-center rounded-full border border-text-primary/14 bg-surface-void-black/60 text-text-primary disabled:opacity-40 ${FOCUS}`;
+  const prev = () => setIndex((i) => Math.max(0, i - 1));
+  const next = () => setIndex((i) => Math.min(count - 1, i + 1));
+  const viewer = (
+    <div className="relative" aria-live="polite" data-slide-index={index}>
+      <div className="overflow-hidden rounded-[14px] border border-accent-electric-sky/18">
+        <SlideArt slide={slide} footer={footer} />
+      </div>
+      <button
+        type="button"
+        className={`${nav} start-[12px]`}
+        aria-label={s.prev}
+        disabled={index === 0}
+        onClick={prev}
+      >
+        <Icon name="arrowLeft" size={18} className="rotate-180 rtl:rotate-0" />
+      </button>
+      <button
+        type="button"
+        className={`${nav} end-[12px]`}
+        aria-label={s.next}
+        disabled={index === count - 1}
+        onClick={next}
+        data-slide-next=""
+      >
+        <Icon name="arrowLeft" size={18} className="rtl:rotate-180" />
+      </button>
+      <span
+        dir="ltr"
+        className="absolute bottom-[10px] left-1/2 -translate-x-1/2 rounded-[8px] border border-text-primary/12 bg-surface-void-black/60 px-[10px] py-[4px] font-mono text-dashboard-meta text-text-primary"
+      >
+        {index + 1} / {count}
+      </span>
+    </div>
+  );
   return (
     <div className={PANEL} data-panel="slides">
       <PanelHeader
@@ -761,64 +932,47 @@ function SlidesPanel({ lecture, copy }: { lecture: LectureDetail; copy: LectureD
         subtitle={s.subtitle}
         actions={
           <>
-            <Unavailable label={s.expand} copy={copy} />
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              aria-haspopup="dialog"
+              data-slide-expand=""
+              className={`inline-flex h-[40px] shrink-0 items-center justify-center gap-[6px] rounded-[12px] border border-accent-electric-sky/30 bg-accent-electric-sky/8 px-[14px] text-dashboard-caption text-accent-electric-sky ${FOCUS}`}
+            >
+              <Icon name="slides" size={16} />
+              {s.expand}
+            </button>
             <Unavailable label={s.ask} copy={copy} icon="sparkles" />
           </>
         }
       />
-      <div
-        className="relative flex aspect-video flex-col items-center justify-center gap-[8px] rounded-[14px] border border-accent-electric-sky/12 bg-linear-to-b from-surface-obsidian to-surface-void-black p-lg text-center"
-        aria-live="polite"
-        data-slide-index={index}
-      >
-        <p dir="auto" className="text-dashboard-title-l text-text-primary">
-          {slide.title}
-        </p>
-        <p dir="auto" className="text-dashboard-body text-text-secondary">
-          {slide.caption}
-        </p>
-        <span
-          dir="ltr"
-          className="absolute bottom-[12px] start-1/2 -translate-x-1/2 text-dashboard-meta text-text-secondary rtl:translate-x-1/2"
-        >
-          {index + 1} / {count}
-        </span>
-        <div className="absolute inset-x-[12px] top-1/2 flex -translate-y-1/2 justify-between">
-          <button
-            type="button"
-            className={nav}
-            aria-label={s.prev}
-            disabled={index === 0}
-            onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          >
-            <Icon name="arrowLeft" size={18} className="rotate-180 rtl:rotate-0" />
-          </button>
-          <button
-            type="button"
-            className={nav}
-            aria-label={s.next}
-            disabled={index === count - 1}
-            onClick={() => setIndex((i) => Math.min(count - 1, i + 1))}
-            data-slide-next=""
-          >
-            <Icon name="arrowLeft" size={18} className="rtl:rotate-180" />
-          </button>
-        </div>
-      </div>
-      <ul aria-label={s.thumbs} className="grid grid-cols-2 gap-[12px] rail:grid-cols-4">
+      {viewer}
+      <ul aria-label={s.thumbs} className="grid grid-cols-2 gap-[8px] rail:grid-cols-4">
         {lecture.slides.map((sl, i) => (
           <li key={sl.id}>
             <button
               type="button"
               aria-current={i === index ? "true" : undefined}
+              aria-label={`${i + 1}. ${sl.title}`}
               onClick={() => setIndex(i)}
-              className={`flex aspect-video w-full items-center justify-center rounded-[10px] border-2 bg-surface-ink p-[8px] text-center text-dashboard-caption text-text-secondary ${FOCUS} ${i === index ? "border-accent-electric-sky" : "border-transparent"}`}
+              className={`block w-full overflow-hidden rounded-[8px] border-2 ${FOCUS} ${i === index ? "border-accent-electric-sky" : "border-text-primary/12 opacity-70"}`}
             >
-              <span dir="auto">{sl.title}</span>
+              <SlideArt slide={sl} footer={footer} className="pointer-events-none" />
             </button>
           </li>
         ))}
       </ul>
+      <Dialog
+        open={expanded}
+        onOpenChange={setExpanded}
+        title={slide.title}
+        description={slide.caption}
+        icon="slides"
+        width={640}
+        closeLabel={copy.assistant.close}
+      >
+        <div data-slide-expanded="">{viewer}</div>
+      </Dialog>
     </div>
   );
 }
@@ -909,10 +1063,13 @@ export function LectureWorkspace({
   lecture,
   copy,
   summaryLink,
+  demoAudio = false,
 }: {
   lecture: LectureDetail;
   copy: LectureDetailCopy;
   summaryLink?: LectureSummaryLink | undefined;
+  /** Dev demo only: offer playing a locally chosen audio file (never uploaded). */
+  demoAudio?: boolean;
 }) {
   const [position, setPosition] = useState(0);
   const [tool, setTool] = useState<Tool>("transcript");
@@ -931,7 +1088,13 @@ export function LectureWorkspace({
 
   return (
     <div className="flex flex-col gap-[24px]" data-lecture-workspace="">
-      <AudioPlayer lecture={lecture} position={position} onSeek={seek} copy={copy} />
+      <AudioPlayer
+        lecture={lecture}
+        position={position}
+        onSeek={seek}
+        copy={copy}
+        demoAudio={demoAudio}
+      />
       <Tabs
         label={copy.tabs.label}
         size={isMobile ? "compact" : "default"}

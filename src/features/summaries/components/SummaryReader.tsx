@@ -7,6 +7,11 @@ import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/i18n/routes";
 import { ErrorCard } from "@/shared/patterns/ErrorCard";
 import { SkeletonRegion, SkeletonText, Skeleton } from "@/shared/patterns/Skeleton";
+import {
+  AssistantShell,
+  AssistantSuggestion,
+  AssistantWelcome,
+} from "@/shared/patterns/AssistantShell";
 import { useToast } from "@/shared/patterns/Toast";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
@@ -273,8 +278,10 @@ function Reader({
   const [type, setType] = useState<SummaryType>("detailed");
   const [favorite, setFavorite] = useState(false);
   const [dialog, setDialog] = useState<"export" | "questions" | "lectureMissing" | null>(null);
+  const [assistant, setAssistant] = useState(false);
   const toast = useToast();
   const variant = doc.variants[type];
+  const ra = copy.readerAssistant;
 
   const copyContent = async () => {
     try {
@@ -390,8 +397,11 @@ function Reader({
             </button>
             <button
               type="button"
-              {...unavailable(copy)}
-              className={`${CHIP_BUTTON} ${UNAVAILABLE}`}
+              aria-expanded={assistant}
+              aria-controls="summary-assistant"
+              onClick={() => setAssistant((v) => !v)}
+              data-summary-ask=""
+              className={`${CHIP_BUTTON} ${assistant ? "border-accent-electric-sky/50 bg-accent-electric-sky/14 text-accent-electric-sky" : ""}`}
             >
               <Icon name="sparkles" size={16} />
               {t.actions.ask}
@@ -407,23 +417,57 @@ function Reader({
           </div>
         </div>
 
-        <TabPanel value={type}>
-          <div
-            data-summary-document={type}
-            className="flex flex-col gap-[28px] rounded-[20px] border border-accent-electric-sky/12 bg-surface-obsidian/90 p-[20px] rail:p-[28px] xl:flex-row"
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-[24px]">
-              {variant.main.map((b, i) => (
-                <Block key={i} block={b} copy={copy} />
-              ))}
+        <div className="flex flex-col gap-[20px] xl:flex-row xl:items-start">
+          {assistant ? (
+            <div id="summary-assistant" className="xl:order-last xl:w-[380px] xl:shrink-0">
+              <AssistantShell
+                title={ra.title}
+                subtitle={ra.subtitle}
+                placeholder={ra.placeholder}
+                sendLabel={ra.send}
+                unavailableNotice={ra.notice}
+                closeLabel={ra.close}
+                onClose={() => setAssistant(false)}
+                dataAttribute="data-summary-assistant"
+                className="xl:min-h-[660px]"
+              >
+                <AssistantWelcome
+                  title={ra.welcomeTitle}
+                  body={ra.welcome.replace(
+                    "{title}",
+                    doc.lectureTitle.replace(/^Lecture \d+:\s*/, ""),
+                  )}
+                  botLabel={ra.botLabel}
+                />
+                <p className="text-dashboard-caption text-text-muted-readable">
+                  {ra.suggestionsTitle}
+                </p>
+                {[ra.suggestion1, ra.suggestion2, ra.suggestion3, ra.suggestion4].map((label) => (
+                  <AssistantSuggestion key={label} label={label} unavailableNotice={ra.notice} />
+                ))}
+              </AssistantShell>
             </div>
-            <aside className="flex flex-col gap-[20px] xl:w-[380px] xl:shrink-0">
-              {variant.side.map((b, i) => (
-                <Block key={i} block={b} copy={copy} />
-              ))}
-            </aside>
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <TabPanel value={type}>
+              <div
+                data-summary-document={type}
+                className="flex flex-col gap-[28px] rounded-[20px] border border-accent-electric-sky/12 bg-surface-obsidian/90 p-[20px] rail:p-[28px] xl:flex-row"
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-[24px]">
+                  {variant.main.map((b, i) => (
+                    <Block key={i} block={b} copy={copy} />
+                  ))}
+                </div>
+                <aside className="flex flex-col gap-[20px] xl:w-[380px] xl:shrink-0">
+                  {variant.side.map((b, i) => (
+                    <Block key={i} block={b} copy={copy} />
+                  ))}
+                </aside>
+              </div>
+            </TabPanel>
           </div>
-        </TabPanel>
+        </div>
       </Tabs>
 
       <Dialog

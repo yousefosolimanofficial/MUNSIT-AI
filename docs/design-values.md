@@ -1568,10 +1568,49 @@ reader states, `lectureDetail.summary.openFull` ("فتح الملخص الكام
 placeholders, save status "تم الحفظ"/"مسودة جديدة", toolbar aria labels, tag input hint, toasts,
 editor states. English for all Figma Arabic strings above.
 
-Not implemented (frames not read in this pass): Summary Card Options `2392:4188`, Course/Type/Sort
-filters `2392:4274`–`2392:4412`, Reader Assistant `2392:4475`, Create Summary `2392:4002`, Reader
-/Modal States `2394:7041`/`2394:7471`, List View `2383:1203`; Notes AI Assistant `2431:3238`,
-Organization `2431:4435`, Note Options `2432:4492`, Move To Folder `2432:4693`, Link Lecture
-`2432:4847`, Filters `2432:4933`–`2432:5142`, AI Suggestion States `2433:7611`, Transcript Note
-`2433:5723`; Lecture Details page-05 Playback Speed `2308:8699`, mobile AI sheet `2308:8579`,
-Slides `2297:3957` diagrams.
+Not implemented in §22.4 were completed in §22.5.
+
+### 22.5 Final completion pass (Batch 01, 2026-12-11)
+
+Figma nodes read: Summary Options Menu `2392:4242`, Filter Menus course `2392:4328` / type
+`2392:4395` / sort `2392:4466`, Summary Assistant Panel `2389:3734`, Create Summary Modal
+`2391:3821`, List View `2383:1203` (row card `2383:1349`, View Switcher `2383:1241`); Note Options
+Menu `2432:4566`, Move To Folder `2432:4265`, Link Lecture `2432:4322`, Notes Assistant Panel
+`2431:3716`, Course filter `2432:4987`; Speed Menu `2308:8753`, Mobile AI Bottom Sheet Welcome
+`2308:8398`, Slides Viewer `2297:4284` (`2294:815`).
+
+- **Shared patterns** (moved / added under `src/shared/patterns`): `FilterDropdown` and
+  `ControlGlyph` (moved from Lectures unchanged), `ViewSwitcher` (extracted from the Lectures
+  toolbar), `ChoiceList` (radio rows of the Create / Move / Link dialogs), `AssistantShell`
+  (Summary and Notes assistant frame; input and Send always unavailable).
+- **Speed Menu:** the shared context `Menu` (220 wide) is used instead of the 132-wide Figma menu;
+  items, order, check and Sky 12% selected fill match. Speed is local state; without an audio
+  source it changes no playback.
+- **Mobile AI sheet:** the existing FAB + `Sheet` already renders the Welcome state copy verbatim;
+  Conversation / Loading states are not shown because no assistant exists.
+- **Slides:** BST deck drawn as one SVG (`SlideArt`, 720×405) for the slide and thumbnails; node
+  positions from Figma; theme tokens instead of the fixed dark gradient; never mirrored. "عرض
+  موسّع" opens a 640 dialog; "اسأل مُنصت عن هذه الشريحة" stays unavailable.
+- **List row:** title + meta + preview at inline-start, then type badge, "قراءة الملخص" (132),
+  favourite, more; stacks below `rail`.
+- **Create Summary:** submit stays at 45% until lecture and type are chosen; pressing it shows an
+  inline "needs the AI service" notice — no summary is generated or added.
+- **Notes overview / folder counts / tags** are derived from the current (demo) list, so the
+  Figma totals (24 / 18 / 6) become the six sample notes' real numbers.
+- **Move to "كل الملاحظات"** clears the explicit folder (the note falls back to lectures /
+  personal).
+- **Dev-only audio:** the Lecture Details fixture offers "play a file from your device": an object
+  URL of a user-chosen file (never uploaded, nothing bundled, no new dependency) drives Play,
+  position and speed. Production shows no picker and Play stays unavailable.
+- **Delete guard fix:** the editor navigates after the re-render that disables the unsaved guard,
+  so a confirmed delete never shows the unsaved-changes prompt.
+
+PROPOSED copy (both locales): summaries filter labels and "كل الأنواع", sort labels, menu
+"إزالة من المفضلة", delete-summary dialog, toasts, create "{type} موجود" chip pattern and the
+unavailable notice, assistant notices; notes filter / sort labels ("الأقدم تعديلًا",
+"حسب العنوان"), menu labels, move / link close labels, toasts; player "إيقاف مؤقت" and the
+dev-audio strings. English for every Figma Arabic string.
+
+Not implemented (deferred to Product Polish): Reader / modal loading-error states
+`2394:7041`/`2394:7471`, Notes Organization `2431:4435`, AI Suggestion States `2433:7611`,
+Transcript Note `2433:5723`, assistant Conversation / Loading states, rich-text editing.

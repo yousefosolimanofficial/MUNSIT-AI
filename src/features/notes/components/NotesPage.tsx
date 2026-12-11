@@ -5,31 +5,49 @@ import { useState, type ReactNode } from "react";
 import type { AppMessages } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import type { ROUTES } from "@/i18n/routes";
+import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { ErrorCard } from "@/shared/patterns/ErrorCard";
+import { FilterDropdown } from "@/shared/patterns/FilterDropdown";
 import { Skeleton, SkeletonRegion, SkeletonText } from "@/shared/patterns/Skeleton";
+import { useToast } from "@/shared/patterns/Toast";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
+import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
+import { Menu, MenuItem, MenuSeparator } from "@/shared/ui/Menu";
 
 import {
-  filterNotes,
+  ALL_NOTES,
+  DEFAULT_NOTE_QUERY,
+  deriveFolderCounts,
+  deriveNotesStats,
+  deriveNoteTags,
+  NO_COURSE,
   NOTE_FOLDERS,
+  NOTE_SORTS,
+  noteFolder,
+  queryNotes,
+  withFolder,
   type Note,
   type NoteFolder,
+  type NoteQuery,
   type NotesLibraryState,
 } from "../model/library";
-import { useDemoNotes } from "../model/notes-demo-store.fixture";
+import { demoNotesStore, useDemoNotes } from "../model/notes-demo-store.fixture";
+import { MoveFolderDialog } from "./NoteDialogs";
 
 /*
  * My Notes library (Phase 16, Batch 01; Figma Desktop `2426:162`, Tablet `2426:1780`, Mobile
  * `2426:3056`; empty states `2433:7903`).
  * - Header with "+ ملاحظة جديدة"; overview cards (3); toolbar; note grid (3 / 2 / 1 columns) and
  *   the Folder Navigator (240, inline-start on Desktop as drawn; above the grid below 80rem).
- * - No Notes backend: create, filters, sort, folders, favourite, card menu, editor and load more
- *   render unavailable. Search and the tag chips filter the loaded list locally.
- * - The Editor (`2429:2858`), AI assistant and overlays are not part of this delivery; the
- *   `notes/new` and `notes/[noteId]` routes stay placeholders.
+ * - Search, course / tag / folder filters, sort, the Folder Navigator and tag chips work locally
+ *   on the loaded list. Overview numbers, folder counts and tags are derived from that list.
+ * - Dev demo (`editorPath` given): open / create link to the Editor fixture; favourite and the
+ *   Note Options menu (`2432:4566`: edit, copy, move to folder, favourite, delete) change this
+ *   tab's demo store, so the library and the editor stay consistent.
+ * - Production (no `editorPath`): favourite, menu, create, editor and load more stay unavailable.
  */
 
 export type NotesCopy = AppMessages["notes"];
@@ -118,7 +136,9 @@ function StatCard({
         <Icon name={icon} size={20} />
       </span>
       <span className="flex flex-col">
-        <span className="text-dashboard-title-m text-text-primary">{value}</span>
+        <span className="text-dashboard-title-m text-text-primary" data-note-stat={icon}>
+          {value}
+        </span>
         <span className="text-dashboard-caption text-text-secondary">{label}</span>
       </span>
     </li>
@@ -158,18 +178,29 @@ function EditorLink({
   );
 }
 
+interface NoteActions {
+  onEdit: (n: Note) => void;
+  onCopy: (n: Note) => void;
+  onMove: (n: Note) => void;
+  onToggleFavorite: (n: Note) => void;
+  onDelete: (n: Note) => void;
+}
+
 function NoteCard({
   note,
   copy,
   locale,
   editorPath,
+  actions,
 }: {
   note: Note;
   copy: NotesCopy;
   locale: string;
   editorPath: EditorPath | undefined;
+  actions: NoteActions | null;
 }) {
-  const small = `inline-flex size-[32px] cursor-not-allowed items-center justify-center rounded-[10px] border ${FOCUS}`;
+  const small = `inline-flex size-[32px] items-center justify-center rounded-[10px] border ${FOCUS}`;
+  const m = copy.menu;
   const linked = note.lecture !== null;
   return (
     <li
@@ -183,21 +214,57 @@ function NoteCard({
         <div className="flex gap-[8px]">
           <button
             type="button"
-            aria-label={note.favorite ? copy.card.favorited : copy.card.favorite}
+            aria-label={copy.card.favorite}
             aria-pressed={note.favorite}
-            {...unavailable(copy)}
-            className={`${small} ${note.favorite ? "border-accent-electric-sky/40 bg-accent-electric-sky/14 text-accent-electric-sky" : "border-accent-electric-sky/14 bg-text-primary/4 text-text-secondary"}`}
+            {...(actions ? { onClick: () => actions.onToggleFavorite(note) } : unavailable(copy))}
+            data-note-card-favorite={note.id}
+            className={`${small} ${actions ? "" : "cursor-not-allowed"} ${note.favorite ? "border-accent-electric-sky/40 bg-accent-electric-sky/14 text-accent-electric-sky" : "border-accent-electric-sky/14 bg-text-primary/4 text-text-secondary"}`}
           >
             <Icon name="star" size={16} />
           </button>
-          <button
-            type="button"
-            aria-label={copy.card.more}
-            {...unavailable(copy)}
-            className={`${small} border-accent-electric-sky/14 bg-text-primary/4 text-text-secondary`}
-          >
-            <Icon name="more" size={16} />
-          </button>
+          {actions ? (
+            <Menu
+              label={copy.card.more}
+              align="end"
+              trigger={(props) => (
+                <button
+                  {...props}
+                  type="button"
+                  aria-label={copy.card.more}
+                  data-note-card-more={note.id}
+                  className={`${small} border-accent-electric-sky/14 bg-text-primary/4 text-text-secondary`}
+                >
+                  <Icon name="more" size={16} />
+                </button>
+              )}
+            >
+              <MenuItem icon="note" onSelect={() => actions.onEdit(note)}>
+                {m.edit}
+              </MenuItem>
+              <MenuItem icon="file" onSelect={() => actions.onCopy(note)}>
+                {m.copy}
+              </MenuItem>
+              <MenuItem icon="folder" onSelect={() => actions.onMove(note)}>
+                {m.move}
+              </MenuItem>
+              <MenuItem icon="star" onSelect={() => actions.onToggleFavorite(note)}>
+                {note.favorite ? m.unfavorite : m.favorite}
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem icon="x" tone="danger" onSelect={() => actions.onDelete(note)}>
+                {m.delete}
+              </MenuItem>
+            </Menu>
+          ) : (
+            <button
+              type="button"
+              aria-label={copy.card.more}
+              {...unavailable(copy)}
+              className={`${small} cursor-not-allowed border-accent-electric-sky/14 bg-text-primary/4 text-text-secondary`}
+            >
+              <Icon name="more" size={16} />
+            </button>
+          )}
         </div>
       </div>
       <h2 dir="ltr" className="text-start text-dashboard-stat-small text-text-primary">
@@ -259,24 +326,46 @@ function NoteCard({
   );
 }
 
-function Library({
-  state,
+function LibraryContent({
+  notes,
   copy,
   locale,
   editorPath,
+  actions,
 }: {
-  state: Extract<NotesLibraryState, { kind: "ready" }>;
+  notes: readonly Note[];
   copy: NotesCopy;
   locale: string;
   editorPath: EditorPath | undefined;
+  actions: NoteActions | null;
 }) {
-  const [search, setSearch] = useState("");
-  const [tag, setTag] = useState<string | null>(null);
-  // Dev demo: overlay this tab's saved edits (session storage). Production passes no editorPath.
-  const notes = useDemoNotes(state.notes, editorPath !== undefined);
-  const visible = filterNotes(notes, search, tag);
+  const [query, setQuery] = useState<NoteQuery>(DEFAULT_NOTE_QUERY);
+  const visible = queryNotes(notes, query);
+  const stats = deriveNotesStats(notes);
+  const folderCounts = deriveFolderCounts(notes);
+  const tags = deriveNoteTags(notes);
   const t = copy.toolbar;
-  const trigger = `${FIELD} cursor-not-allowed justify-between text-dashboard-body-medium text-text-muted ${FOCUS}`;
+  const set = (patch: Partial<NoteQuery>) => setQuery((q) => ({ ...q, ...patch }));
+  const courses = [
+    ...new Map(notes.flatMap((n) => (n.course ? [[n.course.code, n.course]] : []))).values(),
+  ];
+  const courseOptions = [
+    { value: ALL_NOTES, label: t.course },
+    ...courses.map((c) => ({ value: c.code, label: c.name, latin: true })),
+    ...(notes.some((n) => n.course === null)
+      ? [{ value: NO_COURSE, label: copy.card.noCourse }]
+      : []),
+  ];
+  const tagOptions = [
+    { value: ALL_NOTES, label: t.tags },
+    ...tags.map((tg) => ({ value: tg, label: tg, latin: true })),
+  ];
+  const folderOptions = NOTE_FOLDERS.map((f) => ({
+    value: f,
+    label: f === "all" ? t.folders : copy.folders[f],
+  }));
+  const sortLabel = { newest: t.sortNewest, oldest: t.sortOldest, title: t.sortTitle } as const;
+  const sortOptions = NOTE_SORTS.map((v) => ({ value: v, label: sortLabel[v] }));
 
   if (notes.length === 0) {
     return (
@@ -305,9 +394,9 @@ function Library({
         aria-label={copy.stats.label}
         className="flex flex-col gap-[12px] rail:flex-row rail:gap-[20px]"
       >
-        <StatCard value={state.stats.total} label={copy.stats.total} icon="note" />
-        <StatCard value={state.stats.linked} label={copy.stats.linked} icon="book" />
-        <StatCard value={state.stats.favorites} label={copy.stats.favorites} icon="star" />
+        <StatCard value={stats.total} label={copy.stats.total} icon="note" />
+        <StatCard value={stats.linked} label={copy.stats.linked} icon="book" />
+        <StatCard value={stats.favorites} label={copy.stats.favorites} icon="star" />
       </ul>
       <div role="search" aria-label={t.label} className="flex flex-col gap-[12px] xl:flex-row">
         <label
@@ -317,8 +406,8 @@ function Library({
           <span className="sr-only">{t.search}</span>
           <input
             type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={query.search}
+            onChange={(e) => set({ search: e.target.value })}
             placeholder={t.search}
             autoComplete="off"
             className="min-w-0 flex-1 bg-transparent text-dashboard-body text-text-primary outline-none placeholder:text-text-secondary"
@@ -326,17 +415,36 @@ function Library({
           />
         </label>
         <div className="grid grid-cols-2 gap-[12px] rail:grid-cols-4 xl:flex">
-          {[t.course, t.tags, t.folders, t.sort].map((label) => (
-            <button
-              key={label}
-              type="button"
-              {...unavailable(copy)}
-              className={`${trigger} xl:w-[170px]`}
-            >
-              {label}
-              <Icon name="chevDown" size={16} />
-            </button>
-          ))}
+          <FilterDropdown
+            fieldLabel={t.courseLabel}
+            value={query.course}
+            options={courseOptions}
+            onValueChange={(course) => set({ course })}
+            className="w-full xl:w-[170px]"
+          />
+          <FilterDropdown
+            fieldLabel={t.tagLabel}
+            value={query.tag}
+            options={tagOptions}
+            onValueChange={(tag) => set({ tag })}
+            className="w-full xl:w-[170px]"
+          />
+          <FilterDropdown
+            fieldLabel={t.folderLabel}
+            value={query.folder}
+            options={folderOptions}
+            onValueChange={(folder) =>
+              set({ folder: NOTE_FOLDERS.find((f) => f === folder) ?? "all" })
+            }
+            className="w-full xl:w-[170px]"
+          />
+          <FilterDropdown
+            fieldLabel={t.sortLabel}
+            value={query.sort}
+            options={sortOptions}
+            onValueChange={(sort) => set({ sort: NOTE_SORTS.find((v) => v === sort) ?? "newest" })}
+            className="w-full xl:w-[170px]"
+          />
         </div>
       </div>
       <div className="flex flex-col gap-[24px] xl:flex-row xl:items-start">
@@ -347,21 +455,22 @@ function Library({
           <p className="text-dashboard-caption text-text-muted-readable">{copy.folders.label}</p>
           <ul className="flex flex-col gap-[4px]">
             {NOTE_FOLDERS.map((f) => {
-              const active = f === "all";
+              const active = query.folder === f;
               return (
                 <li key={f}>
                   <button
                     type="button"
-                    aria-current={active ? "true" : undefined}
-                    {...(active ? {} : unavailable(copy))}
-                    className={`flex w-full items-center gap-[10px] rounded-[12px] border px-[12px] py-[10px] text-dashboard-body-medium ${FOCUS} ${active ? "border-accent-electric-sky/40 bg-accent-electric-sky/12 text-accent-electric-sky" : "cursor-not-allowed border-transparent text-text-primary"}`}
+                    aria-pressed={active}
+                    onClick={() => set({ folder: f })}
+                    data-note-folder-nav={f}
+                    className={`flex w-full items-center gap-[10px] rounded-[12px] border px-[12px] py-[10px] text-dashboard-body-medium ${FOCUS} ${active ? "border-accent-electric-sky/40 bg-accent-electric-sky/12 text-accent-electric-sky" : "border-transparent text-text-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-text-primary/5"}`}
                   >
                     <Icon name={FOLDER_ICON[f]} size={16} />
                     <span className="flex-1 text-start">{copy.folders[f]}</span>
                     <span
                       className={`rounded-sm px-[8px] text-dashboard-meta ${active ? "bg-accent-electric-sky/20 text-text-primary" : "bg-text-primary/8 text-text-secondary"}`}
                     >
-                      {state.folderCounts[f]}
+                      {folderCounts[f]}
                     </span>
                   </button>
                 </li>
@@ -371,12 +480,12 @@ function Library({
           <hr className="my-[6px] border-text-primary/8" />
           <p className="text-dashboard-caption text-text-muted-readable">{copy.folders.tags}</p>
           <ul aria-label={copy.folders.tags} className="flex flex-wrap gap-[6px]">
-            {state.tags.map((tg) => (
+            {tags.map((tg) => (
               <li key={tg}>
                 <TagChip
                   tag={tg}
-                  pressed={tag === tg}
-                  onClick={() => setTag(tag === tg ? null : tg)}
+                  pressed={query.tag === tg}
+                  onClick={() => set({ tag: query.tag === tg ? ALL_NOTES : tg })}
                 />
               </li>
             ))}
@@ -389,13 +498,7 @@ function Library({
               title={copy.noResults.title}
               description={copy.noResults.body}
               actions={
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setSearch("");
-                    setTag(null);
-                  }}
-                >
+                <Button variant="secondary" onClick={() => setQuery(DEFAULT_NOTE_QUERY)}>
                   {copy.noResults.action}
                 </Button>
               }
@@ -406,7 +509,14 @@ function Library({
               className="grid gap-[20px] rail:grid-cols-2 xl:grid-cols-3"
             >
               {visible.map((n) => (
-                <NoteCard key={n.id} note={n} copy={copy} locale={locale} editorPath={editorPath} />
+                <NoteCard
+                  key={n.id}
+                  note={n}
+                  copy={copy}
+                  locale={locale}
+                  editorPath={editorPath}
+                  actions={actions}
+                />
               ))}
             </ul>
           )}
@@ -414,12 +524,107 @@ function Library({
       </div>
       <div className="flex flex-col items-center gap-[12px]">
         <p className="text-dashboard-caption text-text-secondary">
-          {fill(copy.loadMore.shown, { shown: visible.length, total: state.stats.total })}
+          {fill(copy.loadMore.shown, { shown: visible.length, total: stats.total })}
         </p>
         <Button variant="secondary" {...unavailable(copy)} className={UNAVAILABLE_SECONDARY}>
           {copy.loadMore.button}
         </Button>
       </div>
+    </>
+  );
+}
+
+function DemoNotesLibrary({
+  seed,
+  copy,
+  locale,
+  editorPath,
+}: {
+  seed: readonly Note[];
+  copy: NotesCopy;
+  locale: string;
+  editorPath: EditorPath;
+}) {
+  // Dev demo: overlay this tab's saved edits (session storage).
+  const notes = useDemoNotes(seed, true);
+  const router = useGuardedRouter();
+  const toast = useToast();
+  const [moving, setMoving] = useState<Note | null>(null);
+  const [deleting, setDeleting] = useState<Note | null>(null);
+
+  const actions: NoteActions = {
+    onEdit: (n) => router.push({ pathname: editorPath, query: { id: n.id } }),
+    onCopy: (n) => {
+      navigator.clipboard.writeText(`${n.title}\n\n${n.body}`).then(
+        () => toast.show({ kind: "success", message: copy.toast.copied }),
+        () => toast.show({ kind: "error", message: copy.toast.copyFailed }),
+      );
+    },
+    onMove: setMoving,
+    onToggleFavorite: (n) => {
+      demoNotesStore.save({ ...n, favorite: !n.favorite });
+      toast.show({
+        kind: "success",
+        message: n.favorite ? copy.toast.unfavorited : copy.toast.favorited,
+      });
+    },
+    onDelete: setDeleting,
+  };
+
+  return (
+    <>
+      <LibraryContent
+        notes={notes}
+        copy={copy}
+        locale={locale}
+        editorPath={editorPath}
+        actions={actions}
+      />
+      <MoveFolderDialog
+        open={moving !== null}
+        onOpenChange={(o) => !o && setMoving(null)}
+        current={moving ? noteFolder(moving) : "all"}
+        copy={copy}
+        onMove={(folder) => {
+          if (!moving) return;
+          const next = withFolder(moving, folder);
+          demoNotesStore.save(next);
+          toast.show({
+            kind: "success",
+            message: fill(copy.toast.moved, { folder: copy.folders[noteFolder(next)] }),
+          });
+        }}
+      />
+      <Dialog
+        open={deleting !== null}
+        onOpenChange={(o) => !o && setDeleting(null)}
+        role="alertdialog"
+        tone="danger"
+        icon="alert"
+        width={440}
+        title={copy.editor.delete.title}
+        description={copy.editor.delete.body}
+        closeLabel={copy.editor.delete.cancel}
+        actions={
+          <>
+            <Button variant="secondary" className="flex-1" onClick={() => setDeleting(null)}>
+              {copy.editor.delete.cancel}
+            </Button>
+            <Button
+              variant="danger"
+              className="flex-1"
+              data-note-card-delete-confirm=""
+              onClick={() => {
+                if (deleting) demoNotesStore.remove(deleting.id);
+                setDeleting(null);
+                toast.show({ kind: "success", message: copy.editor.toast.deleted });
+              }}
+            >
+              {copy.editor.delete.confirm}
+            </Button>
+          </>
+        }
+      />
     </>
   );
 }
@@ -471,8 +676,16 @@ export function NotesPage({
             ))}
           </div>
         </SkeletonRegion>
+      ) : editorPath ? (
+        <DemoNotesLibrary seed={state.notes} copy={copy} locale={locale} editorPath={editorPath} />
       ) : (
-        <Library state={state} copy={copy} locale={locale} editorPath={editorPath} />
+        <LibraryContent
+          notes={state.notes}
+          copy={copy}
+          locale={locale}
+          editorPath={undefined}
+          actions={null}
+        />
       )}
     </div>
   );

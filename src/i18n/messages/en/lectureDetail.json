@@ -17,7 +17,11 @@
     "speed": "Playback speed",
     "volume": "Volume",
     "seek": "Playback position",
-    "more": "Player options"
+    "more": "Player options",
+    "pause": "Pause",
+    "demoAudio": "Play an audio file from your device (preview)",
+    "demoAudioHint": "Development preview only: the file plays locally on your device and is never uploaded.",
+    "demoAudioLoaded": "File:"
   },
   "tabs": {
     "label": "Lecture tools",

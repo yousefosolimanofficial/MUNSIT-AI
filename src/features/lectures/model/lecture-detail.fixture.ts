@@ -167,17 +167,29 @@ export const LECTURE_DETAIL_FIXTURE: LectureDetail = {
     },
   ],
   slides: [
-    { id: "sl1", title: "Binary Search Trees", caption: "CS201 — Data Structures · Lecture 4" },
+    {
+      id: "sl1",
+      title: "Binary Search Trees",
+      caption: "CS201 — Data Structures · Lecture 4",
+      diagram: "overview",
+    },
     {
       id: "sl2",
       title: "Binary Search Tree Property",
       caption: "القيم الأصغر في الشمال، والقيم الأكبر في اليمين",
+      diagram: "property",
     },
-    { id: "sl3", title: "Searching in a BST", caption: "مثال: البحث عن القيمة 40" },
+    {
+      id: "sl3",
+      title: "Searching in a BST",
+      caption: "مثال: البحث عن القيمة 40",
+      diagram: "search",
+    },
     {
       id: "sl4",
       title: "Unbalanced Tree",
       caption: "الشجرة غير المتوازنة بتبطّأ البحث وتقرّب من O(n)",
+      diagram: "unbalanced",
     },
   ],
 };

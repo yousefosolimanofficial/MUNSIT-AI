@@ -84,6 +84,7 @@ export default async function LectureDetailsFixturePage({
         locale={locale}
         backPath={ROUTES["dev.lecturesFixture"]}
         summaryLink={{ pathname: ROUTES["dev.summaryReaderFixture"], query: { id: "sx-1" } }}
+        demoAudio
       />
     </div>
   );

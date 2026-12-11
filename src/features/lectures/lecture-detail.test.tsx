@@ -90,7 +90,9 @@ describe("workspace", () => {
     expect(screen.getAllByRole("listitem").filter((li) => li.closest("ol"))).toHaveLength(1);
     fireEvent.click(screen.getByRole("tab", { name: arCopy.tabs.slides }));
     fireEvent.click(screen.getByRole("button", { name: arCopy.slides.next }));
-    expect(screen.getByText("Binary Search Tree Property", { selector: "p" })).toBeTruthy();
+    const active = document.querySelector("[data-slide-index] [data-slide-art]");
+    expect(active?.getAttribute("aria-label")).toContain("Binary Search Tree Property");
+    expect(active?.getAttribute("data-slide-art")).toBe("property");
   });
 
   it("has no axe violations", async () => {

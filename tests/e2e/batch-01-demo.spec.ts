@@ -125,6 +125,104 @@ test.describe("Batch 01 demo notes", () => {
   });
 });
 
+test.describe("Batch 01 final pass", () => {
+  const pick = (page: import("@playwright/test").Page, attr: string) =>
+    page.locator("label").filter({ has: page.locator(attr) });
+
+  test("Summaries: list view, card menu, favourite, delete, create (unavailable)", async ({
+    page,
+  }) => {
+    await page.goto("/dev/fixtures/summaries");
+    await waitForHydration(page, page.locator("main button, main a"));
+    await page.locator('[data-summary-view="list"]').click();
+    await expect(page.locator('[data-summary-list="list"]')).toBeVisible();
+    await expect(page.locator('[data-summary-stat="star"]')).toHaveText("1");
+    await page.locator('[data-summary-favorite="sx-1"]').click();
+    await expect(page.locator('[data-summary-stat="star"]')).toHaveText("2");
+    await page.locator('[data-summary-more="sx-3"]').click();
+    await page.getByRole("menuitem", { name: "حذف" }).click();
+    await page.locator("[data-summary-delete-confirm]").click();
+    await expect(page.locator('[data-summary-card="sx-3"]')).toHaveCount(0);
+    await expect(page.locator('[data-summary-stat="fileText"]')).toHaveText("5");
+    await page.locator("[data-summary-create]").click();
+    await pick(page, '[data-create-lecture="fx-06"]').click();
+    await pick(page, '[data-create-type="short"]').click();
+    await page.locator("[data-summary-create-submit]").click();
+    await expect(page.locator("[data-summary-create-unavailable]")).toBeVisible();
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("Summaries: course filter and sort", async ({ page }) => {
+    await page.goto("/dev/fixtures/summaries");
+    await waitForHydration(page, page.locator("main button, main a"));
+    await page.getByRole("button", { name: /^المادة،/ }).click();
+    await page.getByRole("menuitemradio", { name: "Calculus" }).click();
+    await expect(page.locator("[data-summary-card]")).toHaveCount(1);
+  });
+
+  test("Reader assistant opens; its actions are unavailable", async ({ page }) => {
+    await page.goto("/dev/fixtures/summary-reader?id=sx-1");
+    await waitForHydration(page, page.locator("main button, main a"));
+    await page.locator("[data-summary-ask]").click();
+    const panel = page.locator("[data-summary-assistant]");
+    await expect(panel).toBeVisible();
+    for (const b of await panel.locator("button[aria-disabled]").all())
+      await expect(b).toHaveAttribute("aria-disabled", "true");
+  });
+
+  test("Notes: move to folder updates counts; favourite updates stats", async ({ page }) => {
+    await page.goto("/dev/fixtures/notes");
+    await waitForHydration(page, page.locator("main button, main a"));
+    await page.locator('[data-note-card-more="nx-2"]').click();
+    await page.getByRole("menuitem", { name: "نقل إلى مجلد" }).click();
+    await pick(page, '[data-move-folder="exams"]').click();
+    await page.locator("[data-note-move-confirm]").click();
+    await page.locator('[data-note-folder-nav="exams"]').click();
+    await expect(page.locator("[data-note-card]")).toHaveCount(1);
+    await expect(page.locator('[data-note-stat="star"]')).toHaveText("2");
+    await page.locator('[data-note-card-favorite="nx-2"]').click();
+    await expect(page.locator('[data-note-stat="star"]')).toHaveText("3");
+  });
+
+  test("Editor: delete with unsaved edits does not prompt; link lecture; assistant", async ({
+    page,
+  }) => {
+    await page.goto("/dev/fixtures/note-editor?id=nx-3");
+    await waitForHydration(page, page.locator("main button, main a"));
+    await page.locator("[data-note-link]").click();
+    await pick(page, '[data-link-lecture="Lecture 5: AVL Trees"]').click();
+    await page.locator("[data-note-link-confirm]").click();
+    await expect(page.locator("[data-note-unlink]")).toBeVisible();
+    await page.locator("[data-note-ask]").click();
+    await expect(page.locator("[data-note-assistant]")).toBeVisible();
+    await page.locator("[data-note-title]").fill("Edited, then deleted");
+    await page.locator("[data-note-more]").click();
+    await page.getByRole("menuitem", { name: "حذف الملاحظة" }).click();
+    await page.locator("[data-note-delete-confirm]").click();
+    await expect(page).toHaveURL(/\/dev\/fixtures\/notes$/);
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(page.locator('[data-note-card="nx-3"]')).toHaveCount(0);
+    await expect(page.locator('[data-note-stat="note"]')).toHaveText("5");
+  });
+
+  test("Lecture: speed menu and slides", async ({ page }) => {
+    await page.goto("/dev/fixtures/lecture-details");
+    await waitForHydration(page, page.locator("main button, main a"));
+    await page.locator("[data-player-speed]").click();
+    await page.getByRole("menuitemradio").nth(2).click();
+    await expect(page.locator("[data-player-speed]")).toHaveAttribute("data-player-speed", "1.5");
+    await page.getByRole("tab").last().click();
+    await page.locator("[data-slide-next]").first().click();
+    await expect(page.locator("[data-slide-index] [data-slide-art]").first()).toHaveAttribute(
+      "data-slide-art",
+      "property",
+    );
+    await page.locator("[data-slide-expand]").click();
+    await expect(page.locator("[data-slide-expanded]")).toBeVisible();
+  });
+});
+
 test.describe("Batch 01 production routes stay honest", () => {
   for (const path of ["/summaries/sx-1", "/notes/nx-1", "/notes/new"]) {
     test(`${path} shows the unavailable state`, async ({ page }) => {

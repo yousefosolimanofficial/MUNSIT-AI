@@ -363,12 +363,12 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 08  | Authentication UI                   | UI complete; production release blocked (PR #89)       |
 | 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
 | 10  | Lecture Management                  | In progress (P10-1 Library UI merged, #122)            |
-| 11  | Lecture Details                     | In review (Batch 01, draft PR; UI-complete, fixtures)  |
+| 11  | Lecture Details                     | In review (Batch 01 final pass; UI-complete, fixtures) |
 | 12  | Live Recording                      | Not started                                            |
 | 13  | AI Virtual Tutor                    | Not started                                            |
-| 14  | My Summaries                        | In review (Batch 01: Library + Reader, fixtures)       |
+| 14  | My Summaries                        | In review (Batch 01 final pass; UI-complete, fixtures) |
 | 15  | AI Question Bank                    | Not started                                            |
-| 16  | My Notes                            | In review (Batch 01: Library + Editor, fixtures)       |
+| 16  | My Notes                            | In review (Batch 01 final pass; UI-complete, fixtures) |
 | 17  | AI Flashcards                       | Not started                                            |
 | 18  | Favorites                           | Not started                                            |
 | 19  | My Folders                          | Not started                                            |

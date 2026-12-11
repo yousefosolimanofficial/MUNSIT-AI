@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import {
   NOTE_COURSES_FIXTURE,
+  NOTE_LINK_LECTURES_FIXTURE,
   NOTE_EDITOR_BODIES_FIXTURE,
   NoteEditorPage,
   NOTES_FIXTURE,
@@ -51,6 +52,7 @@ export default async function NoteEditorFixturePage({
           seed: NOTES_FIXTURE,
           bodies: NOTE_EDITOR_BODIES_FIXTURE,
           courses: NOTE_COURSES_FIXTURE,
+          lectures: NOTE_LINK_LECTURES_FIXTURE,
         }
       : { kind: name };
   return (

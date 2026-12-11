@@ -15,7 +15,14 @@
     "course": "All courses",
     "tags": "All tags",
     "folders": "All folders",
-    "sort": "Recently edited"
+    "sort": "Recently edited",
+    "courseLabel": "Course",
+    "tagLabel": "Tag",
+    "folderLabel": "Folder",
+    "sortLabel": "Sort",
+    "sortNewest": "Recently edited",
+    "sortOldest": "Oldest edited",
+    "sortTitle": "By title"
   },
   "folders": {
     "label": "Folders",
@@ -123,5 +130,56 @@
       "notFoundTitle": "This note doesn't exist",
       "notFoundBody": "It may have been deleted in this preview."
     }
+  },
+  "menu": {
+    "edit": "Edit",
+    "copy": "Copy",
+    "move": "Move to folder",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "delete": "Delete"
+  },
+  "move": {
+    "title": "Move note",
+    "body": "Choose the folder you want to move the note to.",
+    "cancel": "Cancel",
+    "confirm": "Move",
+    "close": "Close"
+  },
+  "link": {
+    "title": "Link note to a lecture",
+    "body": "Choose the lecture this note belongs to.",
+    "cancel": "Cancel",
+    "confirm": "Link",
+    "open": "Link to a lecture",
+    "close": "Close"
+  },
+  "toast": {
+    "copied": "Note copied.",
+    "copyFailed": "Couldn't copy. Try again.",
+    "moved": "Note moved to {folder}.",
+    "favorited": "Added to favorites.",
+    "unfavorited": "Removed from favorites.",
+    "linked": "Note linked to the lecture."
+  },
+  "assistant": {
+    "title": "Munsit notes assistant",
+    "subtitle": "Let Munsit help you organize your thoughts and understand them more clearly.",
+    "context": "Note: {title}",
+    "prompt": "What would you like to do?",
+    "simplifyTitle": "Simplify the note",
+    "simplifyBody": "Simpler wording without changing the meaning",
+    "organizeTitle": "Organize the ideas",
+    "organizeBody": "Suggested structure: definition, idea, example, reminder",
+    "extractTitle": "Extract key points",
+    "extractBody": "Editable points from your note's text",
+    "questionsTitle": "Turn it into questions",
+    "questionsBody": "Settings preview (needs product support)",
+    "exampleTitle": "Explain with an example",
+    "exampleBody": "An example that clarifies the idea",
+    "placeholder": "Ask Munsit about the note...",
+    "send": "Send",
+    "close": "Close",
+    "notice": "The assistant isn't available in this demo; nothing is generated."
   }
 }

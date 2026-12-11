@@ -8,7 +8,10 @@ import enCopy from "@/i18n/messages/en/summaries.json";
 
 import { SummariesPage } from "./components/SummariesPage";
 import {
+  DEFAULT_SUMMARY_QUERY,
+  deriveSummaryStats,
   filterSummaries,
+  querySummaries,
   resolveSummaryLibrary,
   UNAVAILABLE_SUMMARY_SOURCE,
 } from "./model/library";
@@ -65,5 +68,26 @@ describe("summaries", () => {
   it("has no axe violations", async () => {
     const { container } = render(<SummariesPage state={READY} copy={arCopy} locale="ar" />);
     expect((await axe(container, AXE_OPTIONS)).violations).toEqual([]);
+  });
+  it("course / type filters and sorts work on the loaded list", () => {
+    const q = DEFAULT_SUMMARY_QUERY;
+    expect(querySummaries(SUMMARIES_FIXTURE, { ...q, course: "CS201" }).map((s) => s.id)).toEqual([
+      "sx-1",
+      "sx-5",
+    ]);
+    expect(querySummaries(SUMMARIES_FIXTURE, { ...q, type: "keyPoints" })).toHaveLength(2);
+    expect(querySummaries(SUMMARIES_FIXTURE, { ...q, sort: "oldest" })[0]?.id).toBe("sx-6");
+    expect(querySummaries(SUMMARIES_FIXTURE, { ...q, sort: "name" })[0]?.id).toBe("sx-1");
+    expect(deriveSummaryStats(SUMMARIES_FIXTURE)).toEqual({ total: 6, courses: 4, saved: 1 });
+  });
+  it("production keeps favourite, menu and create unavailable; no list view leak", () => {
+    render(<SummariesPage state={READY} copy={arCopy} locale="ar" />);
+    expect(screen.getByRole("button", { name: arCopy.create }).getAttribute("aria-disabled")).toBe(
+      "true",
+    );
+    for (const b of screen.getAllByRole("button", { name: arCopy.card.more }))
+      expect(b.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(screen.getByRole("radio", { name: arCopy.toolbar.viewList }));
+    expect(document.querySelector('[data-summary-list="list"]')).toBeTruthy();
   });
 });

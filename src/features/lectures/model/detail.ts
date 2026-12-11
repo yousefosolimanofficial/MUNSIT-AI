@@ -59,10 +59,14 @@ export interface LectureNote {
   readonly startSeconds: number;
 }
 
+/** Illustrative diagram drawn on a slide (Figma Slides Viewer `2294:2306`, BST sample deck). */
+export type LectureSlideDiagram = "overview" | "property" | "search" | "unbalanced";
+
 export interface LectureSlide {
   readonly id: string;
   readonly title: string;
   readonly caption: string;
+  readonly diagram?: LectureSlideDiagram;
 }
 
 export interface LectureDetailHeader {

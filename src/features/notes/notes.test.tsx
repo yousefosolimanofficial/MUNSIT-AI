@@ -7,7 +7,17 @@ import arCopy from "@/i18n/messages/ar/notes.json";
 import enCopy from "@/i18n/messages/en/notes.json";
 
 import { NotesPage } from "./components/NotesPage";
-import { filterNotes, resolveNotesLibrary, UNAVAILABLE_NOTES_SOURCE } from "./model/library";
+import {
+  DEFAULT_NOTE_QUERY,
+  deriveFolderCounts,
+  deriveNotesStats,
+  filterNotes,
+  noteFolder,
+  queryNotes,
+  resolveNotesLibrary,
+  UNAVAILABLE_NOTES_SOURCE,
+  withFolder,
+} from "./model/library";
 import {
   NOTE_FOLDER_COUNTS_FIXTURE,
   NOTE_TAGS_FIXTURE,
@@ -57,5 +67,31 @@ describe("notes", () => {
   it("has no axe violations", async () => {
     const { container } = render(<NotesPage state={READY} copy={arCopy} locale="ar" />);
     expect((await axe(container, AXE_OPTIONS)).violations).toEqual([]);
+  });
+  it("stats, folder counts and filters are derived from the current list", () => {
+    expect(deriveNotesStats(NOTES_FIXTURE)).toEqual({ total: 6, linked: 2, favorites: 2 });
+    expect(deriveFolderCounts(NOTES_FIXTURE)).toEqual({
+      all: 6,
+      lectures: 2,
+      personal: 4,
+      exams: 0,
+    });
+    const q = DEFAULT_NOTE_QUERY;
+    expect(queryNotes(NOTES_FIXTURE, { ...q, folder: "lectures" })).toHaveLength(2);
+    expect(queryNotes(NOTES_FIXTURE, { ...q, course: "none" }).map((n) => n.id)).toEqual(["nx-6"]);
+    expect(queryNotes(NOTES_FIXTURE, { ...q, tag: "Exam" }).map((n) => n.id)).toEqual(["nx-4"]);
+    expect(queryNotes(NOTES_FIXTURE, { ...q, sort: "oldest" })[0]?.id).toBe("nx-6");
+  });
+  it("moving to a folder sets it; 'all' falls back to the derived folder", () => {
+    const note = NOTES_FIXTURE[0];
+    if (!note) throw new Error("fixture");
+    const moved = withFolder(note, "exams");
+    expect(noteFolder(moved)).toBe("exams");
+    expect(noteFolder(withFolder(moved, "all"))).toBe("lectures");
+  });
+  it("folder navigator filters the grid", () => {
+    const { container } = render(<NotesPage state={READY} copy={arCopy} locale="ar" />);
+    fireEvent.click(container.querySelector('[data-note-folder-nav="lectures"]') as HTMLElement);
+    expect(container.querySelectorAll("[data-note-card]")).toHaveLength(2);
   });
 });

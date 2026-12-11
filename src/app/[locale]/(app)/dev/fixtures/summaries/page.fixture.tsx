@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import {
   SUMMARIES_FIXTURE,
+  SUMMARY_CREATE_LECTURES_FIXTURE,
   SUMMARY_STATS_FIXTURE,
   SummariesPage,
   type SummaryLibraryState,
@@ -67,7 +68,10 @@ export default async function SummariesFixturePage({
         state={stateFor(name)}
         copy={messages.summaries}
         locale={locale}
-        readerPath={ROUTES["dev.summaryReaderFixture"]}
+        demo={{
+          readerPath: ROUTES["dev.summaryReaderFixture"],
+          createLectures: SUMMARY_CREATE_LECTURES_FIXTURE,
+        }}
       />
     </div>
   );

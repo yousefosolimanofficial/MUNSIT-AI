@@ -13,10 +13,17 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
-import { Menu, MenuItem } from "@/shared/ui/Menu";
+import { Menu, MenuItem, MenuSeparator } from "@/shared/ui/Menu";
 
-import { NOTE_FOLDER_IDS, noteFolder, type Note, type NoteFolderId } from "../model/library";
+import {
+  NOTE_FOLDER_IDS,
+  noteFolder,
+  type Note,
+  type NoteFolderId,
+  type NoteLinkLecture,
+} from "../model/library";
 import { demoNotesStore, useDemoHydrated, useDemoNotes } from "../model/notes-demo-store.fixture";
+import { LinkLectureDialog, MoveFolderDialog, NotesAssistant } from "./NoteDialogs";
 
 /*
  * Note Editor and Create New Note (Phase 16, Batch 01; Figma Editor Desktop `2429:2858`, Rich Text
@@ -25,8 +32,11 @@ import { demoNotesStore, useDemoHydrated, useDemoNotes } from "../model/notes-de
  * - Figma states the toolbar is a prototype ("no real rich text editing"): the body is plain text
  *   and the toolbar inserts lightweight markers (`# `, `## `, `- `, `1. `, `> `, `**…**`, `_…_`,
  *   `==…==`). Undo/redo/underline stay unavailable.
- * - Works locally in the dev demo (session storage): title, body, tags, course, folder, unlink,
- *   favourite, save (button or Ctrl/⌘+S), delete with confirmation, unsaved-changes guard.
+ * - Works locally in the dev demo (session storage): title, body, tags, course, folder, link /
+ *   unlink lecture (Link Lecture `2432:4322`), Note Options menu (`2432:4566`: copy, move to folder
+ *   `2432:4265`, favourite, delete), save (button or Ctrl/⌘+S), delete with confirmation and the
+ *   unsaved-changes guard. A confirmed delete navigates without a second (unsaved) prompt.
+ * - "اسأل مُنصت" opens the Notes Assistant panel (`2431:3716`); its actions are unavailable.
  * - Production never renders a note: the route shows the unavailable state.
  */
 
@@ -43,6 +53,8 @@ export type NoteEditorState =
       readonly seed: readonly Note[];
       readonly bodies: Readonly<Record<string, string>>;
       readonly courses: readonly { readonly code: string; readonly name: string }[];
+      /** Lectures offered by the Link Lecture dialog. */
+      readonly lectures: readonly NoteLinkLecture[];
     };
 
 export interface NoteEditorLinks {
@@ -191,12 +203,14 @@ function Toolbar({
 function Editor({
   note,
   courses,
+  lectures,
   copy,
   locale,
   links,
 }: {
   note: Note | null;
   courses: readonly { readonly code: string; readonly name: string }[];
+  lectures: readonly NoteLinkLecture[];
   copy: NotesEditorCopy;
   locale: string;
   links: NoteEditorLinks;
@@ -211,6 +225,7 @@ function Editor({
     folder: useId(),
     tag: useId(),
     details: useId(),
+    assistant: useId(),
   };
   const initial = useMemo(() => draftOf(note), [note]);
   const [saved, setSaved] = useState<Draft>(initial);
@@ -219,6 +234,8 @@ function Editor({
   const [tagOpen, setTagOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [overlay, setOverlay] = useState<"move" | "link" | null>(null);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [leaving, setLeaving] = useState<"deleted" | null>(null);
   /** Set after a new note is first saved: open its own editor URL once the guard is clear. */
   const [createdId, setCreatedId] = useState<string | null>(null);
@@ -234,6 +251,16 @@ function Editor({
     if (createdId && links.editor)
       router.replace({ pathname: links.editor, query: { id: createdId } });
   }, [createdId, router, links.editor]);
+
+  // A confirmed delete navigates after the re-render that disables the guard (`leaving` set), so
+  // unsaved edits do not trigger a second prompt. The note is removed after navigating: removing
+  // it first would unmount this editor and flash "not found".
+  const noteId = note?.id ?? null;
+  useEffect(() => {
+    if (leaving !== "deleted") return;
+    router.push(links.library);
+    if (noteId) window.setTimeout(() => demoNotesStore.remove(noteId), 0);
+  }, [leaving, router, links.library, noteId]);
 
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -299,6 +326,13 @@ function Editor({
     setTagInput("");
   };
 
+  const copyNote = () => {
+    navigator.clipboard.writeText(`${draft.title}\n\n${draft.body}`).then(
+      () => toast.show({ kind: "success", message: copy.toast.copied }),
+      () => toast.show({ kind: "error", message: copy.toast.copyFailed }),
+    );
+  };
+
   const status = dirty ? t.status.unsaved : isNew ? t.status.new : t.status.saved;
   const courseName = courses.find((c) => c.code === draft.courseCode);
 
@@ -339,8 +373,11 @@ function Editor({
           </Button>
           <button
             type="button"
-            {...unavailable(copy)}
-            className={`inline-flex h-[40px] cursor-not-allowed items-center gap-[8px] rounded-[12px] border border-accent-electric-sky/35 bg-accent-electric-sky/10 px-[14px] text-dashboard-caption text-accent-electric-sky opacity-60`}
+            aria-expanded={assistantOpen}
+            aria-controls={ids.assistant}
+            onClick={() => setAssistantOpen((o) => !o)}
+            data-note-ask=""
+            className={`inline-flex h-[40px] items-center gap-[8px] rounded-[12px] border border-accent-electric-sky/35 px-[14px] text-dashboard-caption text-accent-electric-sky ${FOCUS} ${assistantOpen ? "bg-accent-electric-sky/20" : "bg-accent-electric-sky/10"}`}
           >
             <Icon name="sparkles" size={16} />
             {t.ask}
@@ -370,6 +407,16 @@ function Editor({
                 </button>
               )}
             >
+              <MenuItem icon="file" onSelect={copyNote}>
+                {copy.menu.copy}
+              </MenuItem>
+              <MenuItem icon="folder" onSelect={() => setOverlay("move")}>
+                {copy.menu.move}
+              </MenuItem>
+              <MenuItem icon="star" onSelect={() => set("favorite", !draft.favorite)}>
+                {draft.favorite ? copy.menu.unfavorite : copy.menu.favorite}
+              </MenuItem>
+              <MenuSeparator />
               <MenuItem tone="danger" icon="x" onSelect={() => setConfirmDelete(true)}>
                 {t.menu.delete}
               </MenuItem>
@@ -473,7 +520,19 @@ function Editor({
           />
         </section>
 
-        <aside className={`${PANEL} flex flex-col gap-[14px] p-[18px] xl:w-[300px] xl:shrink-0`}>
+        {assistantOpen ? (
+          <div id={ids.assistant} className="xl:w-[380px] xl:shrink-0">
+            <NotesAssistant
+              title={draft.title.trim() || t.newTitle}
+              copy={copy}
+              onClose={() => setAssistantOpen(false)}
+            />
+          </div>
+        ) : null}
+        <aside
+          hidden={assistantOpen}
+          className={`${PANEL} flex flex-col gap-[14px] p-[18px] xl:w-[300px] xl:shrink-0`}
+        >
           <h2>
             <button
               type="button"
@@ -530,9 +589,21 @@ function Editor({
                   </button>
                 </>
               ) : (
-                <p data-note-no-lecture="" className="text-dashboard-caption text-text-secondary">
-                  {t.details.noLecture}
-                </p>
+                <>
+                  <p data-note-no-lecture="" className="text-dashboard-caption text-text-secondary">
+                    {t.details.noLecture}
+                  </p>
+                  <button
+                    type="button"
+                    data-note-link=""
+                    aria-haspopup="dialog"
+                    onClick={() => setOverlay("link")}
+                    className={`inline-flex items-center justify-center gap-[6px] rounded-[10px] border border-accent-electric-sky/30 bg-accent-electric-sky/8 px-[10px] py-[6px] text-dashboard-caption text-accent-electric-sky ${FOCUS}`}
+                  >
+                    <Icon name="book" size={14} />
+                    {copy.link.open}
+                  </button>
+                </>
               )}
             </div>
             {draft.lecture?.startSeconds !== undefined ? (
@@ -580,6 +651,31 @@ function Editor({
         </aside>
       </div>
 
+      <MoveFolderDialog
+        open={overlay === "move"}
+        onOpenChange={(o) => !o && setOverlay(null)}
+        current={draft.folder}
+        copy={copy}
+        onMove={(folder) => {
+          const next: NoteFolderId =
+            folder === "all" ? (draft.lecture ? "lectures" : "personal") : folder;
+          set("folder", next);
+          toast.show({
+            kind: "success",
+            message: fill(copy.toast.moved, { folder: copy.folders[next] }),
+          });
+        }}
+      />
+      <LinkLectureDialog
+        open={overlay === "link"}
+        onOpenChange={(o) => !o && setOverlay(null)}
+        lectures={lectures}
+        copy={copy}
+        onLink={(lecture) => {
+          set("lecture", { title: lecture.title });
+          toast.show({ kind: "success", message: copy.toast.linked });
+        }}
+      />
       <Dialog
         open={confirmDelete}
         onOpenChange={setConfirmDelete}
@@ -602,12 +698,6 @@ function Editor({
               onClick={() => {
                 setConfirmDelete(false);
                 setLeaving("deleted");
-                // Remove after navigating: removing first unmounts this editor ("not found").
-                router.push(links.library);
-                if (note) {
-                  const id = note.id;
-                  window.setTimeout(() => demoNotesStore.remove(id), 0);
-                }
                 toast.show({ kind: "success", message: t.toast.deleted });
               }}
             >
@@ -660,6 +750,7 @@ function DemoEditor({
       key={note?.id ?? "new"}
       note={note}
       courses={state.courses}
+      lectures={state.lectures}
       copy={copy}
       locale={locale}
       links={links}
