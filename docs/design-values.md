@@ -1759,6 +1759,9 @@ assumed.
 
 **Backlog (Product Polish)**
 
+- HIGH PRIORITY (functional consistency): sync note creation and title changes with Favorites and
+  Folders; unify Notes folder organization with My Folders; verify cross-module demo data
+  consistency.
 - Bottom-sheet variants for details and filters on mobile; drag-and-drop organization; motion for
   undo toasts and card removal; hide the tab-strip scrollbar on mobile.
 
