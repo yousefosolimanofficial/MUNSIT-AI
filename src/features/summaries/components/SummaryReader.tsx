@@ -12,6 +12,8 @@ import {
   AssistantSuggestion,
   AssistantWelcome,
 } from "@/shared/patterns/AssistantShell";
+import { collectionKey } from "@/shared/collections/collections";
+import { useDemoFavorite } from "@/shared/collections/collections-demo-store.fixture";
 import { useToast } from "@/shared/patterns/Toast";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
@@ -278,7 +280,8 @@ function Reader({
 }) {
   const t = copy.reader;
   const [type, setType] = useState<SummaryType>("detailed");
-  const [favorite, setFavorite] = useState(false);
+  // Batch 05: the star uses the shared favourites demo store (the Reader renders only in the demo).
+  const [favorite, setFavorite] = useDemoFavorite(collectionKey("summary", doc.id), true);
   const [dialog, setDialog] = useState<"export" | "questions" | "lectureMissing" | null>(null);
   const [assistant, setAssistant] = useState(false);
   const toast = useToast();
@@ -323,7 +326,7 @@ function Reader({
             aria-pressed={favorite}
             aria-label={t.actions.favorite}
             data-summary-favorite=""
-            onClick={() => setFavorite((v) => !v)}
+            onClick={() => setFavorite(!favorite)}
             className={`${ICON_BUTTON} ${favorite ? "border-accent-electric-sky/40 bg-accent-electric-sky/14 text-accent-electric-sky" : ""}`}
           >
             <Icon name="star" size={18} />

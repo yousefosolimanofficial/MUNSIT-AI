@@ -1,0 +1,93 @@
+{
+  "title": "Favorites",
+  "subtitle": "Everything that matters to you, saved in one place so you can come back to it easily.",
+  "toolbar": {
+    "label": "Search and filter favorites",
+    "search": "Search favorites...",
+    "folderLabel": "Folder",
+    "allFolders": "All folders",
+    "sort": {
+      "newest": "Recently saved",
+      "oldest": "Oldest saved",
+      "name": "By name"
+    }
+  },
+  "card": {
+    "list": "Favorite items",
+    "favorite": "In favorites",
+    "more": "Item options",
+    "savedOn": "Saved: {date}",
+    "open": {
+      "lecture": "Open lecture",
+      "summary": "Read summary",
+      "questions": "Open question set",
+      "note": "Open note"
+    }
+  },
+  "menu": {
+    "details": "View details",
+    "move": "Move to folder",
+    "remove": "Remove from favorites"
+  },
+  "shown": "Showing {shown} of {total} items",
+  "details": {
+    "title": "Item details",
+    "course": "Course",
+    "source": "Source",
+    "saved": "Saved on",
+    "folders": "Folders",
+    "noFolders": "Not in any folder",
+    "open": "Open original"
+  },
+  "move": {
+    "title": "Move to folder",
+    "body": "Choose the folder you want to organize this item in.",
+    "submit": "Move",
+    "already": "Already in this folder"
+  },
+  "toast": {
+    "removed": "Removed from favorites",
+    "restored": "Restored to favorites",
+    "moved": "Moved to \"{folder}\". It is still in favorites and the original is unchanged.",
+    "viewFolder": "View folder"
+  },
+  "organization": {
+    "title": "Favorite folders",
+    "body": "Organize favorites in folders shared with My Folders.",
+    "updated": "Updated: {date}",
+    "open": "Open folder"
+  },
+  "empty": {
+    "library": {
+      "title": "No favorites yet",
+      "body": "Save important lectures, summaries, questions and notes to find them easily.",
+      "action": "Explore my lectures"
+    },
+    "lecture": {
+      "title": "No favorite lectures yet",
+      "body": "Tap the star on any lecture to see it here.",
+      "action": "Go to my lectures"
+    },
+    "summary": {
+      "title": "No favorite summaries yet",
+      "body": "Save the summaries you revisit often to reach them quickly.",
+      "action": "Explore summaries"
+    },
+    "questions": {
+      "title": "No saved questions yet",
+      "body": "Save important question sets to start from them easily.",
+      "action": "Go to the question bank"
+    },
+    "note": {
+      "title": "No favorite notes yet",
+      "body": "Tap the star on any note to see it here.",
+      "action": "Explore my notes"
+    }
+  },
+  "states": {
+    "unavailable": "Favorites are not available yet — there is no service that saves favorites to your account.",
+    "loading": "Loading favorites...",
+    "errorTitle": "Favorites could not be loaded",
+    "errorBody": "We couldn't show your saved items right now. Try again."
+  }
+}

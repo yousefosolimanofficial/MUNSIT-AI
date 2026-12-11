@@ -67,6 +67,9 @@ const TABLE: readonly [path: string, routeKey: RouteKey, destination: Destinatio
   ["/dev/fixtures/recording", "dev.recordingFixture", null],
   ["/dev/fixtures/tutor", "dev.tutorFixture", null],
   ["/dev/fixtures/settings", "dev.settingsFixture", null],
+  ["/dev/fixtures/favorites", "dev.favoritesFixture", null],
+  ["/dev/fixtures/folders", "dev.foldersFixture", null],
+  ["/dev/fixtures/folder", "dev.folderFixture", null],
 ];
 
 describe("route table", () => {

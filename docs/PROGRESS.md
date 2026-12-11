@@ -370,9 +370,9 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 15  | AI Question Bank                    | UI-complete, fixtures (merged #127)                    |
 | 16  | My Notes                            | UI-complete, fixtures (merged #126, 36df9ab)           |
 | 17  | AI Flashcards                       | UI-complete, fixtures (merged #127)                    |
-| 18  | Favorites                           | Not started                                            |
-| 19  | My Folders                          | Not started                                            |
-| 20  | Profile & Settings                  | In progress (Batch 04; UI, fixtures)                   |
+| 18  | Favorites                           | In progress (Batch 05; UI, fixtures)                   |
+| 19  | My Folders                          | In progress (Batch 05; UI, fixtures)                   |
+| 20  | Profile & Settings                  | UI-complete, fixtures (merged #129)                    |
 | 21  | API integration                     | In progress (dev only; A1+A3-A5 merged; A2 blocked)    |
 | 22  | Testing & hardening                 | Not started                                            |
 | 23  | Deployment preparation              | Not started                                            |
@@ -445,6 +445,24 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 | 7   | Final audit + phase report; G-1, G-2 implemented             | Done — approved (2026-11-13)   |
 
 ## Next action
+
+**2026-12-11: Batch 04 CLOSED** — PR #129 squash-merged as `a168b2d` (head `c57d960`); post-merge
+CI on `main` (run 48863878915) `check` + `e2e` success. Phase 20: UI-complete with fixtures, not
+functional.
+
+**2026-12-11: Batch 05, Favorites (Phase 18) + My Folders (Phase 19)** (branch
+`phase/18-19-favorites-folders`, one Draft PR; not merged without owner approval). Final batch of
+the existing Figma roadmap. "UI-complete, not functional".
+
+- **Production:** `/favorites`, `/folders`, `/folders/[folderId]` render honest unavailable states;
+  no sample data, create disabled.
+- **Dev fixtures (404 in production, banner):** `/dev/fixtures/favorites`, `/dev/fixtures/folders`,
+  `/dev/fixtures/folder?id=` (each `?state=demo|loading|error|unavailable`).
+- **One shared demo store** (`src/shared/collections`, sessionStorage) for favorites and folders:
+  Lecture Details, Summaries library + reader and Notes read and write it, so a change anywhere
+  shows everywhere. Counts and statistics are derived from it. Deleting a folder never deletes its
+  items or favorites.
+- Values, deviations and backlog: docs/design-values.md §26.
 
 **2026-12-11: Batch 03 CLOSED** — PR #128 squash-merged as `fdee192` (head `db640b9`); post-merge
 CI on `main` (run 48843709060) `check` + `e2e` success. Phases 12 / 13: UI-complete with fixtures,

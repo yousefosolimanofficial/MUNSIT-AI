@@ -69,6 +69,10 @@ export const ROUTES = {
   "dev.tutorFixture": "/dev/fixtures/tutor",
   // Batch 04 (Phase 20): Settings demo.
   "dev.settingsFixture": "/dev/fixtures/settings",
+  // Batch 05 (Phases 18-19): Favorites and My Folders demo (shared collections store).
+  "dev.favoritesFixture": "/dev/fixtures/favorites",
+  "dev.foldersFixture": "/dev/fixtures/folders",
+  "dev.folderFixture": "/dev/fixtures/folder",
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

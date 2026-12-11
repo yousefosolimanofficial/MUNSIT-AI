@@ -2,6 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
+import { collectionKey, isFavorite, setFavorite } from "@/shared/collections/collections";
+import {
+  collectionsDemoStore,
+  useDemoCollections,
+} from "@/shared/collections/collections-demo-store.fixture";
+
 import type { Note } from "./library";
 
 /*
@@ -86,14 +92,29 @@ function merge(seed: readonly Note[], stored: Stored): readonly Note[] {
   return [...created, ...fromSeed];
 }
 
-/** The seed list with this tab's demo edits applied. `enabled: false` returns the seed as-is. */
+/**
+ * The seed list with this tab's demo edits applied. `enabled: false` returns the seed as-is.
+ * Batch 05: the favourite flag comes from the shared collections demo store (one source of truth
+ * for Notes, Favorites and My Folders).
+ */
 export function useDemoNotes(seed: readonly Note[], enabled: boolean): readonly Note[] {
   const stored = useSyncExternalStore(
     subscribe,
     () => (enabled ? read() : EMPTY),
     () => EMPTY,
   );
-  return enabled ? merge(seed, stored) : seed;
+  const collections = useDemoCollections(enabled);
+  return enabled
+    ? merge(seed, stored).map((n) => ({
+        ...n,
+        favorite: isFavorite(collections, collectionKey("note", n.id)),
+      }))
+    : seed;
+}
+
+/** Sets a note's favourite flag in the shared collections demo store. */
+export function setDemoNoteFavorite(id: string, on: boolean): void {
+  collectionsDemoStore.update((s) => setFavorite(s, collectionKey("note", id), on));
 }
 
 /** `true` once the client store has been read (server render returns `false`). */

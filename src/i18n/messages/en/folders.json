@@ -1,0 +1,141 @@
+{
+  "title": "My Folders",
+  "subtitle": "Organize your lectures, summaries and questions in folders that fit the way you study.",
+  "create": "+ Create new folder",
+  "stats": {
+    "label": "Folders overview",
+    "total": "Total folders",
+    "items": "Organized items",
+    "latest": "Last updated folder"
+  },
+  "toolbar": {
+    "label": "Search folders",
+    "search": "Search folders...",
+    "sort": {
+      "updatedNewest": "Recently updated",
+      "updatedOldest": "Oldest updated",
+      "name": "By name",
+      "most": "Most content"
+    }
+  },
+  "card": {
+    "list": "Folders",
+    "updated": "Updated: {date}",
+    "open": "Open folder",
+    "more": "Folder options"
+  },
+  "shown": "Showing {shown} of {total} folders",
+  "menu": {
+    "rename": "Rename",
+    "color": "Change color",
+    "delete": "Delete folder"
+  },
+  "createDialog": {
+    "title": "Create new folder",
+    "body": "Create a folder and organize the content you need to study.",
+    "name": "Folder name",
+    "namePlaceholder": "e.g. Final review",
+    "description": "Folder description — optional",
+    "descriptionPlaceholder": "Write a short description...",
+    "color": "Folder color",
+    "submit": "Create folder",
+    "required": "Enter a folder name first.",
+    "duplicate": "A folder with this name already exists."
+  },
+  "renameDialog": {
+    "title": "Rename folder",
+    "body": "Renaming does not change the content inside the folder.",
+    "submit": "Save changes"
+  },
+  "colorDialog": {
+    "title": "Change folder color",
+    "body": "Choose one of Munsit's approved colors.",
+    "submit": "Save color"
+  },
+  "deleteDialog": {
+    "title": "Delete folder \"{name}\"?",
+    "body": "Only the folder is deleted. The lectures, summaries, questions and notes inside it stay in their own sections.",
+    "confirm": "Delete folder"
+  },
+  "toast": {
+    "created": "Folder created",
+    "renamed": "New name saved",
+    "recolored": "Folder color changed",
+    "deleted": "Folder deleted. Its content is still in its own sections.",
+    "removed": "Removed from the folder",
+    "restored": "Restored to the folder",
+    "moved": "Moved to the folder",
+    "added": "Content added to the folder",
+    "viewFolder": "View folder"
+  },
+  "details": {
+    "breadcrumb": "Folders",
+    "edit": "Edit folder",
+    "addContent": "+ Add content",
+    "search": "Search in folder...",
+    "sort": {
+      "newest": "Recently added",
+      "oldest": "Oldest added",
+      "type": "By content type"
+    },
+    "addedOn": "Added: {date}",
+    "select": "Select item",
+    "shown": "Showing {shown} of {total} items",
+    "open": {
+      "lecture": "Open lecture",
+      "summary": "Read summary",
+      "questions": "Open questions",
+      "note": "Open note"
+    },
+    "selection": {
+      "count": "{count} items selected",
+      "remove": "Remove selected from folder",
+      "move": "Move selected",
+      "clear": "Clear selection"
+    },
+    "itemMenu": {
+      "label": "Item options",
+      "open": "Open original",
+      "move": "Move to another folder",
+      "remove": "Remove from folder"
+    }
+  },
+  "addDialog": {
+    "title": "Add content to folder",
+    "body": "Choose the lectures, summaries, questions or notes you want to add.",
+    "search": "Search content to add...",
+    "already": "Already added",
+    "none": "No items selected",
+    "selected": "{count} selected",
+    "submit": "Add selected",
+    "allAddedTitle": "All available content is already in this folder",
+    "allAddedBody": "There is nothing new to add. A folder never holds the same item twice."
+  },
+  "moveDialog": {
+    "title": "Move to another folder",
+    "body": "Choose the folder to move the content to.",
+    "note": "Moving removes the item from the current folder and adds it to the new one. The original is never deleted or duplicated.",
+    "submit": "Move"
+  },
+  "empty": {
+    "noFolders": {
+      "title": "You have no folders yet!",
+      "body": "Create your first folder and start organizing your lectures, summaries and questions.",
+      "action": "Create first folder"
+    },
+    "emptyFolder": {
+      "title": "This folder is empty",
+      "body": "Add lectures, summaries, questions or notes to start organizing your study.",
+      "action": "Add content"
+    }
+  },
+  "states": {
+    "unavailable": "Folders are not available yet — there is no service that saves your folders to your account.",
+    "loading": "Loading folders...",
+    "errorTitle": "Folders could not be loaded",
+    "errorBody": "We couldn't show your folders right now. Try again.",
+    "notFoundTitle": "Folder could not be opened",
+    "notFoundBody": "We couldn't open this folder. Try again or go back to My Folders.",
+    "back": "Back to My Folders"
+  }
+}

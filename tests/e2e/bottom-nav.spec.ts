@@ -340,7 +340,7 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
       page,
     }) => {
       // A placeholder route (the Dashboard is a real screen since Dashboard D1).
-      await load(page, `${prefix}/favorites`);
+      await load(page, `${prefix}/flashcards/new`);
       // Long, focusable page content (after hydration, so React never sees the change), inside
       // the route's own element as a real screen's content would be.
       await page.evaluate(() => {

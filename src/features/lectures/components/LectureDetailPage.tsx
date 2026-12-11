@@ -14,6 +14,7 @@ import {
   type LectureQuestionBankPath,
   type LectureSummaryLink,
 } from "./LectureWorkspace";
+import { LectureFavoriteButton } from "./LectureFavoriteButton";
 import { unavailableProps } from "./unavailable-action";
 
 /*
@@ -69,12 +70,15 @@ function Header({
   locale,
   ready,
   tutorPath,
+  demoFavorite = false,
 }: {
   lecture: LectureDetailHeader;
   copy: LectureDetailCopy;
   locale: string;
   ready: boolean;
   tutorPath?: LectureTutorPath;
+  /** Dev demo: the star toggles the shared favourites demo store (Batch 05). */
+  demoFavorite?: boolean;
 }) {
   const date = formatLectureDate(lecture.date, locale);
   const duration = formatDuration(lecture.durationSeconds);
@@ -117,10 +121,13 @@ function Header({
             {copy.openTutor}
           </Link>
         ) : null}
-        <button type="button" {...unavailableProps(copy)} className={ACTION}>
-          <Icon name="star" size={18} />
-          <span className="sr-only rail:not-sr-only">{copy.favorite}</span>
-        </button>
+        <LectureFavoriteButton
+          lectureId={lecture.id}
+          demo={demoFavorite}
+          label={copy.favorite}
+          unavailableLabel={copy.unavailableAction}
+          className={ACTION}
+        />
         <button type="button" {...unavailableProps(copy)} className={ACTION}>
           <Icon name="download" size={18} />
           <span className="sr-only rail:not-sr-only">{copy.download}</span>
@@ -205,7 +212,14 @@ export function LectureDetailPage({
         </>
       ) : (
         <>
-          <Header lecture={state.lecture} copy={copy} locale={locale} ready tutorPath={tutorPath} />
+          <Header
+            lecture={state.lecture}
+            copy={copy}
+            locale={locale}
+            ready
+            tutorPath={tutorPath}
+            demoFavorite={demoAudio}
+          />
           <LectureWorkspace
             lecture={state.lecture}
             copy={copy}

@@ -5,6 +5,11 @@ import { useState } from "react";
 import type { AppMessages } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import type { ROUTES } from "@/i18n/routes";
+import { collectionKey, isFavorite, setFavorite } from "@/shared/collections/collections";
+import {
+  collectionsDemoStore,
+  useDemoCollections,
+} from "@/shared/collections/collections-demo-store.fixture";
 import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
 import { ChoiceList } from "@/shared/patterns/ChoiceList";
 import { EmptyState } from "@/shared/patterns/EmptyState";
@@ -608,7 +613,13 @@ function DemoLibrary({
   locale: string;
   demo: SummariesDemo;
 }) {
-  const [summaries, setSummaries] = useState(initial);
+  const [list, setSummaries] = useState(initial);
+  // Batch 05: favourites come from the shared demo store (also used by Favorites and My Folders).
+  const collections = useDemoCollections(true);
+  const summaries = list.map((s) => ({
+    ...s,
+    favorite: isFavorite(collections, collectionKey("summary", s.id)),
+  }));
   const [exporting, setExporting] = useState<Summary | null>(null);
   const [deleting, setDeleting] = useState<Summary | null>(null);
   const router = useGuardedRouter();
@@ -627,8 +638,8 @@ function DemoLibrary({
 
   const actions: CardActions = {
     onToggleFavorite: (s) => {
-      setSummaries((list) =>
-        list.map((x) => (x.id === s.id ? { ...x, favorite: !x.favorite } : x)),
+      collectionsDemoStore.update((st) =>
+        setFavorite(st, collectionKey("summary", s.id), !s.favorite),
       );
       toast.show({
         kind: "success",
@@ -695,7 +706,7 @@ function DemoLibrary({
               data-summary-delete-confirm=""
               onClick={() => {
                 const id = deleting?.id;
-                setSummaries((list) => list.filter((x) => x.id !== id));
+                setSummaries((prev) => prev.filter((x) => x.id !== id));
                 setDeleting(null);
                 toast.show({ kind: "success", message: copy.toast.deleted });
               }}

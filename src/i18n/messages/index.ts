@@ -17,7 +17,8 @@
  * except the strings listed as PROPOSED in docs/design-values.md §22; English is PROPOSED. The
  * `summaries` (Phase 14) and `notes` (Phase 16) namespaces follow the same rule (Figma pages 08, 10), as do `questionBank` (Phase 15,
  * page 09) and `flashcards` (Phase 17, page 11), `liveRecording` (Phase 12, page 06) and `aiTutor`
- * (Phase 13, page 07), and `settings` (Phase 20, page 14).
+ * (Phase 13, page 07), `settings` (Phase 20, page 14), and `collections` / `favorites` / `folders` (Phases 18-19,
+ * pages 12-13; `collections` holds the copy both modules share).
  */
 import arAuthentication from "./ar/authentication.json";
 import arCommon from "./ar/common.json";
@@ -30,6 +31,9 @@ import arLectures from "./ar/lectures.json";
 import arLiveRecording from "./ar/liveRecording.json";
 import arAiTutor from "./ar/aiTutor.json";
 import arSettings from "./ar/settings.json";
+import arCollections from "./ar/collections.json";
+import arFavorites from "./ar/favorites.json";
+import arFolders from "./ar/folders.json";
 import arNav from "./ar/nav.json";
 import arNotes from "./ar/notes.json";
 import arPages from "./ar/pages.json";
@@ -49,6 +53,9 @@ import enLectures from "./en/lectures.json";
 import enLiveRecording from "./en/liveRecording.json";
 import enAiTutor from "./en/aiTutor.json";
 import enSettings from "./en/settings.json";
+import enCollections from "./en/collections.json";
+import enFavorites from "./en/favorites.json";
+import enFolders from "./en/folders.json";
 import enNav from "./en/nav.json";
 import enNotes from "./en/notes.json";
 import enPages from "./en/pages.json";
@@ -78,6 +85,9 @@ export const MESSAGES = {
     liveRecording: arLiveRecording,
     aiTutor: arAiTutor,
     settings: arSettings,
+    collections: arCollections,
+    favorites: arFavorites,
+    folders: arFolders,
     notes: arNotes,
     shell: arShell,
     summaries: arSummaries,
@@ -99,6 +109,9 @@ export const MESSAGES = {
     liveRecording: enLiveRecording,
     aiTutor: enAiTutor,
     settings: enSettings,
+    collections: enCollections,
+    favorites: enFavorites,
+    folders: enFolders,
     notes: enNotes,
     shell: enShell,
     summaries: enSummaries,

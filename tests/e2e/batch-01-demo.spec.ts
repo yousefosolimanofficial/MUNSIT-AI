@@ -136,9 +136,10 @@ test.describe("Batch 01 final pass", () => {
     await waitForHydration(page, page.locator("main button, main a"));
     await page.locator('[data-summary-view="list"]').click();
     await expect(page.locator('[data-summary-list="list"]')).toBeVisible();
-    await expect(page.locator('[data-summary-stat="star"]')).toHaveText("1");
+    // Favourites come from the shared collections demo store (Batch 05 seed: sx-1..sx-4).
+    await expect(page.locator('[data-summary-stat="star"]')).toHaveText("4");
     await page.locator('[data-summary-favorite="sx-1"]').click();
-    await expect(page.locator('[data-summary-stat="star"]')).toHaveText("2");
+    await expect(page.locator('[data-summary-stat="star"]')).toHaveText("3");
     await page.locator('[data-summary-more="sx-3"]').click();
     await page.getByRole("menuitem", { name: "حذف" }).click();
     await page.locator("[data-summary-delete-confirm]").click();
@@ -180,9 +181,10 @@ test.describe("Batch 01 final pass", () => {
     await page.locator("[data-note-move-confirm]").click();
     await page.locator('[data-note-folder-nav="exams"]').click();
     await expect(page.locator("[data-note-card]")).toHaveCount(1);
-    await expect(page.locator('[data-note-stat="star"]')).toHaveText("2");
+    // Favourites come from the shared collections demo store (Batch 05 seed: nx-1..nx-6).
+    await expect(page.locator('[data-note-stat="star"]')).toHaveText("6");
     await page.locator('[data-note-card-favorite="nx-2"]').click();
-    await expect(page.locator('[data-note-stat="star"]')).toHaveText("3");
+    await expect(page.locator('[data-note-stat="star"]')).toHaveText("5");
   });
 
   test("Editor: delete with unsaved edits does not prompt; link lecture; assistant", async ({
