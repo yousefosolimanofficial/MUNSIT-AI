@@ -364,15 +364,15 @@ works offline and delivers packages per [TEAM_COLLABORATION.md](TEAM_COLLABORATI
 | 09  | Dashboard                           | In progress (D1–D3, D5, D6, M-01–M-03 merged; full QA) |
 | 10  | Lecture Management                  | In progress (P10-1 Library UI merged, #122)            |
 | 11  | Lecture Details                     | UI-complete, fixtures (merged #126, 36df9ab)           |
-| 12  | Live Recording                      | In progress (Batch 03; UI, fixtures, local audio)      |
-| 13  | AI Virtual Tutor                    | In progress (Batch 03; UI, fixtures)                   |
+| 12  | Live Recording                      | UI-complete, fixtures (merged #128)                    |
+| 13  | AI Virtual Tutor                    | UI-complete, fixtures (merged #128)                    |
 | 14  | My Summaries                        | UI-complete, fixtures (merged #126, 36df9ab)           |
 | 15  | AI Question Bank                    | UI-complete, fixtures (merged #127)                    |
 | 16  | My Notes                            | UI-complete, fixtures (merged #126, 36df9ab)           |
 | 17  | AI Flashcards                       | UI-complete, fixtures (merged #127)                    |
 | 18  | Favorites                           | Not started                                            |
 | 19  | My Folders                          | Not started                                            |
-| 20  | Profile & Settings                  | Not started                                            |
+| 20  | Profile & Settings                  | In progress (Batch 04; UI, fixtures)                   |
 | 21  | API integration                     | In progress (dev only; A1+A3-A5 merged; A2 blocked)    |
 | 22  | Testing & hardening                 | Not started                                            |
 | 23  | Deployment preparation              | Not started                                            |
@@ -446,10 +446,25 @@ numerals and English runs inside Arabic text (direction isolation). See R-1, I-1
 
 ## Next action
 
-**2026-12-11: Batch 02 CLOSED** — PR #127 squash-merged as `084ff08` (head `a783c1a`); post-merge
-CI on `main` (run 48821326849): `check` success; `e2e` first attempt failed installing browsers
-(apt 403 from packages.microsoft.com, before any test ran); the re-run passed. Phases 15 / 17:
-UI-complete with fixtures, not functional.
+**2026-12-11: Batch 03 CLOSED** — PR #128 squash-merged as `fdee192` (head `db640b9`); post-merge
+CI on `main` (run 48843709060) `check` + `e2e` success. Phases 12 / 13: UI-complete with fixtures,
+not functional.
+
+**2026-12-11: Batch 04, Profile & Settings (Phase 20)** (branch `phase/20-settings`, one Draft PR;
+not merged without owner approval). "UI-complete, not functional" for account data.
+
+- **Production:** all six `/settings` routes render the Figma frame and navigation; account data
+  (profile, sessions, plan, notifications) shows honest unavailable states. Theme (ADR-007
+  provider) and app language (locale routing) work; learning preferences save on this device.
+- **Dev fixture (404 in production, banner):** `/dev/fixtures/settings?screen=overview|profile|
+preferences|notifications|security|subscription` with a sample profile and sessions.
+- Sensitive operations (save profile, password, sessions, logout, delete account) never succeed.
+- AI Tutor setup reads the saved learning preferences.
+- Values, deviations and backlog: docs/design-values.md §25.
+  **2026-12-11: Batch 02 CLOSED** — PR #127 squash-merged as `084ff08` (head `a783c1a`); post-merge
+  CI on `main` (run 48821326849): `check` success; `e2e` first attempt failed installing browsers
+  (apt 403 from packages.microsoft.com, before any test ran); the re-run passed. Phases 15 / 17:
+  UI-complete with fixtures, not functional.
 
 **2026-12-11: Batch 03, Live Recording (Phase 12) + AI Tutor (Phase 13)** (branch
 `phase/12-13-live-recording-ai-tutor`, one Draft PR; not merged without owner approval).

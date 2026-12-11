@@ -47,7 +47,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
  * Phase 10 P10-1; lectures-library.spec.ts covers it. Batch 01 screens (Lecture Details, My
  * Summaries + Reader, My Notes + Editor) are covered by batch-01*.spec.ts; the Question Bank and
  * Flashcards libraries (Batch 02) by batch-02-demo.spec.ts; Live Recording (Batch 03, honest
- * unavailable notice) by batch-03-demo.spec.ts.
+ * unavailable notice) by batch-03-demo.spec.ts; the six Settings routes (Batch 04) by
+ * batch-04-settings.spec.ts.
  */
 const NOT_PLACEHOLDERS = new Set([
   "landing",
@@ -60,6 +61,12 @@ const NOT_PLACEHOLDERS = new Set([
   "lectures",
   "lectures.detail",
   "lectures.record",
+  "settings",
+  "settings.profile",
+  "settings.preferences",
+  "settings.notifications",
+  "settings.security",
+  "settings.subscription",
   "summaries",
   "summaries.reader",
   "notes",
@@ -240,7 +247,7 @@ for (const { locale, dir, prefix } of LOCALES) {
 
   test.describe(`placeholders: viewports (${locale})`, () => {
     for (const width of [1440, 768, 390, 320]) {
-      for (const url of ["/favorites", "/settings/subscription", "/flashcards/sample-1/study"]) {
+      for (const url of ["/favorites", "/folders", "/flashcards/sample-1/study"]) {
         const path = localized(prefix, url);
         test(`${width}px ${path}: no horizontal overflow, card inside the viewport`, async ({
           page,
