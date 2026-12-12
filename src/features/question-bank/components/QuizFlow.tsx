@@ -7,6 +7,7 @@ import {
   AssistantSuggestion,
   AssistantWelcome,
 } from "@/shared/patterns/AssistantShell";
+import { Badge, type BadgeTone } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
@@ -106,7 +107,7 @@ function Navigator({
             : marked
               ? "border-semantic-warning/60 bg-semantic-warning/14 text-semantic-warning"
               : answered
-                ? "border-accent-success-green/50 bg-accent-success-green/12 text-accent-success-green"
+                ? "border-accent-success-green/50 bg-accent-success-green/12 light:bg-transparent text-accent-success-green"
                 : "border-text-primary/14 bg-text-primary/4 text-text-secondary";
           return (
             <li key={q.id}>
@@ -205,11 +206,7 @@ export function QuizSession({ set, attempt, copy, onChange, onExit, onSubmit }: 
               <bdi dir="ltr">{set.title}</bdi>
             </h1>
             <p className="flex flex-wrap items-center gap-[8px] text-dashboard-caption text-text-secondary">
-              <span
-                className={`${CHIP} border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky`}
-              >
-                {practice ? copy.mode.practice : copy.mode.exam}
-              </span>
+              <Badge tone="sky">{practice ? copy.mode.practice : copy.mode.exam}</Badge>
               <span dir="ltr">
                 {set.course.code} — {set.course.name}
               </span>
@@ -220,7 +217,7 @@ export function QuizSession({ set, attempt, copy, onChange, onExit, onSubmit }: 
               <span
                 role="timer"
                 aria-label={q.timer}
-                className={`${CHIP} border-semantic-warning/30 bg-semantic-warning/12 text-semantic-warning`}
+                className={`${CHIP} border-semantic-warning/30 bg-semantic-warning/12 light:bg-transparent text-semantic-warning`}
                 data-qb-timer=""
               >
                 <Icon name="clock" size={14} />
@@ -270,11 +267,7 @@ export function QuizSession({ set, attempt, copy, onChange, onExit, onSubmit }: 
               })}
             </span>
             <div className="flex items-center gap-[8px]">
-              <span
-                className={`${CHIP} border-text-primary/12 bg-text-primary/4 text-text-secondary`}
-              >
-                {copy.questionType[question.kind]}
-              </span>
+              <Badge>{copy.questionType[question.kind]}</Badge>
               <button
                 type="button"
                 aria-pressed={marked}
@@ -703,19 +696,10 @@ export function AnswerReview({
   const visible = questions.filter((q) => matches(q, filter));
   const weak = topicScores(set, attempt).filter(needsReview);
   const badge = {
-    correct: [
-      v.correctBadge,
-      "border-accent-success-green/30 bg-accent-success-green/12 text-accent-success-green",
-    ],
-    wrong: [
-      v.wrongBadge,
-      "border-accent-coral-pulse/30 bg-accent-coral-pulse/12 text-accent-coral-pulse",
-    ],
-    unanswered: [
-      v.unansweredBadge,
-      "border-semantic-warning/30 bg-semantic-warning/12 text-semantic-warning",
-    ],
-  } as const;
+    correct: [v.correctBadge, "success"],
+    wrong: [v.wrongBadge, "danger"],
+    unanswered: [v.unansweredBadge, "warning"],
+  } as const satisfies Record<string, readonly [string, BadgeTone]>;
   const text = (q: QuizQuestion, id: OptionId | undefined) =>
     id ? (q.options.find((o) => o.id === id)?.text ?? "") : "";
   return (
@@ -747,7 +731,7 @@ export function AnswerReview({
           <ol className="flex min-w-0 flex-1 flex-col gap-[12px]">
             {visible.map((q) => {
               const o = outcome(q, attempt);
-              const [label, cls] = badge[o];
+              const [label, tone] = badge[o];
               const n = questions.indexOf(q) + 1;
               return (
                 <li
@@ -760,13 +744,8 @@ export function AnswerReview({
                     <span dir="ltr" className="text-dashboard-meta text-text-secondary">
                       #{n}
                     </span>
-                    <span className={`${CHIP} ${cls}`}>{label}</span>
-                    <span
-                      dir="ltr"
-                      className={`${CHIP} border-text-primary/12 bg-text-primary/4 text-text-secondary`}
-                    >
-                      {q.topic}
-                    </span>
+                    <Badge tone={tone}>{label}</Badge>
+                    <Badge dir="ltr">{q.topic}</Badge>
                   </div>
                   <p dir="ltr" className="text-start text-dashboard-body-medium text-text-primary">
                     {q.prompt}

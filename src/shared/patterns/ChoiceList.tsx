@@ -2,11 +2,13 @@
 
 import { useId, type ReactNode } from "react";
 
+import { RadioMark } from "@/shared/ui/Radio";
+
 /*
  * Choice List: a native radio group drawn as selectable rows, used by the Create Summary modal
  * (Figma `2391:3821`), Move To Folder (`2432:4265`) and Link Lecture (`2432:4322`) dialogs.
  * Row: radius 12, padding 12 × 14, Sky 12% border, white 3% fill; selected: Sky 50% border,
- * Sky 8% fill, filled 18 px radio dot. Native inputs give arrow-key selection and form semantics.
+ * Sky 8% fill, and the shared 18 px RadioMark (PP-01, O-4). Native inputs give arrow-key selection and form semantics.
  */
 
 export interface Choice {
@@ -74,16 +76,7 @@ export function ChoiceList({
                 className="peer sr-only"
                 {...{ [itemAttribute]: c.value }}
               />
-              <span
-                aria-hidden="true"
-                className={`flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 ${
-                  checked ? "border-accent-electric-sky" : "border-text-muted"
-                }`}
-              >
-                {checked ? (
-                  <span className="size-[8px] rounded-full bg-accent-electric-sky" />
-                ) : null}
-              </span>
+              <RadioMark focusRing={false} />
               <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 <span className="text-dashboard-body-medium text-text-primary">{c.label}</span>
                 {c.description ? (

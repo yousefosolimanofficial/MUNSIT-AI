@@ -44,7 +44,7 @@ export function LectureFavoriteButton({
       type="button"
       aria-pressed={on}
       onClick={() => set(!on)}
-      className={`${className} ${on ? "border-accent-electric-sky/40! bg-accent-electric-sky/14! text-accent-electric-sky!" : ""}`}
+      className={`${className} ${on ? "border-accent-electric-sky/40! bg-accent-electric-sky/14! light:bg-transparent! text-accent-electric-sky!" : ""}`}
       data-lecture-favorite=""
     >
       <Icon name="star" size={18} />

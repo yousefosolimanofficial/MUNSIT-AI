@@ -7,6 +7,8 @@ import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
+import { Input } from "@/shared/ui/Input";
+import { Select } from "@/shared/ui/Select";
 
 import { flashcardsDemoStore, useFlashcardsDemo } from "../model/flashcards-demo-store.fixture";
 import {
@@ -87,7 +89,7 @@ export function DeckDetailsContent({
         <section className={`flex flex-col gap-[10px] p-[20px] ${PANEL}`}>
           <div className="flex flex-wrap gap-[6px]">
             <span
-              className={`${CHIP} border-accent-info-blue/30 bg-accent-info-blue/10 text-accent-info-blue`}
+              className={`${CHIP} border-accent-info-blue/30 bg-accent-info-blue/10 light:bg-transparent text-accent-info-blue`}
             >
               {deck.subject}
             </span>
@@ -485,50 +487,34 @@ export function CreateDeckForm({
             </div>
           </fieldset>
           <div className="grid gap-[16px] rail:grid-cols-2">
-            <label className="flex flex-col gap-[6px]">
-              <span className="text-dashboard-caption text-text-secondary">{pickLabel}</span>
-              <select
-                value={sourceId}
-                disabled={busy}
-                onChange={(e) => {
-                  setSourceId(e.target.value);
-                  setTitle(sources.find((s) => s.id === e.target.value)?.suggestedTitle ?? title);
-                }}
-                className={`h-[44px] rounded-[12px] border border-text-primary/10 bg-surface-ink px-[12px] text-dashboard-body text-text-primary ${FOCUS}`}
-                data-fc-source-select=""
-              >
-                {sources
-                  .filter((s) => s.kind === kind)
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.title}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-[6px]">
-              <span className="text-dashboard-caption text-text-secondary">{p.deckTitle}</span>
-              <input
-                value={title}
-                disabled={busy}
-                onChange={(e) => setTitle(e.target.value)}
-                onBlur={() => setTitleTouched(true)}
-                aria-invalid={titleError}
-                aria-describedby={titleError ? "fc-title-error" : undefined}
-                dir="auto"
-                className={`h-[44px] rounded-[12px] border bg-surface-ink px-[12px] text-dashboard-body text-text-primary ${titleError ? "border-accent-coral-pulse" : "border-text-primary/10"} ${FOCUS}`}
-                data-fc-title=""
-              />
-              {titleError ? (
-                <span
-                  id="fc-title-error"
-                  role="alert"
-                  className="text-dashboard-caption text-accent-coral-pulse"
-                >
-                  {p.titleRequired}
-                </span>
-              ) : null}
-            </label>
+            <Select
+              label={pickLabel}
+              value={sourceId}
+              disabled={busy}
+              onChange={(e) => {
+                setSourceId(e.target.value);
+                setTitle(sources.find((s) => s.id === e.target.value)?.suggestedTitle ?? title);
+              }}
+              data-fc-source-select=""
+            >
+              {sources
+                .filter((s) => s.kind === kind)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+            </Select>
+            <Input
+              label={p.deckTitle}
+              value={title}
+              disabled={busy}
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => setTitleTouched(true)}
+              error={titleError ? p.titleRequired : undefined}
+              dir="auto"
+              data-fc-title=""
+            />
           </div>
           <div className="flex flex-col gap-[16px] rail:flex-row">
             {chips(

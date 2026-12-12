@@ -20,6 +20,7 @@ import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
 import { Input } from "@/shared/ui/Input";
+import { Switch } from "@/shared/ui/Switch";
 
 import {
   deleteConfirmed,
@@ -157,7 +158,7 @@ export function SettingsOverview({ copy, links, profile }: Common & { profile?: 
               <p dir="ltr" className="text-start text-dashboard-meta text-text-secondary">
                 {profile.email}
               </p>
-              <span className="self-start rounded-full border border-accent-success-green/35 bg-accent-success-green/10 px-[10px] py-[2px] text-dashboard-meta text-accent-success-green">
+              <span className="self-start rounded-full border border-accent-success-green/35 bg-accent-success-green/10 light:bg-transparent px-[10px] py-[2px] text-dashboard-meta text-accent-success-green">
                 <bdi>{profile.plan}</bdi>
               </span>
             </div>
@@ -720,7 +721,7 @@ export function SettingsNotifications({ copy, demo }: { copy: SettingsCopy; demo
   );
 }
 
-/** Figma `Settings / Toggle` 2461:564 (44 × 24). */
+/** Figma `Settings / Toggle` 2461:564 (44 × 24): the shared Switch (PP-01, O-5). */
 function Toggle({
   checked,
   onChange,
@@ -733,24 +734,12 @@ function Toggle({
   attr: string;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
+    <Switch
+      checked={checked}
+      onCheckedChange={onChange}
       aria-labelledby={labelledBy}
-      onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-[24px] w-[44px] shrink-0 items-center rounded-full transition-colors ${
-        checked ? "bg-accent-electric-sky" : "bg-text-primary/20"
-      } ${FOCUS}`}
       data-settings-toggle={attr}
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute top-[3px] size-[18px] rounded-full bg-text-primary shadow transition-[inset-inline-start] ${
-          checked ? "start-[23px]" : "start-[3px]"
-        }`}
-      />
-    </button>
+    />
   );
 }
 
@@ -990,7 +979,7 @@ export function SettingsSubscription({
             <Icon name="crown" size={22} className="text-accent-electric-sky" />
             <bdi>{profile.plan}</bdi>
           </p>
-          <span className="rounded-full border border-accent-success-green/35 bg-accent-success-green/10 px-[10px] py-[2px] text-dashboard-meta text-accent-success-green">
+          <span className="rounded-full border border-accent-success-green/35 bg-accent-success-green/10 light:bg-transparent px-[10px] py-[2px] text-dashboard-meta text-accent-success-green">
             {t.currentPlan}
           </span>
         </div>

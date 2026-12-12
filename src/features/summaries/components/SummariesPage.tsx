@@ -74,7 +74,7 @@ const TYPE_STYLE: Record<
   { chip: string; icon: "clock" | "fileText" | "checkSquare" }
 > = {
   short: {
-    chip: "border-accent-info-blue/26 bg-accent-info-blue/12 text-accent-info-blue",
+    chip: "border-accent-info-blue/26 bg-accent-info-blue/12 light:bg-transparent text-accent-info-blue",
     icon: "clock",
   },
   detailed: {
@@ -82,7 +82,7 @@ const TYPE_STYLE: Record<
     icon: "fileText",
   },
   keyPoints: {
-    chip: "border-accent-success-green/26 bg-accent-success-green/12 text-accent-success-green",
+    chip: "border-accent-success-green/26 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
     icon: "checkSquare",
   },
 };

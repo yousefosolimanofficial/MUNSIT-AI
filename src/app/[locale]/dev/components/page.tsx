@@ -19,6 +19,7 @@ import type { IconName } from "@/design-system/icons/manifest";
 
 import { DialogDemo } from "./_components/DialogDemo";
 import { ErrorCardSamples } from "./_components/ErrorCardSamples";
+import { FormControlsDemo } from "./_components/FormControlsDemo";
 import { StatesDemo } from "./_components/StatesDemo";
 import { ToastDemo } from "./_components/ToastDemo";
 import { GuardDialogDemo } from "./_components/GuardDialogDemo";
@@ -52,6 +53,9 @@ import { SheetDemo } from "./_components/SheetDemo";
  *
  * Avatar: both sizes with initials, image, broken image (falls back to initials) and the
  * placeholder; outside <main> like the overlay sections.
+ *
+ * PP-01 (O-1…O-7): Textarea, Select, Checkbox, Radio, Switch, Tooltip and generic Badge in every
+ * state, in `_components/FormControlsDemo.tsx`; outside <main> (it has buttons).
  *
  * Navigation Icon Button (O-8, Phase 05): Rail-style links (active, default, disabled) and actions
  * (expanded toggle, activation counter, disabled, 44 mobile size); outside <main> (it has buttons).
@@ -829,6 +833,17 @@ export default async function DevComponentsPage() {
             search: tShell("search"),
           }}
         />
+      </section>
+      <section
+        data-testid="gallery-form-controls"
+        aria-labelledby="gallery-form-controls-title"
+        className="grid gap-md p-lg pt-0"
+      >
+        <h2 id="gallery-form-controls-title" className="text-dashboard-title-m" lang="en">
+          PP-01 shared components (O-1…O-7) · locale={locale} · Textarea, Select, Checkbox, Radio,
+          Switch, Tooltip, Badge
+        </h2>
+        <FormControlsDemo />
       </section>
       <section
         data-testid="gallery-more-sheet"

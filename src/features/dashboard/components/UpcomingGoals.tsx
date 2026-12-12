@@ -62,7 +62,7 @@ export function UpcomingGoals({
         {progress ? (
           <span
             data-dashboard-goals-progress=""
-            className="shrink-0 rounded-[10px] bg-accent-success-green/12 px-[12px] py-[5px] font-mono text-dashboard-meta text-accent-success-green"
+            className="shrink-0 rounded-[10px] bg-accent-success-green/12 light:bg-transparent px-[12px] py-[5px] font-mono text-dashboard-meta text-accent-success-green"
           >
             <Ltr>{`${progress.done} / ${progress.total}`}</Ltr>
           </span>

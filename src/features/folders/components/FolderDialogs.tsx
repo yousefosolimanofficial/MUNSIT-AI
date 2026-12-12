@@ -17,6 +17,7 @@ import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
 import { Input } from "@/shared/ui/Input";
+import { Textarea } from "@/shared/ui/Textarea";
 
 /*
  * My Folders dialogs (Figma page 13): Create Folder (`2453:5287`; states `2454:13820`: empty
@@ -131,7 +132,6 @@ function FolderDialogBody({
   const [description, setDescription] = useState("");
   const [color, setColor] = useState<FolderColor>(initial?.color ?? "sky");
   const [error, setError] = useState<FolderNameError | null>(null);
-  const descId = useId();
   const c = copy.createDialog;
   const check = () => validateFolderName(name, folders, initial?.id);
   const message = error ? c[error] : undefined;
@@ -250,20 +250,14 @@ function FolderDialogBody({
       >
         {mode.kind !== "color" ? nameField : null}
         {mode.kind === "create" ? (
-          <div className="flex flex-col gap-[6px]">
-            <label htmlFor={descId} className="text-dashboard-caption text-text-secondary">
-              {c.description}
-            </label>
-            <textarea
-              id={descId}
-              value={description}
-              maxLength={160}
-              rows={3}
-              placeholder={c.descriptionPlaceholder}
-              onChange={(e) => setDescription(e.target.value)}
-              className="rounded-[12px] border border-accent-electric-sky/14 bg-text-primary/4 px-[14px] py-[10px] text-dashboard-body text-text-primary outline-none placeholder:text-text-secondary focus-visible:border-accent-electric-sky"
-            />
-          </div>
+          <Textarea
+            label={c.description}
+            value={description}
+            maxLength={160}
+            rows={3}
+            placeholder={c.descriptionPlaceholder}
+            onChange={(e) => setDescription(e.target.value)}
+          />
         ) : null}
         {mode.kind !== "rename" ? (
           <ColorSelector value={color} onChange={setColor} legend={c.color} copy={shared} />

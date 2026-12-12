@@ -23,12 +23,19 @@ Single resume point. A new session starts by reading this file, the latest phase
   and F-12 in the development demo. Report:
   [phases/fc-01-collections-consistency.md](phases/fc-01-collections-consistency.md). Backlog:
   [MASTER_BACKLOG.md](MASTER_BACKLOG.md).
-- **Functional Consistency — FC-02 Unified Folders & Learning Preferences: IN REVIEW — DRAFT PR,
-  NOT MERGED** (branch `fix/fc-02-unified-folders-preferences`, from `75a1a0c`). Fixes F-5 (My
+- **Functional Consistency — FC-02 Unified Folders & Learning Preferences: CLOSED** — PR #135
+  squash-merged as `180712b` at approved head `e97ba8b` (owner acceptance completed); main CI run
+  49003377534 check + e2e green. The one skipped e2e test is the accepted W-1 WebKit fixme (R-3).
+  **Functional Consistency is complete within its approved development-demo scope**; remaining
+  items (F-13 and others) stay open in the backlog. Fixes F-5 (My
   Folders is the single folder source for Notes; idempotent migration `notes-folders-v1`), F-9,
   F-10 (`short` canonical, legacy `brief` read as `short`), F-11, A-11 and Q-6; F-16 regression
   tests. Development demo only. Report:
   [phases/fc-02-unified-folders-preferences.md](phases/fc-02-unified-folders-preferences.md).
+- **Product Polish — PP-01 Shared Components & Design System: IN REVIEW — DRAFT PR, NOT MERGED**
+  (branch `phase/pp-01-shared-components`, from `180712b`). Delivers O-1…O-7, safe adoption and a
+  Light-theme small-text contrast fix. Visual design freeze: PP-04 requires owner-provided visual
+  references. Report: [phases/pp-01-shared-components.md](phases/pp-01-shared-components.md).
 - **Next: Frontend Completion mode** (owner direction 2026-12-10): page inventory prepared for owner
   review; no new pages before it is reviewed. Visual refinements, animations, micro-interactions
   and performance go to a later Product Polish phase.
@@ -411,16 +418,16 @@ implemented. Each is built from an approved contract in `src/shared/ui`, with un
 accessibility and browser validation, **before the first consuming feature is considered
 complete**. No local substitutes.
 
-| #   | Component              | Trigger and notes                                                                     | Status      |
-| --- | ---------------------- | ------------------------------------------------------------------------------------- | ----------- |
-| O-1 | Textarea               | First consuming feature                                                               | Outstanding |
-| O-2 | Select                 | First consuming feature; Menu does not replace it                                     | Outstanding |
-| O-3 | Checkbox               | First consuming feature                                                               | Outstanding |
-| O-4 | Radio                  | First consuming feature; a Tabs filter group does not replace native Radio controls   | Outstanding |
-| O-5 | Switch                 | First consuming feature                                                               | Outstanding |
-| O-6 | Tooltip                | First consuming feature                                                               | Outstanding |
-| O-7 | Generic Badge          | First consuming feature; StatusBadge does not replace it                              | Outstanding |
-| O-8 | Navigation Icon Button | Delivered in Phase 05 (PR #30, `0404c6e`); this row was stale until Phase 07 planning | Delivered   |
+| #   | Component              | Trigger and notes                                                                     | Status            |
+| --- | ---------------------- | ------------------------------------------------------------------------------------- | ----------------- |
+| O-1 | Textarea               | First consuming feature                                                               | PP-01 (in review) |
+| O-2 | Select                 | First consuming feature; Menu does not replace it                                     | PP-01 (in review) |
+| O-3 | Checkbox               | First consuming feature                                                               | PP-01 (in review) |
+| O-4 | Radio                  | First consuming feature; a Tabs filter group does not replace native Radio controls   | PP-01 (in review) |
+| O-5 | Switch                 | First consuming feature                                                               | PP-01 (in review) |
+| O-6 | Tooltip                | First consuming feature                                                               | PP-01 (in review) |
+| O-7 | Generic Badge          | First consuming feature; StatusBadge does not replace it                              | PP-01 (in review) |
+| O-8 | Navigation Icon Button | Delivered in Phase 05 (PR #30, `0404c6e`); this row was stale until Phase 07 planning | Delivered         |
 
 Each phase checks at planning time whether its screens consume one of these, and if so adds it to
 that phase's scope.

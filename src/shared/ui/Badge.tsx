@@ -1,5 +1,9 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 
+import type { IconName } from "@/design-system/icons/manifest";
+
+import { Icon } from "./Icon";
+
 /*
  * MUNSIT AI — Status Badge (Phase 03). Contract: docs/phases/phase-03-badge-contract.md.
  * Figma: component set `Status Badge` 2258:1026 — Status (Ready | Processing | Pending | Failed).
@@ -50,10 +54,12 @@ const BASE_CLASSES = [
 
 /** Fill, border and text color per status (contract §2). */
 const STATUS_CLASSES: Record<StatusBadgeStatus, string> = {
-  ready: "bg-accent-success-green/12 border-accent-success-green/26 text-accent-success-green",
+  ready:
+    "bg-accent-success-green/12 light:bg-transparent border-accent-success-green/26 text-accent-success-green",
   processing: "bg-accent-electric-sky/12 border-accent-electric-sky/26 text-accent-electric-sky",
   pending: "bg-text-primary/6 border-text-primary/12 text-text-secondary",
-  failed: "bg-accent-coral-pulse/12 border-accent-coral-pulse/26 text-accent-coral-pulse",
+  failed:
+    "bg-accent-coral-pulse/12 light:bg-transparent border-accent-coral-pulse/26 text-accent-coral-pulse",
 };
 
 export function StatusBadge({ status, children, className, ...rest }: StatusBadgeProps) {
@@ -64,6 +70,57 @@ export function StatusBadge({ status, children, className, ...rest }: StatusBadg
       {/* Decorative: the label carries the meaning. First child = inline start (right in RTL). */}
       <span aria-hidden="true" className={DOT_CLASSES} />
       <span>{children}</span>
+    </span>
+  );
+}
+
+/*
+ * MUNSIT AI — generic Badge (PP-01, obligation O-7). Contract:
+ * docs/phases/pp-01-shared-components.md §8. A static label chip for categories (content type,
+ * difficulty, counts). StatusBadge stays the processing-status badge; this does not replace it.
+ * Values are the chip already repeated across Collections, Favorites and Question Bank: radius 8,
+ * padding 3 / 10, 1px tone 26% border, tone 12% fill, Dashboard/Caption in the tone.
+ * Light theme: Info, Success, Danger and Warning text sit below 4.5:1 on their 12% tint (measured
+ * 4.19–4.26:1), so their fill is removed in Light only (A-11, FC-02 / PP-01). Dark is unchanged.
+ */
+
+export type BadgeTone = "sky" | "info" | "success" | "danger" | "warning" | "neutral";
+
+export type BadgeProps = {
+  tone?: BadgeTone;
+  /** Optional decorative icon at the inline start (size 14). */
+  icon?: IconName;
+  children: ReactNode;
+  /** Layout only. */
+  className?: string;
+} & Omit<
+  WithoutEventHandlers<ComponentPropsWithRef<"span">>,
+  "className" | "children" | "role" | "tabIndex" | "dangerouslySetInnerHTML"
+>;
+
+const TONE_CLASSES: Record<BadgeTone, string> = {
+  sky: "border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky",
+  info: "border-accent-info-blue/26 bg-accent-info-blue/12 light:bg-transparent text-accent-info-blue",
+  success:
+    "border-accent-success-green/26 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
+  danger:
+    "border-accent-coral-pulse/26 bg-accent-coral-pulse/12 light:bg-transparent text-accent-coral-pulse",
+  warning:
+    "border-semantic-warning/30 bg-semantic-warning/12 light:bg-transparent text-semantic-warning",
+  neutral: "border-text-primary/12 bg-text-primary/4 text-text-secondary",
+};
+
+const CHIP_CLASSES =
+  "inline-flex shrink-0 items-center gap-[6px] rounded-sm border px-[10px] py-[3px] text-dashboard-caption";
+
+export function Badge({ tone = "neutral", icon, children, className, ...rest }: BadgeProps) {
+  return (
+    <span
+      {...rest}
+      className={[CHIP_CLASSES, TONE_CLASSES[tone], className].filter(Boolean).join(" ")}
+    >
+      {icon ? <Icon name={icon} size={14} /> : null}
+      {children}
     </span>
   );
 }
