@@ -65,3 +65,16 @@ The variable names are in [.env.example](../../.env.example). It holds placehold
 | `MUNSIT_PUBLIC_ORIGIN`  | server only | Origin used for the same-origin checks                                         |
 
 Authentication is switched off in product builds by `AUTHENTICATION_AVAILABLE = false` in `src/config/availability.ts`. Switching it on is a security decision for the owner. See [limitations-checklist.md](limitations-checklist.md).
+
+## 4. Connecting the existing backend (VERIFIED for authentication only)
+
+1. Start the team backend from the destination repository root (`start-local.ps1` or `start-local.sh`). It listens on `http://127.0.0.1:8000`.
+2. In `.env.local`, set these values:
+   - `MUNSIT_API_BASE_URL=http://127.0.0.1:8000`
+   - `MUNSIT_AUTH_BFF=enabled`
+   - `MUNSIT_SESSION_SECRET` to at least 32 random bytes
+   - `MUNSIT_PUBLIC_ORIGIN=http://localhost:3000`
+3. Run `corepack pnpm dev`.
+   - Register, verify email, login, logout, refresh and password reset then go through `src/app/api/auth/*`.
+   - Only authentication is wired. All other modules show unavailable states until they are wired; see [integration-matrix.md](integration-matrix.md).
+   - Uploading needs an **admin** account on the backend. Student upload is blocked; see [lecture-lifecycle.md](lecture-lifecycle.md).

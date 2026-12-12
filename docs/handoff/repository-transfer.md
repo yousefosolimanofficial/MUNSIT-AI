@@ -25,3 +25,13 @@
    - Push only `integration/frontend-v1`.
    - Open one Draft PR.
    - The team merges it after its own review.
+
+## Coexistence with the team `frontend/`
+
+- The team's `frontend/` folder holds **verified, working backend integration code**, so it is worth reusing:
+  - `lib/api.ts`, `lib/auth.ts` and `lib/session.ts`
+  - `proxy.ts`
+  - Upload, RAG chat, quiz and live-lecture components
+- Both apps are kept side by side: `frontend/` uses npm, and `web/` uses pnpm.
+- Migrating or consolidating them, and choosing the final app, is a **future team decision**.
+  - The recommended path: port the verified calls from `frontend/lib` into `web/src/api/backend/client.ts` and the BFF handlers, one module at a time, following [limitations-checklist.md](limitations-checklist.md).
