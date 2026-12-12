@@ -1,6 +1,7 @@
 # Batch 06 — AI Presentation Coach (frontend)
 
-Status: **Draft, not merged.** Source of truth for design: Figma page PC-00…PC-10 (file
+Status: **Merged** (PR #132 → `33ed19b`, 2026-12-12). Owner acceptance testing completed.
+Computer Vision integration pending; not production-ready. Source of truth for design: Figma page PC-00…PC-10 (file
 `Avyn9kL0drXepQyTXTLXXb`, node `3043:5389`).
 
 ## Delivered
