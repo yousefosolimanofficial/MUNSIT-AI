@@ -8,7 +8,7 @@ import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
 
-import { NOTE_FOLDERS, type NoteFolder, type NoteLinkLecture } from "../model/library";
+import type { NoteLinkLecture } from "../model/library";
 import type { AppMessages } from "@/i18n/messages";
 
 type NotesCopy = AppMessages["notes"];
@@ -25,22 +25,30 @@ type NotesCopy = AppMessages["notes"];
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-accent-electric-sky";
 
+/** Move-dialog value for "no folder" (collection folder ids never start with `__`). */
+const NO_FOLDER = "__none";
+
 export function MoveFolderDialog({
   open,
   onOpenChange,
   current,
+  folders,
   onMove,
   copy,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  current: NoteFolder;
-  onMove: (folder: NoteFolder) => void;
+  /** The note's folder (`null`: none). */
+  current: string | null;
+  /** Shared collection folders (FC-02, F-5). */
+  folders: readonly { readonly id: string; readonly name: string }[];
+  /** `null`: remove the note from its folder. */
+  onMove: (folder: string | null) => void;
   copy: NotesCopy;
 }) {
   const m = copy.move;
-  const [value, setValue] = useState<NoteFolder | null>(null);
-  const selected = value ?? current;
+  const [value, setValue] = useState<string | null>(null);
+  const selected = value ?? current ?? NO_FOLDER;
   const close = (next: boolean) => {
     if (!next) setValue(null);
     onOpenChange(next);
@@ -63,7 +71,7 @@ export function MoveFolderDialog({
             className="flex-1"
             data-note-move-confirm=""
             onClick={() => {
-              onMove(selected);
+              onMove(selected === NO_FOLDER ? null : selected);
               close(false);
             }}
           >
@@ -76,9 +84,12 @@ export function MoveFolderDialog({
         legend={m.title}
         hideLegend
         value={selected}
-        onValueChange={(v) => setValue(NOTE_FOLDERS.find((f) => f === v) ?? "all")}
+        onValueChange={setValue}
         itemAttribute="data-move-folder"
-        choices={NOTE_FOLDERS.map((f) => ({ value: f, label: copy.folders[f] }))}
+        choices={[
+          { value: NO_FOLDER, label: copy.folders.none },
+          ...folders.map((f) => ({ value: f.id, label: f.name })),
+        ]}
       />
     </Dialog>
   );

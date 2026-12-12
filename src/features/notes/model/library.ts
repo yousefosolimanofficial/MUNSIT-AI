@@ -16,19 +16,15 @@ export interface Note {
   /** ISO date of the last edit. */
   readonly updated: string;
   readonly favorite: boolean;
-  /** Folder the note lives in; absent → derived (`lectures` when linked, else `personal`). */
-  readonly folder?: NoteFolderId;
+  /**
+   * Legacy (before FC-02): the fixed Notes folder. Read only by the one-time folder migration
+   * (`note-folders.ts`); folder membership now lives in the shared collections model.
+   */
+  readonly folder?: LegacyNoteFolder;
 }
 
-export const NOTE_FOLDERS = ["all", "lectures", "personal", "exams"] as const;
-export type NoteFolder = (typeof NOTE_FOLDERS)[number];
-/** A real folder (not the "all notes" view). */
-export type NoteFolderId = Exclude<NoteFolder, "all">;
-export const NOTE_FOLDER_IDS: readonly NoteFolderId[] = ["lectures", "personal", "exams"];
-
-export function noteFolder(note: Note): NoteFolderId {
-  return note.folder ?? (note.lecture ? "lectures" : "personal");
-}
+/** The former fixed Notes folders (migration input only). */
+export type LegacyNoteFolder = "lectures" | "personal" | "exams";
 
 export interface NotesStats {
   readonly total: number;
@@ -43,9 +39,6 @@ export type NotesLibraryState =
   | {
       readonly kind: "ready";
       readonly notes: readonly Note[];
-      readonly stats: NotesStats;
-      readonly folderCounts: Readonly<Record<NoteFolder, number>>;
-      readonly tags: readonly string[];
     };
 
 export interface NotesLibrarySource {
@@ -85,18 +78,6 @@ export function deriveNotesStats(list: readonly Note[]): NotesStats {
   };
 }
 
-/** Folder Navigator counts derived from the current list. */
-export function deriveFolderCounts(list: readonly Note[]): Record<NoteFolder, number> {
-  const counts: Record<NoteFolder, number> = {
-    all: list.length,
-    lectures: 0,
-    personal: 0,
-    exams: 0,
-  };
-  for (const n of list) counts[noteFolder(n)] += 1;
-  return counts;
-}
-
 /** Distinct tags of the current list, in first-seen order. */
 export function deriveNoteTags(list: readonly Note[]): readonly string[] {
   return [...new Set(list.flatMap((n) => n.tags))];
@@ -112,7 +93,8 @@ export interface NoteQuery {
   readonly search: string;
   readonly course: string;
   readonly tag: string;
-  readonly folder: NoteFolder;
+  /** `all`, or a collection folder id. */
+  readonly folder: string;
   readonly sort: NoteSort;
 }
 
@@ -124,12 +106,19 @@ export const DEFAULT_NOTE_QUERY: NoteQuery = {
   sort: "newest",
 };
 
-/** Search, course / tag / folder filters and sort over the current list. */
-export function queryNotes(list: readonly Note[], q: NoteQuery): readonly Note[] {
+/**
+ * Search, course / tag / folder filters and sort over the current list. `folderOf` gives a note's
+ * folder ids (from the shared collections model); without it the folder filter matches nothing.
+ */
+export function queryNotes(
+  list: readonly Note[],
+  q: NoteQuery,
+  folderOf: (noteId: string) => readonly string[] = () => [],
+): readonly Note[] {
   const filtered = filterNotes(list, q.search, q.tag === ALL_NOTES ? null : q.tag).filter(
     (n) =>
       (q.course === ALL_NOTES || (n.course?.code ?? NO_COURSE) === q.course) &&
-      (q.folder === "all" || noteFolder(n) === q.folder),
+      (q.folder === ALL_NOTES || folderOf(n.id).includes(q.folder)),
   );
   return [...filtered].sort((a, b) =>
     q.sort === "title"
@@ -146,9 +135,9 @@ export interface NoteLinkLecture {
   readonly course: string;
 }
 
-/** Returns the note moved to `folder` ("all" clears the explicit folder: derived again). */
-export function withFolder(note: Note, folder: NoteFolder): Note {
+/** The note without its legacy `folder` field (written once membership moved to collections). */
+export function withoutLegacyFolder(note: Note): Note {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { folder: _previous, ...rest } = note;
-  return folder === "all" ? rest : { ...rest, folder };
+  const { folder: _legacy, ...rest } = note;
+  return rest;
 }

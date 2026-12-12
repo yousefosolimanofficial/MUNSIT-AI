@@ -5,6 +5,10 @@ import { useState, type ReactNode } from "react";
 import type { AppMessages } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import type { ROUTES } from "@/i18n/routes";
+import {
+  collectionsDemoStore,
+  useDemoCollections,
+} from "@/shared/collections/collections-demo-store.fixture";
 import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { ErrorCard } from "@/shared/patterns/ErrorCard";
@@ -20,17 +24,12 @@ import { Menu, MenuItem, MenuSeparator } from "@/shared/ui/Menu";
 import {
   ALL_NOTES,
   DEFAULT_NOTE_QUERY,
-  deriveFolderCounts,
   deriveNotesStats,
   deriveNoteTags,
   NO_COURSE,
-  NOTE_FOLDERS,
   NOTE_SORTS,
-  noteFolder,
   queryNotes,
-  withFolder,
   type Note,
-  type NoteFolder,
   type NoteQuery,
   type NotesLibraryState,
 } from "../model/library";
@@ -39,6 +38,13 @@ import {
   setDemoNoteFavorite,
   useDemoNotes,
 } from "../model/notes-demo-store.fixture";
+import {
+  deriveNoteFolders,
+  moveNote,
+  noteFolderIds,
+  primaryNoteFolder,
+  type NoteFolderView,
+} from "../model/note-folders";
 import { MoveFolderDialog } from "./NoteDialogs";
 
 /*
@@ -48,6 +54,8 @@ import { MoveFolderDialog } from "./NoteDialogs";
  *   the Folder Navigator (240, inline-start on Desktop as drawn; above the grid below 80rem).
  * - Search, course / tag / folder filters, sort, the Folder Navigator and tag chips work locally
  *   on the loaded list. Overview numbers, folder counts and tags are derived from that list.
+ * - Folders (FC-02, F-5): the Folder Navigator, move dialog and editor folder field list the
+ *   shared collection folders (My Folders is the single source of truth); counts are derived.
  * - Dev demo (`editorPath` given): open / create link to the Editor fixture; favourite and the
  *   Note Options menu (`2432:4566`: edit, copy, move to folder, favourite, delete) change this
  *   tab's demo store, so the library and the editor stay consistent.
@@ -63,12 +71,6 @@ const UNAVAILABLE_SECONDARY =
   "cursor-not-allowed! bg-transparent! border-accent-electric-sky/20! text-text-muted! shadow-none!";
 const FIELD =
   "flex h-[44px] items-center gap-[12px] rounded-[12px] border border-accent-electric-sky/12 bg-text-primary/4 px-[16px]";
-const FOLDER_ICON: Record<NoteFolder, "folder" | "book" | "note"> = {
-  all: "folder",
-  lectures: "book",
-  personal: "note",
-  exams: "folder",
-};
 
 function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => String(vars[k] ?? m));
@@ -293,7 +295,7 @@ function NoteCard({
             {note.lecture.startSeconds !== undefined ? (
               <span
                 dir="ltr"
-                className="rounded-sm border border-accent-info-blue/30 bg-accent-info-blue/10 px-[8px] py-[2px] text-dashboard-meta text-accent-info-blue"
+                className="rounded-sm border border-accent-info-blue/30 bg-accent-info-blue/10 light:bg-transparent px-[8px] py-[2px] text-dashboard-meta text-accent-info-blue"
               >
                 {formatTimestamp(note.lecture.startSeconds)}
               </span>
@@ -336,17 +338,27 @@ function LibraryContent({
   locale,
   editorPath,
   actions,
+  folders = [],
+  folderOf,
 }: {
   notes: readonly Note[];
   copy: NotesCopy;
   locale: string;
   editorPath: EditorPath | undefined;
   actions: NoteActions | null;
+  /** Shared collection folders with derived note counts (dev demo); none in production. */
+  folders?: readonly NoteFolderView[];
+  folderOf?: (noteId: string) => readonly string[];
 }) {
-  const [query, setQuery] = useState<NoteQuery>(DEFAULT_NOTE_QUERY);
-  const visible = queryNotes(notes, query);
+  const [rawQuery, setQuery] = useState<NoteQuery>(DEFAULT_NOTE_QUERY);
+  // A folder deleted (in My Folders or another tab) falls back to "all notes".
+  const query =
+    rawQuery.folder === ALL_NOTES || folders.some((f) => f.id === rawQuery.folder)
+      ? rawQuery
+      : { ...rawQuery, folder: ALL_NOTES };
+  const visible = queryNotes(notes, query, folderOf);
   const stats = deriveNotesStats(notes);
-  const folderCounts = deriveFolderCounts(notes);
+  const navFolders = [{ id: ALL_NOTES, name: copy.folders.all, count: notes.length }, ...folders];
   const tags = deriveNoteTags(notes);
   const t = copy.toolbar;
   const set = (patch: Partial<NoteQuery>) => setQuery((q) => ({ ...q, ...patch }));
@@ -364,10 +376,10 @@ function LibraryContent({
     { value: ALL_NOTES, label: t.tags },
     ...tags.map((tg) => ({ value: tg, label: tg, latin: true })),
   ];
-  const folderOptions = NOTE_FOLDERS.map((f) => ({
-    value: f,
-    label: f === "all" ? t.folders : copy.folders[f],
-  }));
+  const folderOptions = [
+    { value: ALL_NOTES, label: t.folders },
+    ...folders.map((f) => ({ value: f.id, label: f.name })),
+  ];
   const sortLabel = { newest: t.sortNewest, oldest: t.sortOldest, title: t.sortTitle } as const;
   const sortOptions = NOTE_SORTS.map((v) => ({ value: v, label: sortLabel[v] }));
 
@@ -438,7 +450,7 @@ function LibraryContent({
             value={query.folder}
             options={folderOptions}
             onValueChange={(folder) =>
-              set({ folder: NOTE_FOLDERS.find((f) => f === folder) ?? "all" })
+              set({ folder: folderOptions.some((f) => f.value === folder) ? folder : ALL_NOTES })
             }
             className="w-full xl:w-[170px]"
           />
@@ -458,23 +470,23 @@ function LibraryContent({
         >
           <p className="text-dashboard-caption text-text-muted-readable">{copy.folders.label}</p>
           <ul className="flex flex-col gap-[4px]">
-            {NOTE_FOLDERS.map((f) => {
-              const active = query.folder === f;
+            {navFolders.map((f) => {
+              const active = query.folder === f.id;
               return (
-                <li key={f}>
+                <li key={f.id}>
                   <button
                     type="button"
                     aria-pressed={active}
-                    onClick={() => set({ folder: f })}
-                    data-note-folder-nav={f}
+                    onClick={() => set({ folder: f.id })}
+                    data-note-folder-nav={f.id}
                     className={`flex w-full items-center gap-[10px] rounded-[12px] border px-[12px] py-[10px] text-dashboard-body-medium ${FOCUS} ${active ? "border-accent-electric-sky/40 bg-accent-electric-sky/12 text-accent-electric-sky" : "border-transparent text-text-primary [@media(hover:hover)_and_(pointer:fine)]:hover:bg-text-primary/5"}`}
                   >
-                    <Icon name={FOLDER_ICON[f]} size={16} />
-                    <span className="flex-1 text-start">{copy.folders[f]}</span>
+                    <Icon name={f.id === ALL_NOTES ? "note" : "folder"} size={16} />
+                    <span className="flex-1 text-start">{f.name}</span>
                     <span
                       className={`rounded-sm px-[8px] text-dashboard-meta ${active ? "bg-accent-electric-sky/20 text-text-primary" : "bg-text-primary/8 text-text-secondary"}`}
                     >
-                      {folderCounts[f]}
+                      {f.count}
                     </span>
                   </button>
                 </li>
@@ -551,6 +563,8 @@ function DemoNotesLibrary({
 }) {
   // Dev demo: overlay this tab's saved edits (session storage).
   const notes = useDemoNotes(seed, true);
+  const collections = useDemoCollections(true);
+  const folders = deriveNoteFolders(collections.folders, notes);
   const router = useGuardedRouter();
   const toast = useToast();
   const [moving, setMoving] = useState<Note | null>(null);
@@ -583,19 +597,24 @@ function DemoNotesLibrary({
         locale={locale}
         editorPath={editorPath}
         actions={actions}
+        folders={folders}
+        folderOf={(id) => noteFolderIds(collections, id)}
       />
       <MoveFolderDialog
         open={moving !== null}
         onOpenChange={(o) => !o && setMoving(null)}
-        current={moving ? noteFolder(moving) : "all"}
+        current={moving ? primaryNoteFolder(collections, moving.id) : null}
+        folders={folders}
         copy={copy}
         onMove={(folder) => {
           if (!moving) return;
-          const next = withFolder(moving, folder);
-          demoNotesStore.save(next);
+          const from = primaryNoteFolder(collectionsDemoStore.get(), moving.id);
+          collectionsDemoStore.update((s) => moveNote(s, moving.id, from, folder));
           toast.show({
             kind: "success",
-            message: fill(copy.toast.moved, { folder: copy.folders[noteFolder(next)] }),
+            message: fill(copy.toast.moved, {
+              folder: folders.find((f) => f.id === folder)?.name ?? copy.folders.none,
+            }),
           });
         }}
       />

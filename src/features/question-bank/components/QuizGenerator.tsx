@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { ROUTES } from "@/i18n/routes";
 import { useGuardedRouter } from "@/shared/hooks/useNavigationGuard";
 import { ChoiceList } from "@/shared/patterns/ChoiceList";
+import { useLearningPreferences } from "@/shared/preferences/learning-preferences";
 import { EmptyState } from "@/shared/patterns/EmptyState";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
@@ -24,6 +25,8 @@ import { FOCUS, PANEL, unavailable, UNAVAILABLE_PRIMARY, type QuestionBankCopy }
  * Count `2494:9656`, Tablet `2408:4651`, Mobile steps `2408:5313`…; states `2416:8409` /
  * `2416:8474` / `2416:8542`).
  * - Five settings sections and a settings summary; validation on blur / submit.
+ * - Difficulty and mode start from Settings → Study preferences (FC-02, F-9; stored on this
+ *   device). A choice made here applies to this quiz only and never changes the saved defaults.
  * - AI generation has no verified integration: "Generate" never creates questions. It shows the
  *   honest unavailable state (or "not enough content" when the count exceeds the sample source).
  */
@@ -56,11 +59,14 @@ export function QuizGeneratorForm({
   const [kind, setKind] = useState<"lecture" | "summary">("lecture");
   const [source, setSource] = useState<string>("");
   const [type, setType] = useState<GenType>("mcq");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [stored] = useLearningPreferences();
+  const [chosenDifficulty, setDifficulty] = useState<Difficulty | null>(null);
+  const difficulty: Difficulty = chosenDifficulty ?? stored.difficulty;
   const [count, setCount] = useState<string>("10");
   const [custom, setCustom] = useState("");
   const [customTouched, setCustomTouched] = useState(false);
-  const [mode, setMode] = useState<QuizMode>("practice");
+  const [chosenMode, setMode] = useState<QuizMode | null>(null);
+  const mode: QuizMode = chosenMode ?? stored.quizMode;
   const [submitted, setSubmitted] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>(null);
 

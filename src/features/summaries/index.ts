@@ -15,11 +15,7 @@ export {
   type SummaryType,
 } from "./model/library";
 /** DEVELOPMENT FIXTURE ONLY: Figma sample cards for the dev fixture page and tests. */
-export {
-  SUMMARIES_FIXTURE,
-  SUMMARY_CREATE_LECTURES_FIXTURE,
-  SUMMARY_STATS_FIXTURE,
-} from "./model/summaries.fixture";
+export { SUMMARIES_FIXTURE, SUMMARY_CREATE_LECTURES_FIXTURE } from "./model/summaries.fixture";
 export {
   SummaryReaderPage,
   TreeDiagram,

@@ -176,10 +176,7 @@ test.describe("FC-01 Collections follow the live demo stores", () => {
   for (const prefix of ["", "/en"]) {
     for (const theme of ["dark", "light"] as const) {
       test(`axe clean after changes (${prefix || "/ar"}, ${theme})`, async ({ page }) => {
-        // Pre-existing defect found while reproducing FC-01 (backlog A-11, not in FC-01 scope):
-        // Light theme, English — collection type badges and the active tab count are below
-        // 4.5:1. Marked as an expected failure so it stays visible until fixed.
-        test.fail(prefix === "/en" && theme === "light", "A-11 light-theme badge contrast");
+        // A-11 (found in FC-01, fixed in FC-02): Light-theme badge and tab-count contrast.
         await page.emulateMedia({ colorScheme: theme });
         await page.goto(`${prefix}/dev/fixtures/note-editor?id=new`);
         await ready(page);

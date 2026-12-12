@@ -57,6 +57,8 @@ export interface FavoriteEntry {
 export interface CollectionsState {
   readonly favorites: readonly FavoriteEntry[];
   readonly folders: readonly CollectionFolder[];
+  /** One-time data migrations already applied to this state (FC-02: `notes-folders-v1`). */
+  readonly migrations?: readonly string[];
 }
 
 /** Display data for one referenced item (built from each module's own data). */

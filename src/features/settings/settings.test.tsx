@@ -119,6 +119,22 @@ describe("learning preferences store", () => {
     });
   });
 
+  it("reads the legacy summary type `brief` as canonical `short` (FC-02, F-10)", () => {
+    expect(DEFAULT_LEARNING_PREFERENCES.summaryType).toBe("short");
+    const legacy = JSON.stringify({
+      ...DEFAULT_LEARNING_PREFERENCES,
+      summaryType: "brief",
+      level: "medium",
+    });
+    expect(parseLearningPreferences(legacy)).toEqual({
+      ...DEFAULT_LEARNING_PREFERENCES,
+      summaryType: "short",
+      level: "medium",
+    });
+    expect(parseLearningPreferences({ summaryType: "detailed" }).summaryType).toBe("detailed");
+    expect(parseLearningPreferences({ summaryType: "nonsense" }).summaryType).toBe("short");
+  });
+
   it("saves to this device", () => {
     saveLearningPreferences({ ...DEFAULT_LEARNING_PREFERENCES, quizMode: "exam" });
     expect(JSON.parse(window.localStorage.getItem(LEARNING_PREFERENCES_KEY) ?? "{}")).toMatchObject(

@@ -16,12 +16,17 @@ import { Icon } from "@/shared/ui/Icon";
 import { Menu, MenuItem, MenuSeparator } from "@/shared/ui/Menu";
 
 import {
-  NOTE_FOLDER_IDS,
-  noteFolder,
-  type Note,
-  type NoteFolderId,
-  type NoteLinkLecture,
-} from "../model/library";
+  collectionsDemoStore,
+  useDemoCollections,
+} from "@/shared/collections/collections-demo-store.fixture";
+
+import { type Note, type NoteLinkLecture } from "../model/library";
+import {
+  LEGACY_NOTE_FOLDERS,
+  moveNote,
+  NOTES_FOLDERS_MIGRATION,
+  primaryNoteFolder,
+} from "../model/note-folders";
 import {
   demoNotesStore,
   setDemoNoteFavorite,
@@ -103,18 +108,19 @@ interface Draft {
   readonly body: string;
   readonly tags: readonly string[];
   readonly courseCode: string;
-  readonly folder: NoteFolderId;
+  /** Shared collection folder id; `""`: no folder (FC-02, F-5). */
+  readonly folder: string;
   readonly lecture: Note["lecture"];
   readonly favorite: boolean;
 }
 
-function draftOf(note: Note | null): Draft {
+function draftOf(note: Note | null, folder: string): Draft {
   return {
     title: note?.title ?? "",
     body: note?.body ?? "",
     tags: note?.tags ?? [],
     courseCode: note?.course?.code ?? "",
-    folder: note ? noteFolder(note) : "personal",
+    folder,
     lecture: note?.lecture ?? null,
     favorite: note?.favorite ?? false,
   };
@@ -210,6 +216,8 @@ function Toolbar({
 
 function Editor({
   note,
+  folders,
+  initialFolder,
   courses,
   lectures,
   copy,
@@ -217,6 +225,10 @@ function Editor({
   links,
 }: {
   note: Note | null;
+  /** Shared collection folders (My Folders is the single source of truth). */
+  folders: readonly { readonly id: string; readonly name: string }[];
+  /** The note's folder when the editor opened (`""`: none). */
+  initialFolder: string;
   courses: readonly { readonly code: string; readonly name: string }[];
   lectures: readonly NoteLinkLecture[];
   copy: NotesEditorCopy;
@@ -235,7 +247,7 @@ function Editor({
     details: useId(),
     assistant: useId(),
   };
-  const initial = useMemo(() => draftOf(note), [note]);
+  const initial = useMemo(() => draftOf(note, initialFolder), [note, initialFolder]);
   const [saved, setSaved] = useState<Draft>(initial);
   const [draft, setDraft] = useState<Draft>(initial);
   const [tagInput, setTagInput] = useState("");
@@ -290,9 +302,12 @@ function Editor({
       tags: draft.tags,
       updated: now,
       favorite: draft.favorite,
-      folder: draft.folder,
     });
     setDemoNoteFavorite(stored.id, draft.favorite);
+    // Folder membership lives in the shared collections model (FC-02, F-5).
+    collectionsDemoStore.update((s) =>
+      moveNote(s, stored.id, isNew ? null : saved.folder || null, draft.folder || null),
+    );
     const next = { ...draft, title: draft.title.trim() };
     setDraft(next);
     setSaved(next);
@@ -636,15 +651,14 @@ function Editor({
               <select
                 id={ids.folder}
                 value={draft.folder}
-                onChange={(e) =>
-                  set("folder", NOTE_FOLDER_IDS.find((f) => f === e.target.value) ?? "personal")
-                }
+                onChange={(e) => set("folder", e.target.value)}
                 className={FIELD}
                 data-note-folder=""
               >
-                {NOTE_FOLDER_IDS.map((f) => (
-                  <option key={f} value={f}>
-                    {copy.folders[f]}
+                <option value="">{copy.folders.none}</option>
+                {folders.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
                   </option>
                 ))}
               </select>
@@ -663,15 +677,16 @@ function Editor({
       <MoveFolderDialog
         open={overlay === "move"}
         onOpenChange={(o) => !o && setOverlay(null)}
-        current={draft.folder}
+        current={draft.folder || null}
+        folders={folders}
         copy={copy}
         onMove={(folder) => {
-          const next: NoteFolderId =
-            folder === "all" ? (draft.lecture ? "lectures" : "personal") : folder;
-          set("folder", next);
+          set("folder", folder ?? "");
           toast.show({
             kind: "success",
-            message: fill(copy.toast.moved, { folder: copy.folders[next] }),
+            message: fill(copy.toast.moved, {
+              folder: folders.find((f) => f.id === folder)?.name ?? copy.folders.none,
+            }),
           });
         }}
       />
@@ -738,8 +753,11 @@ function DemoEditor({
     [state.seed, state.bodies],
   );
   const notes = useDemoNotes(seed, true);
+  const collections = useDemoCollections(true);
   const hydrated = useDemoHydrated();
-  if (!hydrated) return <EditorSkeleton label={copy.editor.pageTitle} />;
+  // Wait for the one-time folder migration so the folder field opens with the note's folder.
+  if (!hydrated || !collections.migrations?.includes(NOTES_FOLDERS_MIGRATION))
+    return <EditorSkeleton label={copy.editor.pageTitle} />;
   const note = state.id === null ? null : (notes.find((n) => n.id === state.id) ?? undefined);
   if (note === undefined) {
     return (
@@ -758,6 +776,14 @@ function DemoEditor({
     <Editor
       key={note?.id ?? "new"}
       note={note}
+      folders={collections.folders}
+      initialFolder={
+        note
+          ? (primaryNoteFolder(collections, note.id) ?? "")
+          : collections.folders.some((f) => f.id === LEGACY_NOTE_FOLDERS.personal.id)
+            ? LEGACY_NOTE_FOLDERS.personal.id
+            : ""
+      }
       courses={state.courses}
       lectures={state.lectures}
       copy={copy}

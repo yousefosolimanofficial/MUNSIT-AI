@@ -780,7 +780,7 @@ export function SummariesPage({
       ) : (
         <LibraryContent
           summaries={state.summaries}
-          stats={state.stats}
+          stats={deriveSummaryStats(state.summaries)}
           copy={copy}
           locale={locale}
           readerPath={undefined}

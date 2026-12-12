@@ -14,16 +14,19 @@ export const PANEL = "rounded-xl border border-accent-electric-sky/12 bg-surface
 export const CHIP =
   "inline-flex items-center gap-[6px] rounded-sm border px-[10px] py-[3px] text-dashboard-caption";
 
+// Light: no tint under the info / green labels keeps them at >= 4.5:1 (FC-02, A-11). Dark unchanged.
 export const DIFFICULTY_CHIP: Record<Difficulty, string> = {
-  easy: "border-accent-success-green/26 bg-accent-success-green/12 text-accent-success-green",
-  medium: "border-accent-info-blue/26 bg-accent-info-blue/12 text-accent-info-blue",
+  easy: "border-accent-success-green/26 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
+  medium:
+    "border-accent-info-blue/26 bg-accent-info-blue/12 light:bg-transparent text-accent-info-blue",
   hard: "border-accent-coral-pulse/26 bg-accent-coral-pulse/12 text-accent-coral-pulse",
   mixed: "border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky",
 };
 
 export const STATUS_CHIP: Record<SetStatus, string> = {
   ready: "border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky",
-  completed: "border-accent-success-green/26 bg-accent-success-green/12 text-accent-success-green",
+  completed:
+    "border-accent-success-green/26 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
   inProgress: "border-semantic-warning/30 bg-semantic-warning/12 text-semantic-warning",
 };
 

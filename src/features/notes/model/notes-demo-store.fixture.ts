@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import {
   collectionKey,
@@ -14,6 +14,7 @@ import {
 } from "@/shared/collections/collections-demo-store.fixture";
 
 import type { Note } from "./library";
+import { migrateNoteFolders } from "./note-folders";
 
 /*
  * DEVELOPMENT FIXTURE ONLY: session-local persistence for the My Notes demo (Batch 01).
@@ -109,6 +110,12 @@ export function useDemoNotes(seed: readonly Note[], enabled: boolean): readonly 
     () => EMPTY,
   );
   const collections = useDemoCollections(enabled);
+  // FC-02 (F-5): move the former fixed Notes folders into the shared collections model once per
+  // session (idempotent; a no-op once `notes-folders-v1` is recorded). Deleted notes are skipped.
+  useEffect(() => {
+    if (!enabled) return;
+    collectionsDemoStore.update((s) => migrateNoteFolders(s, merge(seed, read())));
+  }, [enabled, seed, collections]);
   return enabled
     ? merge(seed, stored).map((n) => ({
         ...n,

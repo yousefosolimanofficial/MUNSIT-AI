@@ -123,7 +123,10 @@ function Tabs({
           className={`inline-flex h-[40px] shrink-0 items-center gap-[8px] rounded-[12px] border px-[14px] text-dashboard-body-medium ${COLLECTION_FOCUS} ${value === t ? "border-accent-electric-sky/50 bg-accent-electric-sky/12 text-accent-electric-sky" : "border-accent-electric-sky/12 bg-text-primary/4 text-text-primary"}`}
         >
           {copy.tabs[t]}
-          <span className="rounded-sm bg-text-primary/8 px-[6px] text-dashboard-caption">
+          {/* Light: no extra chip tint under the active (accent) count — A-11, >= 4.5:1. */}
+          <span
+            className={`rounded-sm bg-text-primary/8 px-[6px] text-dashboard-caption ${value === t ? "light:bg-transparent" : ""}`}
+          >
             {counts[t]}
           </span>
         </button>

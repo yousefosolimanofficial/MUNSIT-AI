@@ -1,6 +1,8 @@
 # FC-01 — Shared Collections & Data Consistency
 
-Status: **Draft PR, not merged.** Branch `fix/fc-01-collections-consistency` from `9306e17`.
+Status: **CLOSED.** PR #134 squash-merged as `75a1a0c` (approved head `f1f2ad5`; owner acceptance
+testing completed). Branch `fix/fc-01-collections-consistency` from `9306e17`. A-11 and Q-6, found
+here, were fixed in FC-02.
 Development demo only: production routes are unchanged (honest unavailable states) and every
 change below lives in dev fixtures or demo stores.
 

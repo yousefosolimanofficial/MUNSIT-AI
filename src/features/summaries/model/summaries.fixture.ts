@@ -1,4 +1,4 @@
-import type { Summary, SummaryCreateLecture, SummaryStats } from "./library";
+import type { Summary, SummaryCreateLecture } from "./library";
 
 /*
  * DEVELOPMENT FIXTURE ONLY — the six sample cards and overview numbers drawn in Figma page 08
@@ -66,8 +66,6 @@ export const SUMMARIES_FIXTURE: readonly Summary[] = [
     favorite: false,
   },
 ];
-
-export const SUMMARY_STATS_FIXTURE: SummaryStats = { total: 12, courses: 4, saved: 5 };
 
 /** DEVELOPMENT FIXTURE ONLY — the three lecture rows of the Create Summary modal (`2391:3821`). */
 export const SUMMARY_CREATE_LECTURES_FIXTURE: readonly SummaryCreateLecture[] = [

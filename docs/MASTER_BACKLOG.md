@@ -10,27 +10,33 @@ improvement · **O** obligation / integration (blocked on an external decision o
 
 Sources: DV = [design-values.md](design-values.md) section; PR = [PROGRESS.md](PROGRESS.md);
 B06 = [phases/batch-06-presentation-coach.md](phases/batch-06-presentation-coach.md);
-FC = Functional Consistency audit (2026-12-12) and [phases/fc-01-collections-consistency.md](phases/fc-01-collections-consistency.md).
+FC = Functional Consistency audit (2026-12-12) and [phases/fc-01-collections-consistency.md](phases/fc-01-collections-consistency.md),
+[phases/fc-02-unified-folders-preferences.md](phases/fc-02-unified-folders-preferences.md).
+
+**Status (2026-12-12):** FC-01 **CLOSED** — PR #134 squash-merged as `75a1a0c` (owner acceptance
+testing completed). FC-02 **IN REVIEW** (Draft PR). Finding IDs F-1 … F-15 are the original audit
+IDs, unchanged; F-16 was added in this backlog from DV §26 (not an audit ID).
 
 ## Functional Consistency
 
-| ID   | Item                                                                   | P   | Kind | Source                 | Status                                                              |
-| ---- | ---------------------------------------------------------------------- | --- | ---- | ---------------------- | ------------------------------------------------------------------- |
-| F-1  | New notes missing from Favorites / Folders                             | P1  | D    | FC; DV §26             | **Fixed in FC-01**                                                  |
-| F-2  | Renamed / edited notes keep old titles in collections                  | P1  | D    | FC; DV §26             | **Fixed in FC-01**                                                  |
-| F-3  | Deleted notes / sets / summaries leave favourite and folder references | P1  | D    | FC                     | **Fixed in FC-01**                                                  |
-| F-4  | Summary deletion lost on reload; not reflected in collections          | P1  | D    | FC                     | **Fixed in FC-01**                                                  |
-| F-5  | Notes folders separate from My Folders                                 | P1  | D    | FC; DV §26             | FC-02 — decision approved: My Folders is the single source of truth |
-| F-6  | No favourite control in the Question Bank                              | P2  | D    | FC                     | **Fixed in FC-01**                                                  |
-| F-7  | Lectures without a details page linked to the library                  | P2  | D    | FC                     | **Fixed in FC-01** (honest "details unavailable")                   |
-| F-8  | New / duplicated question sets missing from collections                | P2  | D    | FC                     | **Fixed in FC-01**                                                  |
-| F-9  | Saved quiz difficulty / mode ignored by the quiz generator             | P2  | D    | FC                     | Open (FC-02)                                                        |
-| F-10 | Summary type `brief` (preferences) vs `short` (Summaries)              | P2  | D    | FC                     | FC-02 — decision approved: `short` canonical, read legacy `brief`   |
-| F-11 | Unused hard-coded stats / folder counts passed to Notes and Summaries  | P3  | D    | FC                     | Open                                                                |
-| F-12 | Invented course-code fallback in the collections catalog               | P3  | D    | FC                     | **Fixed in FC-01**                                                  |
-| F-13 | Demo state spread over separate session stores; no single demo reset   | P3  | S    | FC                     | Open                                                                |
-| F-14 | Native form controls used while shared primitives are outstanding      | P2  | D    | FC; PR O-1…O-7         | Open (see UI-1)                                                     |
-| F-16 | Cross-module demo data consistency to verify end to end                | P1  | O    | DV §26 (high priority) | Partly covered by FC-01 tests; rest in FC-02                        |
+| ID   | Item                                                                                                      | P   | Kind | Source                 | Status                                                                      |
+| ---- | --------------------------------------------------------------------------------------------------------- | --- | ---- | ---------------------- | --------------------------------------------------------------------------- |
+| F-1  | New notes missing from Favorites / Folders                                                                | P1  | D    | FC; DV §26             | **Fixed in FC-01**                                                          |
+| F-2  | Renamed / edited notes keep old titles in collections                                                     | P1  | D    | FC; DV §26             | **Fixed in FC-01**                                                          |
+| F-3  | Deleted notes / sets / summaries leave favourite and folder references                                    | P1  | D    | FC                     | **Fixed in FC-01**                                                          |
+| F-4  | Summary deletion lost on reload; not reflected in collections                                             | P1  | D    | FC                     | **Fixed in FC-01**                                                          |
+| F-5  | Notes folders separate from My Folders                                                                    | P1  | D    | FC; DV §26             | **Fixed in FC-02** (My Folders single source; migration `notes-folders-v1`) |
+| F-6  | No favourite control in the Question Bank                                                                 | P2  | D    | FC                     | **Fixed in FC-01**                                                          |
+| F-7  | Lectures without a details page linked to the library                                                     | P2  | D    | FC                     | **Fixed in FC-01** (honest "details unavailable")                           |
+| F-8  | New / duplicated question sets missing from collections                                                   | P2  | D    | FC                     | **Fixed in FC-01**                                                          |
+| F-9  | Saved quiz difficulty / mode ignored by the quiz generator                                                | P2  | D    | FC                     | **Fixed in FC-02**                                                          |
+| F-10 | Summary type `brief` (preferences) vs `short` (Summaries)                                                 | P2  | D    | FC                     | **Fixed in FC-02** (`short` canonical; legacy `brief` read as `short`)      |
+| F-11 | Unused hard-coded stats / folder counts passed to Notes and Summaries                                     | P3  | D    | FC                     | **Fixed in FC-02** (removed; all values derived)                            |
+| F-12 | Invented course-code fallback in the collections catalog                                                  | P3  | D    | FC                     | **Fixed in FC-01**                                                          |
+| F-13 | Demo state spread over separate session stores; no single demo reset                                      | P3  | S    | FC                     | Open (Summaries now has its own store since FC-01)                          |
+| F-14 | Native form controls used while shared primitives are outstanding                                         | P2  | D    | FC; PR O-1…O-7         | Open (see UI-1)                                                             |
+| F-15 | Observation (no defect): production pages use unavailable sources; the catalog is built only on dev pages | —   | —    | FC                     | Verified again in FC-01 and FC-02 (build has no `dev/fixtures` routes)      |
+| F-16 | Cross-module demo data consistency to verify end to end                                                   | P1  | O    | DV §26 (high priority) | **Covered in FC-02** (`fc-02-unified-folders.spec.ts` + FC-01 spec)         |
 
 ## UI and Design System
 
@@ -72,13 +78,13 @@ FC = Functional Consistency audit (2026-12-12) and [phases/fc-01-collections-con
 
 ## Accessibility
 
-| ID   | Item                                                                                                                                              | P   | Kind | Source                                                |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- | ----------------------------------------------------- |
-| A-1  | G-1 browser Back on guarded pages (risk accepted; Notes / Recording findings §6 required before production)                                       | P1  | D    | PR Risks G-1                                          |
-| A-2  | W-1 WebKit guard prompt reloads instead of going back                                                                                             | P1  | D    | PR Risks W-1                                          |
-| A-3  | R-2 404 page blank without JavaScript (resolve or re-accept before launch)                                                                        | P1  | D    | PR Risks R-2                                          |
-| A-4  | Automated a11y on dialogs in open state                                                                                                           | P2  | O    | DV §23 Quality                                        |
-| A-11 | **New (found while reproducing FC-01):** Light theme, English — Favorites collection type badges and the active tab count are 3.8–4.2:1 (< 4.5:1) | P1  | D    | FC-01 (`fc-01-collections.spec.ts`, expected failure) |
+| ID   | Item                                                                                                                                                                                                                                                                                                      | P   | Kind | Source                                                |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- | ----------------------------------------------------- |
+| A-1  | G-1 browser Back on guarded pages (risk accepted; Notes / Recording findings §6 required before production)                                                                                                                                                                                               | P1  | D    | PR Risks G-1                                          |
+| A-2  | W-1 WebKit guard prompt reloads instead of going back                                                                                                                                                                                                                                                     | P1  | D    | PR Risks W-1                                          |
+| A-3  | R-2 404 page blank without JavaScript (resolve or re-accept before launch)                                                                                                                                                                                                                                | P1  | D    | PR Risks R-2                                          |
+| A-4  | Automated a11y on dialogs in open state                                                                                                                                                                                                                                                                   | P2  | O    | DV §23 Quality                                        |
+| A-11 | **New (found while reproducing FC-01):** Light theme, English — Favorites collection type badges and the active tab count are 3.8–4.2:1 (< 4.5:1). Same cause on the Question Bank difficulty / status chips and the Notes lecture chip. **Fixed in FC-02** (Light-only `light:` variant; Dark unchanged) | P1  | D    | FC-01 (`fc-01-collections.spec.ts`, expected failure) |
 
 ## Performance
 
@@ -119,12 +125,12 @@ FC = Functional Consistency audit (2026-12-12) and [phases/fc-01-collections-con
 
 ## Testing and Quality
 
-| ID  | Item                                                                                                                                                                          | P   | Kind | Source                                   |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- | ---------------------------------------- |
-| Q-1 | R-3 real Firefox, Safari (macOS / iOS) and Edge pass before launch                                                                                                            | P1  | O    | PR Risks R-3                             |
-| Q-2 | Firefox / WebKit pass for the study keyboard shortcuts                                                                                                                        | P2  | O    | DV §23 Quality                           |
-| Q-3 | Presentation Coach: real hardware cameras (incl. USB unplug), Firefox / WebKit, real screen readers                                                                           | P1  | O    | B06                                      |
-| Q-4 | Presentation Coach: Figma `AFTER_DELAY` auto-transition play-test                                                                                                             | P3  | O    | B06                                      |
-| Q-5 | Flaky verify-context test D-P10-11 (separate PR)                                                                                                                              | P2  | D    | memory follow-up after #122              |
-| Q-6 | **New:** `presentation-coach.test.tsx` "no production file imports the sample fixture" fails on Windows (path filter uses `/dev/`; Windows paths use `\`). Passes on Linux CI | P2  | D    | FC-01 (reproduced on baseline `9306e17`) |
-| Q-7 | Landing public-launch blockers: English copy P07-D1, legal pages P07-D2, pricing P07-D4, Hero video asset                                                                     | P0  | O    | PR Phase 07                              |
+| ID  | Item                                                                                                                                                                                                                             | P   | Kind | Source                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---- | ---------------------------------------- |
+| Q-1 | R-3 real Firefox, Safari (macOS / iOS) and Edge pass before launch                                                                                                                                                               | P1  | O    | PR Risks R-3                             |
+| Q-2 | Firefox / WebKit pass for the study keyboard shortcuts                                                                                                                                                                           | P2  | O    | DV §23 Quality                           |
+| Q-3 | Presentation Coach: real hardware cameras (incl. USB unplug), Firefox / WebKit, real screen readers                                                                                                                              | P1  | O    | B06                                      |
+| Q-4 | Presentation Coach: Figma `AFTER_DELAY` auto-transition play-test                                                                                                                                                                | P3  | O    | B06                                      |
+| Q-5 | Flaky verify-context test D-P10-11 (separate PR)                                                                                                                                                                                 | P2  | D    | memory follow-up after #122              |
+| Q-6 | **New:** `presentation-coach.test.tsx` "no production file imports the sample fixture" fails on Windows (path filter uses `/dev/`; Windows paths use `\`). Passes on Linux CI. **Fixed in FC-02** (`path.relative` + `path.sep`) | P2  | D    | FC-01 (reproduced on baseline `9306e17`) |
+| Q-7 | Landing public-launch blockers: English copy P07-D1, legal pages P07-D2, pricing P07-D4, Hero video asset                                                                                                                        | P0  | O    | PR Phase 07                              |

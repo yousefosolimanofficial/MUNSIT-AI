@@ -32,7 +32,6 @@ export type SummaryLibraryState =
   | {
       readonly kind: "ready";
       readonly summaries: readonly Summary[];
-      readonly stats: SummaryStats;
     };
 
 export interface SummaryLibrarySource {

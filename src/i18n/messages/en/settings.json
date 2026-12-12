@@ -68,7 +68,7 @@
     "difficulty": "Preferred question difficulty",
     "difficulties": { "easy": "Easy", "medium": "Medium", "hard": "Hard", "mixed": "Mixed" },
     "summaryType": "Default summary type",
-    "summaryTypes": { "brief": "Brief", "detailed": "Detailed", "keyPoints": "Key points" },
+    "summaryTypes": { "short": "Short", "detailed": "Detailed", "keyPoints": "Key points" },
     "appearance": "Appearance",
     "theme": "Theme",
     "themes": { "dark": "Dark", "light": "Light", "system": "System" },

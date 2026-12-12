@@ -1,7 +1,7 @@
-import type { Note, NoteFolder, NoteLinkLecture, NotesStats } from "./library";
+import type { Note, NoteLinkLecture } from "./library";
 
 /*
- * DEVELOPMENT FIXTURE ONLY — the six sample cards, folder counts, tags and overview numbers drawn
+ * DEVELOPMENT FIXTURE ONLY — the six sample cards drawn
  * in Figma page 10 (My Notes Library Desktop `2426:162`). Not user data; dev fixture and tests only.
  */
 export const NOTES_FIXTURE: readonly Note[] = [
@@ -65,21 +65,6 @@ export const NOTES_FIXTURE: readonly Note[] = [
     updated: "2026-10-20",
     favorite: false,
   },
-];
-
-export const NOTES_STATS_FIXTURE: NotesStats = { total: 24, linked: 18, favorites: 6 };
-export const NOTE_FOLDER_COUNTS_FIXTURE: Record<NoteFolder, number> = {
-  all: 24,
-  lectures: 18,
-  personal: 6,
-  exams: 4,
-};
-export const NOTE_TAGS_FIXTURE: readonly string[] = [
-  "Important",
-  "Revision",
-  "Exam",
-  "Definitions",
-  "Concepts",
 ];
 
 /**

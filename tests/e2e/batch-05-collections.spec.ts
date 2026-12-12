@@ -88,14 +88,15 @@ test.describe("Batch 05 fixtures", () => {
   }) => {
     await page.goto("/dev/fixtures/folders");
     await ready(page);
-    await expect(page.locator("[data-folder-card]")).toHaveCount(4);
+    // 4 seed folders + the 3 former Notes folders (FC-02 migration `notes-folders-v1`).
+    await expect(page.locator("[data-folder-card]")).toHaveCount(7);
     await page.locator("[data-folder-create]").click();
     await page.locator("[data-folder-name-input]").fill("مراجعة سريعة");
     await page.locator("[data-folder-dialog-submit]").click();
-    await expect(page.locator("[data-folder-card]")).toHaveCount(5);
+    await expect(page.locator("[data-folder-card]")).toHaveCount(8);
     await page.reload();
     await ready(page);
-    await expect(page.locator("[data-folder-card]")).toHaveCount(5);
+    await expect(page.locator("[data-folder-card]")).toHaveCount(8);
 
     await page.locator('[data-folder-more="final-review"]').click();
     await page.getByRole("menuitem", { name: arFolders.menu.delete }).click();

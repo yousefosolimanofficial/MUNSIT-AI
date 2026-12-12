@@ -27,6 +27,7 @@
   "folders": {
     "label": "Folders",
     "all": "All notes",
+    "none": "No folder",
     "lectures": "Lecture notes",
     "personal": "Personal notes",
     "exams": "Exam review",
