@@ -34,3 +34,4 @@ export {
   NOTE_EDITOR_BODIES_FIXTURE,
   NOTE_LINK_LECTURES_FIXTURE,
 } from "./model/notes.fixture";
+export { useDemoNotes } from "./model/notes-demo-store.fixture";

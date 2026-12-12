@@ -4,7 +4,13 @@ import type { AppMessages } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import { Icon } from "@/shared/ui/Icon";
 
-import { fillTemplate, formatClock, type CollectionItem, type CollectionType } from "./collections";
+import {
+  courseLabel,
+  fillTemplate,
+  formatClock,
+  type CollectionItem,
+  type CollectionType,
+} from "./collections";
 
 /*
  * Shared content card for Favorites (Figma `2437:467`) and My Folders (`2449:648`): type badge,
@@ -96,11 +102,14 @@ function MetaChips({ item, copy }: { item: CollectionItem; copy: CollectionsCopy
 export function OpenOriginal({
   item,
   label,
+  unavailableLabel,
   unavailableDescription,
   className = "",
 }: {
   item: CollectionItem;
   label: string;
+  /** Visible label when the original has no page to open (FC-01, F-7). */
+  unavailableLabel: string;
   unavailableDescription: string;
   className?: string;
 }) {
@@ -113,9 +122,11 @@ export function OpenOriginal({
     <button
       type="button"
       {...{ "aria-disabled": true, "aria-description": unavailableDescription }}
+      title={unavailableDescription}
       className={`${base} cursor-not-allowed opacity-60`}
+      data-collection-open-unavailable={item.key}
     >
-      {label}
+      {unavailableLabel}
     </button>
   );
 }
@@ -141,7 +152,7 @@ export function CollectionCard({
   const border = selected ? "border-accent-electric-sky/60" : "border-accent-electric-sky/12";
   const course = item.course ? (
     <p dir="ltr" className="text-start font-mono text-dashboard-meta text-accent-electric-sky">
-      {item.course.code} — {item.course.name}
+      {courseLabel(item.course)}
     </p>
   ) : (
     <p className="text-dashboard-meta text-text-secondary">{copy.meta.noCourse}</p>
@@ -157,7 +168,8 @@ export function CollectionCard({
     <OpenOriginal
       item={item}
       label={openLabel}
-      unavailableDescription={copy.unavailableAction}
+      unavailableLabel={copy.openUnavailable}
+      unavailableDescription={copy.openUnavailableHint}
       className={layout === "grid" ? "w-full" : "w-full rail:w-[160px]"}
     />
   );

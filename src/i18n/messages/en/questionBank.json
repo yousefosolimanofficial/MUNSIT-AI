@@ -59,6 +59,7 @@
     "start": "Start quiz",
     "retake": "Retake quiz",
     "continue": "Continue quiz",
+    "favorite": "Favorite",
     "lecture": "Lecture {number}"
   },
   "menu": {
@@ -91,6 +92,8 @@
     "confirm": "Delete"
   },
   "toast": {
+    "favorited": "Added to favorites",
+    "unfavorited": "Removed from favorites",
     "deleted": "Quiz deleted",
     "duplicated": "Quiz duplicated",
     "reset": "Preview data reset"

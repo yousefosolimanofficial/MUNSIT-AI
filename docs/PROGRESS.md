@@ -17,6 +17,14 @@ Single resume point. A new session starts by reading this file, the latest phase
   **Not production-ready.** Report:
   [phases/batch-06-presentation-coach.md](phases/batch-06-presentation-coach.md). Product Polish
   and Functional Consistency have not started.
+- **Functional Consistency — FC-01 Shared Collections & Data Consistency: IN REVIEW — DRAFT PR,
+  NOT MERGED** (branch `fix/fc-01-collections-consistency`, from `9306e17`). Fixes F-1, F-2, F-3,
+  F-4, F-6, F-7, F-8 and F-12 in the development demo (live collections catalog, deletion cleanup,
+  Summaries session store, Question Bank favourites, honest lecture links). Reproduced on the
+  baseline first (10 of 14 new e2e tests failed). Report:
+  [phases/fc-01-collections-consistency.md](phases/fc-01-collections-consistency.md). Consolidated
+  backlog (proposed): [MASTER_BACKLOG.md](MASTER_BACKLOG.md). Approved for later batches: F-5
+  (My Folders as the single folder source) and F-10 (`short` canonical summary type).
 - **Next: Frontend Completion mode** (owner direction 2026-12-10): page inventory prepared for owner
   review; no new pages before it is reviewed. Visual refinements, animations, micro-interactions
   and performance go to a later Product Polish phase.

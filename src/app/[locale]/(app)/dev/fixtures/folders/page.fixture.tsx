@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { getLocale, getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { FoldersLibrary, type FoldersState } from "@/features/folders";
 import { ROUTES } from "@/i18n/routes";
 
-import { buildCollectionsCatalog } from "../_collections/catalog";
+import { LiveFoldersLibrary } from "../_collections/LiveCatalog";
 import { FixtureBanner } from "../Batch02Banner";
 
 /*
@@ -33,13 +32,11 @@ export default async function FoldersFixturePage({
     getMessages(),
   ]);
   const name = STATES.find((s) => s === param) ?? "demo";
-  const state: FoldersState =
-    name === "demo" ? { kind: "demo", catalog: buildCollectionsCatalog() } : { kind: name };
   return (
     <div className="flex flex-col gap-[16px]">
       <FixtureBanner locale={locale} />
-      <FoldersLibrary
-        state={state}
+      <LiveFoldersLibrary
+        stateName={name}
         copy={messages.folders}
         shared={messages.collections}
         locale={locale}

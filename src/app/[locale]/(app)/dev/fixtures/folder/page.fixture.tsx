@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { getLocale, getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { FolderDetails } from "@/features/folders";
 import { ROUTES } from "@/i18n/routes";
 
-import { buildCollectionsCatalog } from "../_collections/catalog";
+import { LiveFolderDetails } from "../_collections/LiveCatalog";
 import { FixtureBanner } from "../Batch02Banner";
 
 /*
@@ -30,10 +29,9 @@ export default async function FolderFixturePage({
   return (
     <div className="flex flex-col gap-[16px]">
       <FixtureBanner locale={locale} />
-      <FolderDetails
+      <LiveFolderDetails
         key={folderId}
         folderId={folderId}
-        catalog={buildCollectionsCatalog()}
         copy={messages.folders}
         shared={messages.collections}
         locale={locale}
