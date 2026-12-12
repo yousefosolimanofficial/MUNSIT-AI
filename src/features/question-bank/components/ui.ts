@@ -1,4 +1,5 @@
 import type { AppMessages } from "@/i18n/messages";
+import type { BadgeTone } from "@/shared/ui/Badge";
 
 import type { Difficulty, QuestionKind, SetStatus } from "../model/library";
 
@@ -14,20 +15,18 @@ export const PANEL = "rounded-xl border border-accent-electric-sky/12 bg-surface
 export const CHIP =
   "inline-flex items-center gap-[6px] rounded-sm border px-[10px] py-[3px] text-dashboard-caption";
 
-// Light: no tint under the info / green labels keeps them at >= 4.5:1 (FC-02, A-11). Dark unchanged.
-export const DIFFICULTY_CHIP: Record<Difficulty, string> = {
-  easy: "border-accent-success-green/26 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
-  medium:
-    "border-accent-info-blue/26 bg-accent-info-blue/12 light:bg-transparent text-accent-info-blue",
-  hard: "border-accent-coral-pulse/26 bg-accent-coral-pulse/12 text-accent-coral-pulse",
-  mixed: "border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky",
+/** Generic Badge tones (PP-01, O-7); the Badge owns the Light-theme contrast rule (A-11). */
+export const DIFFICULTY_TONE: Record<Difficulty, BadgeTone> = {
+  easy: "success",
+  medium: "info",
+  hard: "danger",
+  mixed: "sky",
 };
 
-export const STATUS_CHIP: Record<SetStatus, string> = {
-  ready: "border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky",
-  completed:
-    "border-accent-success-green/26 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
-  inProgress: "border-semantic-warning/30 bg-semantic-warning/12 text-semantic-warning",
+export const STATUS_TONE: Record<SetStatus, BadgeTone> = {
+  ready: "sky",
+  completed: "success",
+  inProgress: "warning",
 };
 
 export function fill(template: string, vars: Record<string, string | number>): string {

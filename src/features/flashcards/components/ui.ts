@@ -15,10 +15,13 @@ export const CHIP =
   "inline-flex items-center gap-[6px] rounded-full border px-[10px] py-[3px] text-dashboard-caption";
 
 export const STATUS_CHIP: Record<DeckStatus, string> = {
-  inReview: "border-accent-info-blue/30 bg-accent-info-blue/12 text-accent-info-blue",
-  needsReview: "border-semantic-warning/30 bg-semantic-warning/12 text-semantic-warning",
+  inReview:
+    "border-accent-info-blue/30 bg-accent-info-blue/12 light:bg-transparent text-accent-info-blue",
+  needsReview:
+    "border-semantic-warning/30 bg-semantic-warning/12 light:bg-transparent text-semantic-warning",
   new: "border-accent-electric-sky/26 bg-accent-electric-sky/10 text-accent-electric-sky",
-  mastered: "border-accent-success-green/30 bg-accent-success-green/12 text-accent-success-green",
+  mastered:
+    "border-accent-success-green/30 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
 };
 
 export const STATUS_BAR: Record<DeckStatus, string> = {
@@ -30,17 +33,17 @@ export const STATUS_BAR: Record<DeckStatus, string> = {
 
 export const RATING_STYLE: Record<Rating, { button: string; dot: string; text: string }> = {
   forgot: {
-    button: "border-accent-coral-pulse/50 bg-accent-coral-pulse/10",
+    button: "border-accent-coral-pulse/50 bg-accent-coral-pulse/10 light:bg-transparent",
     dot: "bg-accent-coral-pulse",
     text: "text-accent-coral-pulse",
   },
   hard: {
-    button: "border-semantic-warning/50 bg-semantic-warning/10",
+    button: "border-semantic-warning/50 bg-semantic-warning/10 light:bg-transparent",
     dot: "bg-semantic-warning",
     text: "text-semantic-warning",
   },
   know: {
-    button: "border-accent-success-green/50 bg-accent-success-green/10",
+    button: "border-accent-success-green/50 bg-accent-success-green/10 light:bg-transparent",
     dot: "bg-accent-success-green",
     text: "text-accent-success-green",
   },

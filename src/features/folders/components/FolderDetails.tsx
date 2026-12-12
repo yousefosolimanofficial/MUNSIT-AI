@@ -36,6 +36,7 @@ import { ErrorCard } from "@/shared/patterns/ErrorCard";
 import { FilterDropdown } from "@/shared/patterns/FilterDropdown";
 import { useToast } from "@/shared/patterns/Toast";
 import { Button } from "@/shared/ui/Button";
+import { CheckboxMark } from "@/shared/ui/Checkbox";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
 import { Menu, MenuItem, MenuSeparator } from "@/shared/ui/Menu";
@@ -162,11 +163,11 @@ function AddContentDialog({
               return (
                 <li key={i.key}>
                   <label
-                    className={`flex items-center gap-[12px] rounded-[12px] border px-[12px] py-[10px] has-focus-visible:outline-2 has-focus-visible:outline-accent-electric-sky ${added ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${on ? "border-accent-electric-sky/60 bg-accent-electric-sky/8" : "border-accent-electric-sky/12"}`}
+                    className={`relative flex items-center gap-[12px] rounded-[12px] border px-[12px] py-[10px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-electric-sky ${added ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${on ? "border-accent-electric-sky/60 bg-accent-electric-sky/8" : "border-accent-electric-sky/12"}`}
                   >
                     <input
                       type="checkbox"
-                      className="size-[18px] accent-[var(--color-accent-electric-sky)]"
+                      className="peer absolute inset-0 m-0 size-full cursor-[inherit] appearance-none rounded-[12px] opacity-0"
                       checked={added || on}
                       disabled={added}
                       onChange={() =>
@@ -174,6 +175,7 @@ function AddContentDialog({
                       }
                       data-folder-add-item={i.key}
                     />
+                    <CheckboxMark focusRing={false} />
                     <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
                       <bdi
                         dir="ltr"

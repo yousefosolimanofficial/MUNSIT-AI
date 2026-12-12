@@ -21,9 +21,10 @@ const METRIC_ICON: Record<MetricId, CvIconName> = {
 };
 
 const LEVEL_CLASS = {
-  good: "border-accent-success-green/30 bg-accent-success-green/12 text-accent-success-green",
+  good: "border-accent-success-green/30 bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
   acceptable: "border-accent-electric-sky/30 bg-accent-electric-sky/12 text-accent-electric-sky",
-  needsAttention: "border-semantic-warning/35 bg-semantic-warning/12 text-semantic-warning",
+  needsAttention:
+    "border-semantic-warning/35 bg-semantic-warning/12 light:bg-transparent text-semantic-warning",
 } as const;
 
 const NEUTRAL_CLASS = "border-text-primary/14 bg-text-primary/6 text-text-secondary";

@@ -16,6 +16,7 @@ import { FilterDropdown } from "@/shared/patterns/FilterDropdown";
 import { Skeleton, SkeletonRegion, SkeletonText } from "@/shared/patterns/Skeleton";
 import { useToast } from "@/shared/patterns/Toast";
 import { ViewSwitcher, type LibraryView } from "@/shared/patterns/ViewSwitcher";
+import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Dialog } from "@/shared/ui/Dialog";
@@ -46,13 +47,12 @@ import {
   type SetQuery,
 } from "../model/library";
 import {
-  CHIP,
-  DIFFICULTY_CHIP,
+  DIFFICULTY_TONE,
   fill,
   FOCUS,
   formatDate,
   kindsLabel,
-  STATUS_CHIP,
+  STATUS_TONE,
   unavailable,
   UNAVAILABLE_PRIMARY,
   type QuestionBankCopy,
@@ -315,15 +315,9 @@ function SetCard({
   const status = statusOf(attempt);
   const chips = (
     <div className="flex flex-wrap gap-[6px]">
-      <span className={`${CHIP} ${DIFFICULTY_CHIP[set.difficulty]}`}>
-        {copy.difficulty[set.difficulty]}
-      </span>
-      <span className={`${CHIP} border-text-primary/12 bg-text-primary/4 text-text-secondary`}>
-        {kindsLabel(setKinds(set), copy)}
-      </span>
-      <span className={`${CHIP} border-text-primary/12 bg-text-primary/4 text-text-secondary`}>
-        {fill(copy.card.questions, { count: set.questions.length })}
-      </span>
+      <Badge tone={DIFFICULTY_TONE[set.difficulty]}>{copy.difficulty[set.difficulty]}</Badge>
+      <Badge>{kindsLabel(setKinds(set), copy)}</Badge>
+      <Badge>{fill(copy.card.questions, { count: set.questions.length })}</Badge>
     </div>
   );
   return (
@@ -378,7 +372,7 @@ function SetCard({
         <span className="text-dashboard-caption text-text-muted-readable">
           {formatDate(set.createdAt, locale)}
         </span>
-        <span className={`${CHIP} ${STATUS_CHIP[status]}`}>{copy.status[status]}</span>
+        <Badge tone={STATUS_TONE[status]}>{copy.status[status]}</Badge>
       </div>
       <div className={`flex gap-[8px] ${list ? "rail:w-[220px]" : ""}`}>
         <PrimaryAction

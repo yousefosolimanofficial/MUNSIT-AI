@@ -134,12 +134,12 @@ const TONE: Record<CourseCardTone, { tile: string; chip: string; bar: ProgressBa
   },
   info: {
     tile: "bg-accent-info-blue/14 text-accent-info-blue",
-    chip: "bg-accent-info-blue/12 text-accent-info-blue",
+    chip: "bg-accent-info-blue/12 light:bg-transparent text-accent-info-blue",
     bar: "info",
   },
   success: {
     tile: "bg-accent-success-green/14 text-accent-success-green",
-    chip: "bg-accent-success-green/12 text-accent-success-green",
+    chip: "bg-accent-success-green/12 light:bg-transparent text-accent-success-green",
     bar: "success",
   },
   cobalt: {

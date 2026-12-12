@@ -299,7 +299,7 @@ export function StudySession({ deck, queue, copy, onRate, onExit, onRestart }: S
           >
             <div className="flex items-center justify-between">
               <span
-                className={`${CHIP} border-accent-success-green/30 bg-accent-success-green/10 text-accent-success-green`}
+                className={`${CHIP} border-accent-success-green/30 bg-accent-success-green/10 light:bg-transparent text-accent-success-green`}
               >
                 {s.answer}
               </span>

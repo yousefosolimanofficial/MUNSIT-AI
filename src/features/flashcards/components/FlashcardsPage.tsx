@@ -89,7 +89,7 @@ function DeckCard({
       <div className="flex items-center justify-between gap-[8px]">
         <div className="flex flex-wrap gap-[6px]">
           <span
-            className={`${CHIP} border-accent-info-blue/30 bg-accent-info-blue/10 text-accent-info-blue`}
+            className={`${CHIP} border-accent-info-blue/30 bg-accent-info-blue/10 light:bg-transparent text-accent-info-blue`}
           >
             {deck.subject}
           </span>
@@ -235,7 +235,7 @@ function LibraryContent({
       type="button"
       aria-pressed={query.subject === value}
       onClick={() => setQuery({ ...query, subject: value })}
-      className={`${CHIP} h-[36px] px-[14px] ${query.subject === value ? "border-accent-electric-sky/50 bg-accent-electric-sky/14 text-accent-electric-sky" : "border-text-primary/12 bg-text-primary/4 text-text-secondary"} ${FOCUS}`}
+      className={`${CHIP} h-[36px] px-[14px] ${query.subject === value ? "border-accent-electric-sky/50 bg-accent-electric-sky/14 light:bg-transparent text-accent-electric-sky" : "border-text-primary/12 bg-text-primary/4 text-text-secondary"} ${FOCUS}`}
       data-fc-subject={value}
     >
       {label}

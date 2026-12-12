@@ -8,7 +8,9 @@ import { useNavigationGuard } from "@/shared/hooks/useNavigationGuard";
 import { Button } from "@/shared/ui/Button";
 import { Dialog } from "@/shared/ui/Dialog";
 import { Icon } from "@/shared/ui/Icon";
+import { Input } from "@/shared/ui/Input";
 import { Menu, MenuItemRadio, MenuRadioGroup } from "@/shared/ui/Menu";
+import { Select } from "@/shared/ui/Select";
 
 import { useLocalRecorder, type LocalRecorder } from "../hooks/useLocalRecorder";
 import {
@@ -207,10 +209,6 @@ function Header({
   onLectureName: (name: string) => void;
   locked: boolean;
 }) {
-  const courseIdAttr = useId();
-  const nameId = useId();
-  const field =
-    "h-[44px] w-full rounded-[12px] border border-accent-electric-sky/20 bg-surface-ink px-[14px] text-dashboard-body text-text-primary disabled:opacity-60";
   return (
     <header className="flex flex-col gap-[16px]">
       <nav
@@ -238,40 +236,30 @@ function Header({
           <p className="text-dashboard-body text-text-secondary">{copy.subtitle}</p>
         </div>
         <div className="grid grid-cols-1 gap-[12px] rail:grid-cols-2 xl:w-[400px] xl:shrink-0">
-          <div className="flex min-w-0 flex-col gap-[6px]">
-            <label htmlFor={nameId} className="text-dashboard-caption text-text-secondary">
-              {copy.lectureLabel}
-            </label>
-            <input
-              id={nameId}
-              dir="auto"
-              value={lectureName}
-              onChange={(e) => onLectureName(e.target.value)}
-              disabled={locked}
-              className={`${field} ${FOCUS}`}
-              data-recording-lecture=""
-            />
-          </div>
-          <div className="flex min-w-0 flex-col gap-[6px]">
-            <label htmlFor={courseIdAttr} className="text-dashboard-caption text-text-secondary">
-              {copy.courseLabel}
-            </label>
-            <select
-              id={courseIdAttr}
-              dir="ltr"
-              value={courseId}
-              onChange={(e) => onCourse(e.target.value)}
-              disabled={locked}
-              className={`${field} ${FOCUS}`}
-              data-recording-course=""
-            >
-              {context.courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Input
+            label={copy.lectureLabel}
+            dir="auto"
+            value={lectureName}
+            onChange={(e) => onLectureName(e.target.value)}
+            disabled={locked}
+            className="min-w-0"
+            data-recording-lecture=""
+          />
+          <Select
+            label={copy.courseLabel}
+            dir="ltr"
+            value={courseId}
+            onChange={(e) => onCourse(e.target.value)}
+            disabled={locked}
+            className="min-w-0"
+            data-recording-course=""
+          >
+            {context.courses.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </Select>
         </div>
       </div>
     </header>

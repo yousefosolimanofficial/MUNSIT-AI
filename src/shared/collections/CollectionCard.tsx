@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { AppMessages } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
+import { Badge, type BadgeTone } from "@/shared/ui/Badge";
 import { Icon } from "@/shared/ui/Icon";
 
 import {
@@ -30,14 +31,12 @@ export const TYPE_ICON: Record<CollectionType, "book" | "fileText" | "help" | "n
   note: "note",
 };
 
-// Light: lighter tints keep the accent label at >= 4.5:1 (FC-02, A-11). Dark is unchanged.
-const TYPE_CHIP: Record<CollectionType, string> = {
-  lecture: "border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky",
-  summary:
-    "border-accent-info-blue/26 bg-accent-info-blue/12 light:bg-accent-info-blue/5 text-accent-info-blue",
-  questions:
-    "border-accent-success-green/26 bg-accent-success-green/12 light:bg-accent-success-green/5 text-accent-success-green",
-  note: "border-text-secondary/26 bg-text-primary/6 text-text-secondary",
+/** Generic Badge tone per type (PP-01, O-7). */
+const TYPE_TONE: Record<CollectionType, BadgeTone> = {
+  lecture: "sky",
+  summary: "info",
+  questions: "success",
+  note: "neutral",
 };
 
 const CHIP =
@@ -45,12 +44,9 @@ const CHIP =
 
 export function TypeBadge({ type, copy }: { type: CollectionType; copy: CollectionsCopy }) {
   return (
-    <span
-      className={`inline-flex shrink-0 items-center gap-[6px] rounded-sm border px-[10px] py-[3px] text-dashboard-caption ${TYPE_CHIP[type]}`}
-    >
-      <Icon name={TYPE_ICON[type]} size={14} />
+    <Badge tone={TYPE_TONE[type]} icon={TYPE_ICON[type]}>
       {copy.types[type]}
-    </span>
+    </Badge>
   );
 }
 

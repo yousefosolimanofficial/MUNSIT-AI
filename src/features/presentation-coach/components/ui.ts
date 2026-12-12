@@ -11,9 +11,6 @@ export const FOCUS =
 export const PANEL =
   "rounded-[20px] border border-accent-electric-sky/12 bg-surface-obsidian/88 p-[20px] rail:p-[24px]";
 
-export const FIELD =
-  "h-[44px] w-full rounded-md border border-neutral-iron bg-surface-ink px-md text-dashboard-body text-text-primary disabled:cursor-not-allowed disabled:opacity-50";
-
 /**
  * Camera stage. The stage stays dark in Light and Dark themes (ADR-007, Figma page 15): a camera
  * image is judged against a dark surface. Text on it uses fixed light values, not theme tokens.

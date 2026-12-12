@@ -174,7 +174,7 @@ function Block({ block, copy }: { block: ReaderBlock; copy: SummaryReaderCopy })
     case "highlight":
       return (
         <div className="flex flex-col gap-[8px] rounded-[14px] border border-accent-electric-sky/22 bg-accent-electric-sky/8 p-[16px]">
-          <span className="self-start rounded-[6px] bg-accent-electric-sky/14 px-[8px] py-[3px] text-dashboard-caption text-accent-electric-sky">
+          <span className="self-start rounded-[6px] bg-accent-electric-sky/14 light:bg-transparent px-[8px] py-[3px] text-dashboard-caption text-accent-electric-sky">
             {block.label}
           </span>
           <p className="text-dashboard-stat-small text-text-primary">{block.term}</p>

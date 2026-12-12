@@ -22,7 +22,7 @@ export const CHIP =
   "inline-flex h-[28px] items-center rounded-full border border-accent-electric-sky/25 bg-accent-electric-sky/10 px-[12px] text-dashboard-caption text-accent-electric-sky";
 
 export const DEMO_CHIP =
-  "inline-flex h-[24px] items-center rounded-full border border-semantic-warning/35 bg-semantic-warning/10 px-[10px] text-dashboard-meta text-semantic-warning";
+  "inline-flex h-[24px] items-center rounded-full border border-semantic-warning/35 bg-semantic-warning/10 light:bg-transparent px-[10px] text-dashboard-meta text-semantic-warning";
 
 export function fill(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => String(vars[k] ?? m));

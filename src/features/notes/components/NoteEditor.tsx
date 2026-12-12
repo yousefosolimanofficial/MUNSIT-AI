@@ -387,7 +387,7 @@ function Editor({
           <p
             role="status"
             data-note-status={dirty ? "unsaved" : isNew ? "new" : "saved"}
-            className={`inline-flex items-center gap-[8px] rounded-[10px] border px-[12px] py-[6px] text-dashboard-caption ${dirty ? "border-accent-info-blue/35 bg-accent-info-blue/10 text-accent-info-blue" : "border-accent-success-green/35 bg-accent-success-green/10 text-accent-success-green"}`}
+            className={`inline-flex items-center gap-[8px] rounded-[10px] border px-[12px] py-[6px] text-dashboard-caption ${dirty ? "border-accent-info-blue/35 bg-accent-info-blue/10 light:bg-transparent text-accent-info-blue" : "border-accent-success-green/35 bg-accent-success-green/10 light:bg-transparent text-accent-success-green"}`}
           >
             <span aria-hidden className="size-[8px] rounded-full bg-current" />
             {status}

@@ -3,6 +3,8 @@
 import { useId } from "react";
 
 import { Button } from "@/shared/ui/Button";
+import { Input } from "@/shared/ui/Input";
+import { Select } from "@/shared/ui/Select";
 
 import type { CameraSession } from "../hooks/useCameraSession";
 import { TARGET_DURATIONS_MIN, TITLE_MAX, fill, type CalibrationState } from "../model/coach";
@@ -10,7 +12,7 @@ import { TARGET_DURATIONS_MIN, TITLE_MAX, fill, type CalibrationState } from "..
 import { CameraPreview } from "./CameraPreview";
 import { CvIcon } from "./CvIcon";
 import { PrivacyNote } from "./Metrics";
-import { CONTROL, CONTROL_KIND, FIELD, FOCUS, PANEL, type CoachCopy } from "./ui";
+import { CONTROL, CONTROL_KIND, FOCUS, PANEL, type CoachCopy } from "./ui";
 
 /*
  * Session Setup (Figma PC-02, PC-03). Calibration lives inside setup. Without the Computer Vision
@@ -110,18 +112,14 @@ export function SetupScreen({
         <div className="flex min-w-0 flex-col gap-[16px]">
           <section className={`${PANEL} flex flex-col gap-[16px]`}>
             <div className="flex flex-col gap-[6px]">
-              <label htmlFor={ids.title} className="text-dashboard-caption text-text-secondary">
-                {s.titleLabel}
-              </label>
-              <input
+              <Input
                 id={ids.title}
-                type="text"
+                label={s.titleLabel}
                 value={values.title}
                 maxLength={TITLE_MAX}
                 placeholder={s.titlePlaceholder}
                 aria-describedby={`${ids.title}-help`}
                 onChange={(e) => onValues({ ...values, title: e.target.value })}
-                className={`${FIELD} ${FOCUS}`}
                 data-pc-title=""
               />
               <p
@@ -131,53 +129,43 @@ export function SetupScreen({
                 {fill(s.titleHelp, { max: TITLE_MAX })}
               </p>
             </div>
-            <div className="flex flex-col gap-[6px]">
-              <label htmlFor={ids.duration} className="text-dashboard-caption text-text-secondary">
-                {s.durationLabel}
-              </label>
-              <select
-                id={ids.duration}
-                value={values.targetMinutes ?? ""}
-                onChange={(e) =>
-                  onValues({
-                    ...values,
-                    targetMinutes: e.target.value === "" ? null : Number(e.target.value),
-                  })
-                }
-                className={`${FIELD} ${FOCUS}`}
-                data-pc-duration=""
-              >
-                <option value="">{s.durationNone}</option>
-                {TARGET_DURATIONS_MIN.map((m) => (
-                  <option key={m} value={m}>
-                    {fill(s.durationOption, { minutes: m })}
+            <Select
+              id={ids.duration}
+              label={s.durationLabel}
+              value={values.targetMinutes ?? ""}
+              onChange={(e) =>
+                onValues({
+                  ...values,
+                  targetMinutes: e.target.value === "" ? null : Number(e.target.value),
+                })
+              }
+              data-pc-duration=""
+            >
+              <option value="">{s.durationNone}</option>
+              {TARGET_DURATIONS_MIN.map((m) => (
+                <option key={m} value={m}>
+                  {fill(s.durationOption, { minutes: m })}
+                </option>
+              ))}
+            </Select>
+            <Select
+              id={ids.camera}
+              label={s.cameraLabel}
+              value={camera.deviceId ?? ""}
+              disabled={!active || camera.devices.length === 0}
+              onChange={(e) => void camera.selectDevice(e.target.value)}
+              data-pc-camera-select=""
+            >
+              {camera.devices.length === 0 ? (
+                <option value="">{active ? s.cameraNone : s.cameraDefault}</option>
+              ) : (
+                camera.devices.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label}
                   </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-[6px]">
-              <label htmlFor={ids.camera} className="text-dashboard-caption text-text-secondary">
-                {s.cameraLabel}
-              </label>
-              <select
-                id={ids.camera}
-                value={camera.deviceId ?? ""}
-                disabled={!active || camera.devices.length === 0}
-                onChange={(e) => void camera.selectDevice(e.target.value)}
-                className={`${FIELD} ${FOCUS}`}
-                data-pc-camera-select=""
-              >
-                {camera.devices.length === 0 ? (
-                  <option value="">{active ? s.cameraNone : s.cameraDefault}</option>
-                ) : (
-                  camera.devices.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.label}
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
+                ))
+              )}
+            </Select>
           </section>
 
           <section className={`${PANEL} flex flex-col gap-[12px]`}>
