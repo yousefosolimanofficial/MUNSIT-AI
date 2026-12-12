@@ -1,6 +1,6 @@
 # PP-01 — Shared Components & Design System
 
-Status: IN REVIEW (Draft PR). Scope: obligations O-1…O-7 (Phase 03 deferral, ADR-002), safe
+Status: CLOSED — PR #136 squash-merged as `c8cc0fc` (main CI green). Scope: obligations O-1…O-7 (Phase 03 deferral, ADR-002), safe
 adoption, Light-theme small-text contrast. Not a visual redesign: no new aesthetics, motion,
 gradients, typography or dependencies (visual design freeze; PP-04 needs owner-provided references).
 

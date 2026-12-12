@@ -64,6 +64,20 @@ test.describe("Batch 03 Live Recording", () => {
     await expect(page.locator("[data-recording-start]")).toBeVisible();
   });
 
+  test("microphone selector: accessible name contains its visible text (WCAG 2.5.3, en)", async ({
+    page,
+  }) => {
+    await page.goto("/en/dev/fixtures/recording");
+    const mic = page.locator("[data-recording-mic]");
+    await waitForHydration(page, mic);
+    // Name = hidden purpose prefix + exactly the visible device name and status, in order.
+    await expect(mic).toHaveAccessibleName(
+      new RegExp(`^${enRecording.mic.trigger}: ${enRecording.mic.default} \\S`),
+    );
+    const axe = await new AxeBuilder({ page }).withRules(["label-content-name-mismatch"]).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+
   test("labelled previews render", async ({ page }) => {
     for (const preview of ["saving", "saved", "processing", "save-failed", "connection"]) {
       await page.goto(`/dev/fixtures/recording?preview=${preview}`);

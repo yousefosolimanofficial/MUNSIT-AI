@@ -334,7 +334,6 @@ function MicSelector({
           type="button"
           {...props}
           {...(live ? unavailable(copy.mic.lockedWhileRecording) : {})}
-          aria-label={`${copy.mic.trigger}: ${label}`}
           className={`flex h-[56px] w-full min-w-0 items-center gap-[12px] rounded-[14px] border bg-text-primary/4 ps-[12px] pe-[16px] text-start rail:w-[300px] ${border} ${FOCUS}`}
           data-recording-mic=""
         >
@@ -344,6 +343,8 @@ function MicSelector({
             <Icon name="mic" size={18} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
+            {/* Name = purpose + the visible text, in order (WCAG 2.5.3 label in name). */}
+            <span className="sr-only">{`${copy.mic.trigger}: `}</span>
             <span className="truncate text-dashboard-body-medium text-text-primary">{label}</span>
             <span className={`text-dashboard-caption ${subColor}`}>{sub}</span>
           </span>
