@@ -2,7 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
-import { collectionKey, isFavorite, setFavorite } from "@/shared/collections/collections";
+import {
+  collectionKey,
+  isFavorite,
+  purgeItems,
+  setFavorite,
+} from "@/shared/collections/collections";
 import {
   collectionsDemoStore,
   useDemoCollections,
@@ -147,6 +152,8 @@ export const demoNotesStore = {
     const current = read();
     if (current.deleted.includes(id)) return;
     write({ ...current, deleted: [...current.deleted, id] });
+    // FC-01 (F-3): a deleted note leaves no favourite or folder reference behind.
+    collectionsDemoStore.update((s) => purgeItems(s, [collectionKey("note", id)]));
   },
   reset(): void {
     write(EMPTY);

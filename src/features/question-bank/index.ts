@@ -33,3 +33,4 @@ export {
   QUESTION_SETS_FIXTURE,
   QUIZ_ATTEMPTS_FIXTURE,
 } from "./model/question-bank.fixture";
+export { useQuestionBankDemo } from "./model/question-bank-demo-store.fixture";

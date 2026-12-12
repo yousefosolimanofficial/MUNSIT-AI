@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  courseKey,
+  courseLabel,
+  purgeItems,
   addToFolder,
   collectionKey,
   countByType,
@@ -91,5 +94,22 @@ describe("collections model", () => {
     expect(s.folders[0]).toMatchObject({ id: "x", name: "New", items: [], updated: D });
     s = updateFolder(s, "x", { name: "Renamed", color: "success" }, D);
     expect(s.folders[0]).toMatchObject({ name: "Renamed", color: "success" });
+  });
+
+  it("purgeItems removes favourites and folder memberships of deleted originals (FC-01)", () => {
+    const before = COLLECTIONS_SEED;
+    const after = purgeItems(before, ["note:nx-1"], D);
+    expect(after.favorites.some((f) => f.key === "note:nx-1")).toBe(false);
+    expect(after.folders.some((f) => f.items.some((i) => i.key === "note:nx-1"))).toBe(false);
+    const touched = after.folders.filter((f, i) => f !== before.folders[i]);
+    expect(touched.every((f) => f.updated === D)).toBe(true);
+    expect(after.favorites).toHaveLength(before.favorites.length - 1);
+    expect(purgeItems(before, ["note:unknown"], D)).toBe(before);
+  });
+
+  it("course helpers never invent a code", () => {
+    expect(courseLabel({ code: "CS201", name: "Data Structures" })).toBe("CS201 — Data Structures");
+    expect(courseLabel({ code: null, name: "Calculus" })).toBe("Calculus");
+    expect(courseKey({ code: null, name: "Calculus" })).toBe("Calculus");
   });
 });

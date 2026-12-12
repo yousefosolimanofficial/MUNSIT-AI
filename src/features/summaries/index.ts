@@ -37,3 +37,4 @@ export {
 } from "./model/reader";
 /** DEVELOPMENT FIXTURE ONLY: the Figma Reader sample (Binary Search Trees). */
 export { SUMMARY_DOCUMENT_FIXTURE, summaryDocumentFixture } from "./model/reader.fixture";
+export { useDemoSummaries } from "./model/summaries-demo-store.fixture";
