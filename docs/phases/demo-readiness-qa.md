@@ -26,16 +26,20 @@ failed requests, full-page screenshot. System theme follows the OS (Light and Da
   2532/2532.
 - Full e2e on `c8cc0fc` (Chromium + Firefox + WebKit): 1935 passed, 1 skipped (W-1 WebKit fixme,
   accepted under R-3).
+- Final regression on `82ddc47` (this branch): gates pass (unit 2532/2532); full e2e 1935
+  passed, 1 skipped (W-1), 1 failed (DQ-3, intermittent; passes on rerun).
+- Production isolation on `82ddc47`: product routes 200; every `/dev/*` route 404.
 - Recorded tour: 290/290 steps passed; 0 console errors, 0 page errors, 0 failed requests.
 - Route audit: the only axe violation was DQ-1 (fixed, then 0); the only overflow was DQ-2; the
   only console error is the expected 404 response on the not-found page.
 
 ## Issues
 
-| ID   | Finding                                                                                                                                                                    | Severity  | Status                                                                                          |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| DQ-1 | Live Recording microphone selector: accessible name omitted the visible status line (axe `label-content-name-mismatch`, WCAG 2.5.3, English). Pre-existing since Batch 03. | P1 (a11y) | **Fixed**: visually hidden purpose prefix + visible text as the name; e2e regression test added |
-| DQ-2 | `/dev/fixtures/navigation-guard` overflows 8 px at 320 px. Test-harness fixture only, not a product screen.                                                                | P3        | Open (non-blocking)                                                                             |
+| ID   | Finding                                                                                                                                                                                                            | Severity  | Status                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------- |
+| DQ-1 | Live Recording microphone selector: accessible name omitted the visible status line (axe `label-content-name-mismatch`, WCAG 2.5.3, English). Pre-existing since Batch 03.                                         | P1 (a11y) | **Fixed**: visually hidden purpose prefix + visible text as the name; e2e regression test added |
+| DQ-3 | Intermittent React hydration warning on `/en/dev/components` in the "reduced motion: opacity only" e2e test, only under heavy parallel load (seen twice; 6/6 passes on targeted reruns). Development gallery only. | P3        | Open (intermittent; not product-facing)                                                         |
+| DQ-2 | `/dev/fixtures/navigation-guard` overflows 8 px at 320 px. Test-harness fixture only, not a product screen.                                                                                                        | P3        | Open (non-blocking)                                                                             |
 
 ## Visual observations (for owner review; not implemented — visual design freeze)
 
