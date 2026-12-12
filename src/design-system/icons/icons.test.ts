@@ -56,6 +56,7 @@ const FIGMA_FINGERPRINTS: Record<string, string> = {
   lightbulb: "67fa3e00:511",
   cards: "e301ecce:272",
   slides: "14714734:304",
+  camera: "d4788587:615",
 };
 
 const SHAPE = /<(path|rect|circle|line|ellipse|polyline|polygon)\b([^>]*?)\/?>/g;
@@ -89,8 +90,8 @@ const toReactProp = (name: string): string =>
   name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
 describe("icon registry", () => {
-  it("contains exactly the 40 verified Figma icons", () => {
-    expect(ICON_NAMES).toHaveLength(40);
+  it("contains exactly the 41 verified Figma icons", () => {
+    expect(ICON_NAMES).toHaveLength(41);
     expect([...ICON_NAMES].sort()).toEqual(Object.keys(FIGMA_FINGERPRINTS).sort());
     expect(Object.keys(ICON_GEOMETRY).sort()).toEqual([...ICON_NAMES].sort());
   });

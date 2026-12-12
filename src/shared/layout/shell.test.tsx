@@ -1178,7 +1178,7 @@ describe("MoreSheet (Figma 2236:972)", () => {
       const rows = within(screen.getByTestId("more-sheet-rows")).getAllByRole("link");
       const prefix = prefixOf(locale);
       const more = DESTINATIONS.filter((d) => d.mobile === "more");
-      // 5 destinations, account settings, the two language links, upgrade.
+      // 6 destinations, account settings, the two language links, upgrade.
       expect(rows.map((r) => r.getAttribute("href"))).toEqual([
         ...more.map((d) => `${prefix}${ROUTES[d.routeKey]}`),
         `${prefix}/settings`,
@@ -1186,10 +1186,10 @@ describe("MoreSheet (Figma 2236:972)", () => {
         locale === "ar" ? "/dashboard" : "/ar/dashboard",
         `${prefix}/settings/subscription`,
       ]);
-      expect(rows.slice(0, 5).map((r) => r.textContent)).toEqual(
+      expect(rows.slice(0, more.length).map((r) => r.textContent)).toEqual(
         more.map((d) => MESSAGES[locale].nav.destinations[d.id]),
       );
-      expect(rows[5]?.textContent).toBe(labels.more.accountSettings);
+      expect(rows[more.length]?.textContent).toBe(labels.more.accountSettings);
       expect(rows.at(-1)?.textContent).toBe(labels.upgrade.title);
       expect(within(dialog).getByRole("group", { name: labels.topBar.language })).toBeTruthy();
       // The bar destinations are not in the sheet.

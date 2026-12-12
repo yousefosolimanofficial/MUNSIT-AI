@@ -37,6 +37,8 @@ export const ROUTES = {
   "notes.editor": "/notes/[noteId]",
   favorites: "/favorites",
   folders: "/folders",
+  /** AI Presentation Coach (Batch 06, Figma page 15). */
+  presentationCoach: "/presentation-coach",
   "folders.detail": "/folders/[folderId]",
   settings: "/settings",
   "settings.profile": "/settings/profile",
@@ -73,6 +75,8 @@ export const ROUTES = {
   "dev.favoritesFixture": "/dev/fixtures/favorites",
   "dev.foldersFixture": "/dev/fixtures/folders",
   "dev.folderFixture": "/dev/fixtures/folder",
+  // Batch 06: Presentation Coach demo (sample data, labelled).
+  "dev.presentationCoachFixture": "/dev/fixtures/presentation-coach",
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

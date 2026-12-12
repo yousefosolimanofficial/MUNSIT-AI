@@ -1,0 +1,244 @@
+{
+  "pageTitle": "AI Presentation Coach",
+  "subtitle": "Practice your presentation in front of the camera and get one observation at a time.",
+  "sample": {
+    "badge": "Sample data",
+    "note": "Sample data for development — illustrative, not your results."
+  },
+  "unavailable": "Unavailable",
+  "privacy": {
+    "title": "Privacy",
+    "body": "No video recording, upload or metric storage is assumed by default. Details follow the verified integration contract."
+  },
+  "engine": {
+    "title": "Analysis is not connected yet",
+    "body": "The Computer Vision analysis engine is not connected. You can practise with the camera only; indicators and recommendations stay unavailable instead of showing made-up results."
+  },
+  "overview": {
+    "heroTitle": "Practise your presentation with a camera",
+    "heroBody": "Check your setup, practise with the camera and review your session.",
+    "start": "Start practice",
+    "capabilities": {
+      "title": "What the coach looks at",
+      "eyeContact": {
+        "title": "Eye contact",
+        "body": "Whether you keep your face toward the audience."
+      },
+      "bodyPosture": {
+        "title": "Body posture",
+        "body": "How you stand and hold your shoulders."
+      },
+      "handGestures": {
+        "title": "Hand gestures",
+        "body": "Whether your hands stay visible while you speak."
+      },
+      "note": "Availability depends on the analysis engine, which is not connected yet."
+    },
+    "how": {
+      "title": "How it works",
+      "step1": {
+        "title": "Set up",
+        "body": "Name the session and allow your camera."
+      },
+      "step2": {
+        "title": "Practise",
+        "body": "Present with the camera on and pause when you need to."
+      },
+      "step3": {
+        "title": "Review",
+        "body": "See your session summary when you finish."
+      }
+    },
+    "history": {
+      "title": "Session history",
+      "unavailable": "Session history is unavailable until storage is defined by the verified integration contract.",
+      "empty": "No sessions yet. Your finished sessions will appear here.",
+      "loading": "Loading sessions"
+    }
+  },
+  "setup": {
+    "title": "Session setup",
+    "subtitle": "Set up your session, then allow the camera to preview yourself.",
+    "back": "Back to overview",
+    "titleLabel": "Presentation title",
+    "titlePlaceholder": "For example: Final project defence",
+    "titleHelp": "Optional. Up to {max} characters.",
+    "durationLabel": "Target duration",
+    "durationOption": "{minutes} minutes",
+    "durationNone": "No target",
+    "cameraLabel": "Camera",
+    "cameraDefault": "Default camera",
+    "cameraChoose": "Choose a camera",
+    "cameraNone": "No camera detected",
+    "permission": {
+      "title": "Camera permission",
+      "body": "Your camera is used only to show a live preview on this page. It starts only when you allow it.",
+      "allow": "Allow camera",
+      "requesting": "Waiting for your permission…",
+      "stop": "Turn camera off"
+    },
+    "preview": {
+      "label": "Live camera preview",
+      "off": "Camera is off",
+      "on": "Camera is on"
+    },
+    "status": {
+      "idle": "Camera is off",
+      "requesting": "Requesting camera",
+      "active": "Camera is on",
+      "denied": "Camera permission was denied. Allow the camera in your browser settings, then try again.",
+      "notFound": "No camera was found. Connect a camera and try again.",
+      "inUse": "The camera is in use by another app or could not start. Close the other app and try again.",
+      "unsupported": "This browser does not support camera access.",
+      "disconnected": "The camera disconnected. Reconnect it and try again.",
+      "error": "The camera could not start. Try again."
+    },
+    "retry": "Try again",
+    "positioning": {
+      "title": "Positioning",
+      "body": "Keep your face, shoulders and hands inside the frame, with light in front of you."
+    },
+    "calibration": {
+      "title": "Calibration",
+      "unavailable": "Calibration is unavailable until the analysis engine is connected. You can still practise with the camera only.",
+      "demoBadge": "Demonstration only — not a real calibration",
+      "demoIdle": "Run a demonstration of the calibration states.",
+      "demoProgress": "Demonstration: checking face, body and hands",
+      "demoReady": "Demonstration finished. Nothing was measured.",
+      "demoFailed": "Demonstration of the failed state. Nothing was measured.",
+      "start": "Start demonstration",
+      "next": "Finish demonstration",
+      "fail": "Show failed state",
+      "retry": "Retry demonstration"
+    },
+    "start": "Start session",
+    "startCameraOnly": "Start camera-only session",
+    "startHelp": "Allow the camera to start a session.",
+    "cameraOnlyNote": "This session uses the camera only. No analysis will run."
+  },
+  "live": {
+    "title": "Live practice",
+    "subtitle": "Practise in front of the camera. Pause or end the session whenever you need.",
+    "timerLabel": "Session time",
+    "target": "Target {minutes} min",
+    "cameraOn": "Camera is on",
+    "cameraOff": "Camera is off",
+    "stageLabel": "Camera stage",
+    "privacyLine": "No video is recorded or uploaded.",
+    "panel": {
+      "title": "Live analysis",
+      "collapse": "Collapse analysis panel",
+      "expand": "Expand analysis panel",
+      "collapsedLabel": "Analysis panel collapsed",
+      "note": "Indicators are unavailable until the analysis engine is connected.",
+      "more": "More indicators",
+      "less": "Fewer indicators"
+    },
+    "detect": {
+      "face": "Face",
+      "body": "Body",
+      "hands": "Hands",
+      "unavailable": "Unavailable",
+      "detected": "Detected",
+      "partial": "Partial"
+    },
+    "tip": {
+      "title": "Coaching tip",
+      "unavailable": "Coaching tips are unavailable because no analysis is running."
+    },
+    "controls": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "end": "End session",
+      "hideOverlay": "Hide overlays",
+      "showOverlay": "Show overlays",
+      "focus": "Focus mode",
+      "exitFocus": "Exit focus mode"
+    },
+    "paused": {
+      "title": "Session paused",
+      "body": "The timer is stopped. Resume when you are ready."
+    },
+    "disconnected": {
+      "title": "Camera disconnected",
+      "body": "The timer is paused. Reconnect your camera to continue.",
+      "reconnect": "Reconnect camera"
+    },
+    "analysisUnavailable": {
+      "title": "Analysis unavailable",
+      "body": "Camera-only practice. Indicators show as unavailable, which does not mean your performance was poor."
+    }
+  },
+  "endDialog": {
+    "title": "End this session?",
+    "body": "The session will end and your report will show only what was analyzed. No video recording is assumed.",
+    "continue": "Continue practice",
+    "confirm": "End and view report"
+  },
+  "report": {
+    "title": "Performance report",
+    "subtitle": "A summary of your session.",
+    "back": "Back to overview",
+    "again": "Practice again",
+    "summary": {
+      "title": "Session summary",
+      "presentation": "Presentation",
+      "untitled": "Untitled session",
+      "duration": "Duration",
+      "target": "Target duration",
+      "noTarget": "No target",
+      "date": "Date",
+      "camera": "Camera",
+      "cameraUsed": "Used",
+      "interruptions": "Camera interruptions"
+    },
+    "metrics": {
+      "title": "Metrics",
+      "unavailable": "No analysis data for this session. These metrics are unavailable, which does not mean your performance was poor."
+    },
+    "timeline": {
+      "title": "Timeline",
+      "unavailable": "The timeline is unavailable because no analysis data exists for this session.",
+      "start": "Start",
+      "end": "End"
+    },
+    "strengths": {
+      "title": "Strengths",
+      "unavailable": "Strengths are unavailable without analysis data."
+    },
+    "improvements": {
+      "title": "Areas to improve",
+      "unavailable": "Improvement areas are unavailable without analysis data."
+    },
+    "recommendations": {
+      "title": "Recommendations",
+      "unavailable": "Recommendations are unavailable without analysis data."
+    },
+    "insufficient": {
+      "title": "Not enough data",
+      "body": "The session was too short to summarise. Practise a little longer for a more useful report."
+    },
+    "storage": "This report is shown only in this tab. It is not saved."
+  },
+  "metrics": {
+    "eyeContact": "Eye contact",
+    "bodyPosture": "Body posture",
+    "handGestures": "Hand gestures",
+    "headDirection": "Head direction",
+    "shoulderAlignment": "Shoulder alignment",
+    "bodyMovement": "Body movement"
+  },
+  "levels": {
+    "good": "Good",
+    "acceptable": "Acceptable",
+    "needsAttention": "Needs attention"
+  },
+  "states": {
+    "loading": "Loading",
+    "error": {
+      "title": "Something went wrong",
+      "body": "The Presentation Coach could not load.",
+      "retry": "Try again"
+    }
+  }
+}
