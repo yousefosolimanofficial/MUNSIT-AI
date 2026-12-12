@@ -1,5 +1,10 @@
 "use client";
 
+import { collectionKey, isFavorite, setFavorite } from "@/shared/collections/collections";
+import {
+  collectionsDemoStore,
+  useDemoCollections,
+} from "@/shared/collections/collections-demo-store.fixture";
 import { useState } from "react";
 
 import type { ROUTES } from "@/i18n/routes";
@@ -75,6 +80,38 @@ interface SetActions {
   onReview: (s: QuestionSet) => void;
   onDuplicate: (s: QuestionSet) => void;
   onDelete: (s: QuestionSet) => void;
+  /** FC-01 (F-6): favourites live in the shared collections demo store. */
+  isFavorite: (s: QuestionSet) => boolean;
+  onToggleFavorite: (s: QuestionSet) => void;
+}
+
+function FavoriteStar({
+  set,
+  copy,
+  actions,
+}: {
+  set: QuestionSet;
+  copy: QuestionBankCopy;
+  actions: SetActions | null;
+}) {
+  if (!actions) return null;
+  const on = actions.isFavorite(set);
+  return (
+    <button
+      type="button"
+      aria-label={copy.card.favorite}
+      aria-pressed={on}
+      onClick={() => actions.onToggleFavorite(set)}
+      className={`inline-flex size-[36px] shrink-0 items-center justify-center rounded-[10px] border ${FOCUS} ${
+        on
+          ? "border-accent-electric-sky/40 bg-accent-electric-sky/14 text-accent-electric-sky"
+          : "border-accent-electric-sky/14 bg-text-primary/4 text-text-secondary"
+      }`}
+      data-qb-favorite={set.id}
+    >
+      <Icon name="star" size={16} />
+    </button>
+  );
 }
 
 function StatCard({
@@ -312,7 +349,10 @@ function SetCard({
             {chips}
           </div>
         ) : (
-          <MoreMenu set={set} attempt={attempt} copy={copy} actions={actions} />
+          <div className="flex gap-[8px]">
+            <FavoriteStar set={set} copy={copy} actions={actions} />
+            <MoreMenu set={set} attempt={attempt} copy={copy} actions={actions} />
+          </div>
         )}
       </div>
       {list ? null : (
@@ -348,7 +388,12 @@ function SetCard({
           actions={actions}
           className="flex-1"
         />
-        {list ? <MoreMenu set={set} attempt={attempt} copy={copy} actions={actions} /> : null}
+        {list ? (
+          <>
+            <FavoriteStar set={set} copy={copy} actions={actions} />
+            <MoreMenu set={set} attempt={attempt} copy={copy} actions={actions} />
+          </>
+        ) : null}
       </div>
     </li>
   );
@@ -701,6 +746,7 @@ function DemoLibrary({
   demo: QuestionBankDemo;
 }) {
   const { sets, attempts } = useQuestionBankDemo(seedSets, demo.seedAttempts, true);
+  const collections = useDemoCollections(true);
   const [choosing, setChoosing] = useState<QuestionSet | null>(null);
   const [deleting, setDeleting] = useState<QuestionSet | null>(null);
   const router = useGuardedRouter();
@@ -716,6 +762,13 @@ function DemoLibrary({
       toast.show({ kind: "success", message: copy.toast.duplicated });
     },
     onDelete: setDeleting,
+    isFavorite: (s) => isFavorite(collections, collectionKey("questions", s.id)),
+    onToggleFavorite: (s) => {
+      const key = collectionKey("questions", s.id);
+      const on = !isFavorite(collections, key);
+      collectionsDemoStore.update((st) => setFavorite(st, key, on));
+      toast.show({ kind: "success", message: on ? copy.toast.favorited : copy.toast.unfavorited });
+    },
   };
   const latest = sets.find((s) => statusOf(attempts[s.id]) === "inProgress");
   return (

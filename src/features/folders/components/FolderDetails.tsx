@@ -13,6 +13,8 @@ import {
   type CollectionsCopy,
 } from "@/shared/collections/CollectionCard";
 import {
+  courseKey,
+  courseLabel,
   COLLECTION_TYPES,
   addToFolder,
   countByType,
@@ -183,7 +185,7 @@ function AddContentDialog({
                         dir="ltr"
                         className="truncate text-start text-dashboard-caption text-text-secondary"
                       >
-                        {i.course ? `${i.course.code} — ${i.course.name}` : shared.meta.noCourse}
+                        {i.course ? courseLabel(i.course) : shared.meta.noCourse}
                       </span>
                     </span>
                     {added ? (
@@ -252,7 +254,7 @@ export function FolderDetails({
   const courses = [
     ...new Map(
       rows.flatMap((r) =>
-        r.item.course ? [[r.item.course.code, r.item.course.name] as const] : [],
+        r.item.course ? [[courseKey(r.item.course), r.item.course.name] as const] : [],
       ),
     ).entries(),
   ];

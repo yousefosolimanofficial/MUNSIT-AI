@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { getLocale, getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import { FavoritesPage, type FavoritesState } from "@/features/favorites";
 import { ROUTES } from "@/i18n/routes";
 
-import { buildCollectionsCatalog } from "../_collections/catalog";
+import { LiveFavoritesPage } from "../_collections/LiveCatalog";
 import { FixtureBanner } from "../Batch02Banner";
 
 /*
@@ -34,13 +33,11 @@ export default async function FavoritesFixturePage({
     getMessages(),
   ]);
   const name = STATES.find((s) => s === param) ?? "demo";
-  const state: FavoritesState =
-    name === "demo" ? { kind: "demo", catalog: buildCollectionsCatalog() } : { kind: name };
   return (
     <div className="flex flex-col gap-[16px]">
       <FixtureBanner locale={locale} />
-      <FavoritesPage
-        state={state}
+      <LiveFavoritesPage
+        stateName={name}
         copy={messages.favorites}
         shared={messages.collections}
         locale={locale}

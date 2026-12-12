@@ -1,4 +1,5 @@
 import {
+  courseKey,
   countByType,
   resolveItems,
   type CollectionFolder,
@@ -111,7 +112,7 @@ export function queryFolderItems(
   const list = rows.filter(
     (r) =>
       (q.tab === ALL || r.item.type === q.tab) &&
-      (q.course === ALL || r.item.course?.code === q.course) &&
+      (q.course === ALL || (r.item.course ? courseKey(r.item.course) : null) === q.course) &&
       (s === "" ||
         `${r.item.title} ${r.item.description} ${r.item.course?.name ?? ""}`
           .toLocaleLowerCase()

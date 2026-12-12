@@ -45,6 +45,8 @@
     "success": "Success Green"
   },
   "demoNote": "Demo: these are the same folders as My Folders, not separate collections. Removing an item from a folder keeps it in Favorites, and removing it from Favorites never deletes the original.",
+  "openUnavailable": "Details unavailable",
+  "openUnavailableHint": "This item has no details page in the preview yet.",
   "unavailableAction": "Not available yet — there is no service that saves favorites and folders to your account.",
   "cancel": "Cancel",
   "close": "Close",

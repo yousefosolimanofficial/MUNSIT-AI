@@ -2,6 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
+import { collectionKey, purgeItems } from "@/shared/collections/collections";
+import { collectionsDemoStore } from "@/shared/collections/collections-demo-store.fixture";
+
 import type { QuestionSet, QuizAttempt } from "./library";
 
 /*
@@ -134,6 +137,8 @@ export const questionBankDemoStore = {
     const cur = read();
     if (cur.deleted.includes(id)) return;
     write({ ...cur, deleted: [...cur.deleted, id] });
+    // FC-01 (F-3): a deleted set leaves no favourite or folder reference behind.
+    collectionsDemoStore.update((st) => purgeItems(st, [collectionKey("questions", id)]));
   },
   reset(): void {
     write(EMPTY);

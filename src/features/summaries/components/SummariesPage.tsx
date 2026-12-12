@@ -38,6 +38,7 @@ import {
   type SummaryQuery,
   type SummaryType,
 } from "../model/library";
+import { summariesDemoStore, useDemoSummaries } from "../model/summaries-demo-store.fixture";
 
 /*
  * My Summaries library (Phase 14, Batch 01; Figma Desktop Grid `2383:248`, List `2383:1203`,
@@ -613,7 +614,9 @@ function DemoLibrary({
   locale: string;
   demo: SummariesDemo;
 }) {
-  const [list, setSummaries] = useState(initial);
+  // FC-01 (F-4): deletions live in the session demo store, so they survive reloads and reach
+  // Favorites and My Folders.
+  const list = useDemoSummaries(initial, true);
   // Batch 05: favourites come from the shared demo store (also used by Favorites and My Folders).
   const collections = useDemoCollections(true);
   const summaries = list.map((s) => ({
@@ -705,8 +708,7 @@ function DemoLibrary({
               variant="danger"
               data-summary-delete-confirm=""
               onClick={() => {
-                const id = deleting?.id;
-                setSummaries((prev) => prev.filter((x) => x.id !== id));
+                if (deleting) summariesDemoStore.remove(deleting.id);
                 setDeleting(null);
                 toast.show({ kind: "success", message: copy.toast.deleted });
               }}

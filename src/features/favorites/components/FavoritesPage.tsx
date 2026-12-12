@@ -13,6 +13,7 @@ import {
   type CollectionsCopy,
 } from "@/shared/collections/CollectionCard";
 import {
+  courseLabel,
   COLLECTION_SORTS,
   COLLECTION_TYPES,
   addToFolder,
@@ -461,6 +462,11 @@ function Demo({
           )
         }
       >
+        {details && !details.item.href && (
+          <p className="text-dashboard-caption text-text-secondary" data-collection-open-hint="">
+            {shared.openUnavailableHint}
+          </p>
+        )}
         {details ? (
           <dl className="flex flex-col gap-[12px] text-dashboard-body" data-favorite-details="">
             <div className="flex items-center gap-[8px]">
@@ -472,9 +478,7 @@ function Demo({
             <div>
               <dt className="text-dashboard-caption text-text-secondary">{copy.details.course}</dt>
               <dd dir="ltr" className="text-start text-text-primary">
-                {details.item.course
-                  ? `${details.item.course.code} — ${details.item.course.name}`
-                  : shared.meta.noCourse}
+                {details.item.course ? courseLabel(details.item.course) : shared.meta.noCourse}
               </dd>
             </div>
             {details.item.lectureTitle ? (

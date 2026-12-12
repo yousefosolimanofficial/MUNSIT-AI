@@ -1,4 +1,5 @@
 import {
+  courseKey,
   foldersContaining,
   resolveItems,
   type CollectionItem,
@@ -53,7 +54,7 @@ export function queryFavorites(rows: readonly FavoriteRow[], q: FavoritesQuery):
   const list = rows.filter(
     (r) =>
       (q.tab === ALL || r.item.type === q.tab) &&
-      (q.course === ALL || r.item.course?.code === q.course) &&
+      (q.course === ALL || (r.item.course ? courseKey(r.item.course) : null) === q.course) &&
       (q.folder === ALL || r.folderIds.includes(q.folder)) &&
       (s === "" ||
         [r.item.title, r.item.description, r.item.course?.name ?? "", r.item.lectureTitle ?? ""]
@@ -72,6 +73,6 @@ export function queryFavorites(rows: readonly FavoriteRow[], q: FavoritesQuery):
 
 export function favoriteCourses(rows: readonly FavoriteRow[]): { code: string; name: string }[] {
   const seen = new Map<string, string>();
-  for (const r of rows) if (r.item.course) seen.set(r.item.course.code, r.item.course.name);
+  for (const r of rows) if (r.item.course) seen.set(courseKey(r.item.course), r.item.course.name);
   return [...seen].map(([code, name]) => ({ code, name }));
 }

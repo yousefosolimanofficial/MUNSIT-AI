@@ -70,11 +70,27 @@ export type CollectionMeta =
     }
   | { readonly kind: "note"; readonly startSeconds: number | null; readonly linked: boolean };
 
+export interface CollectionCourse {
+  readonly code: string | null;
+  readonly name: string;
+}
+
+/** Filter key for a course: its code, or its name when it has no code. */
+export function courseKey(course: CollectionCourse): string {
+  return course.code ?? course.name;
+}
+
+/** "CODE — Name", or just the name when there is no code. */
+export function courseLabel(course: CollectionCourse): string {
+  return course.code ? `${course.code} — ${course.name}` : course.name;
+}
+
 export interface CollectionItem {
   readonly key: CollectionKey;
   readonly type: CollectionType;
   readonly title: string;
-  readonly course: { readonly code: string; readonly name: string } | null;
+  /** `code` is `null` when the source has no course code (never invented). */
+  readonly course: CollectionCourse | null;
   /** Source lecture title, when the item belongs to one. */
   readonly lectureTitle: string | null;
   readonly description: string;
@@ -214,6 +230,27 @@ export function moveBetweenFolders(
 ): CollectionsState {
   if (from === to) return state;
   return addToFolder(removeFromFolder(state, from, keys, date), to, keys, date);
+}
+
+/**
+ * Removes every reference to deleted originals: their favourites and folder memberships (FC-01,
+ * F-3). Folder `updated` dates change only for folders that actually lost an item.
+ */
+export function purgeItems(
+  state: CollectionsState,
+  keys: readonly string[],
+  date = today(),
+): CollectionsState {
+  if (keys.length === 0) return state;
+  const favorites = state.favorites.filter((f) => !keys.includes(f.key));
+  let changed = favorites.length !== state.favorites.length;
+  const folders = state.folders.map((f) => {
+    const items = f.items.filter((i) => !keys.includes(i.key));
+    if (items.length === f.items.length) return f;
+    changed = true;
+    return { ...f, items, updated: date };
+  });
+  return changed ? { ...state, favorites, folders } : state;
 }
 
 export interface TypeCounts {
