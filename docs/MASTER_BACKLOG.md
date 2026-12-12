@@ -14,7 +14,7 @@ FC = Functional Consistency audit (2026-12-12) and [phases/fc-01-collections-con
 [phases/fc-02-unified-folders-preferences.md](phases/fc-02-unified-folders-preferences.md).
 
 **Status (2026-12-12):** FC-01 **CLOSED** — PR #134 squash-merged as `75a1a0c` (owner acceptance
-testing completed). FC-02 **CLOSED** — PR #135 squash-merged as `180712b`. Functional Consistency is complete within its approved development-demo scope. PP-01 **IN REVIEW** (Draft PR); PP-04 visual polish requires owner-provided visual references (visual design freeze). Finding IDs F-1 … F-15 are the original audit
+testing completed). FC-02 **CLOSED** — PR #135 squash-merged as `180712b`. Functional Consistency is complete within its approved development-demo scope. PP-01 **CLOSED** — PR #136 squash-merged as `c8cc0fc`. Standalone PP-02…PP-04 batches are not started (roadmap change); visual polish requires owner-provided visual references (visual design freeze). Demo readiness QA findings DQ-1, DQ-2 and visual observations VO-1…VO-3: [phases/demo-readiness-qa.md](phases/demo-readiness-qa.md). Finding IDs F-1 … F-15 are the original audit
 IDs, unchanged; F-16 was added in this backlog from DV §26 (not an audit ID).
 
 ## Functional Consistency
@@ -34,7 +34,7 @@ IDs, unchanged; F-16 was added in this backlog from DV §26 (not an audit ID).
 | F-11 | Unused hard-coded stats / folder counts passed to Notes and Summaries                                     | P3  | D    | FC                     | **Fixed in FC-02** (removed; all values derived)                            |
 | F-12 | Invented course-code fallback in the collections catalog                                                  | P3  | D    | FC                     | **Fixed in FC-01**                                                          |
 | F-13 | Demo state spread over separate session stores; no single demo reset                                      | P3  | S    | FC                     | Open (Summaries now has its own store since FC-01)                          |
-| F-14 | Native form controls used while shared primitives are outstanding                                         | P2  | D    | FC; PR O-1…O-7         | Addressed in PP-01 (in review); see UI-1                                    |
+| F-14 | Native form controls used while shared primitives are outstanding                                         | P2  | D    | FC; PR O-1…O-7         | Addressed in PP-01 (`c8cc0fc`); see UI-1                                    |
 | F-15 | Observation (no defect): production pages use unavailable sources; the catalog is built only on dev pages | —   | —    | FC                     | Verified again in FC-01 and FC-02 (build has no `dev/fixtures` routes)      |
 | F-16 | Cross-module demo data consistency to verify end to end                                                   | P1  | O    | DV §26 (high priority) | **Covered in FC-02** (`fc-02-unified-folders.spec.ts` + FC-01 spec)         |
 
@@ -42,7 +42,7 @@ IDs, unchanged; F-16 was added in this backlog from DV §26 (not an audit ID).
 
 | ID   | Item                                                                                                              | P   | Kind | Source                     |
 | ---- | ----------------------------------------------------------------------------------------------------------------- | --- | ---- | -------------------------- |
-| UI-1 | Deferred primitives O-1 Textarea, O-2 Select, O-3 Checkbox, O-4 Radio, O-5 Switch, O-6 Tooltip, O-7 Generic Badge | P2  | O    | PR Outstanding obligations | Implemented in PP-01 (in review): contracts in phases/pp-01-shared-components.md |
+| UI-1 | Deferred primitives O-1 Textarea, O-2 Select, O-3 Checkbox, O-4 Radio, O-5 Switch, O-6 Tooltip, O-7 Generic Badge | P2  | O    | PR Outstanding obligations | Delivered in PP-01 (`c8cc0fc`): contracts in phases/pp-01-shared-components.md |
 | UI-2 | I-2: `UI/Navigation` (Cairo) "ExtraBold" at weight 400 — NOT VERIFIED                                             | P3  | D    | PR Risks                   |
 | UI-3 | Figma 132-wide filter menus vs shared Menu                                                                        | P3  | S    | DV §23                     |
 | UI-4 | Presentation Coach: LTR chrome frames in Figma                                                                    | P3  | S    | B06                        |
