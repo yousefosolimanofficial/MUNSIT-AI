@@ -177,9 +177,9 @@ test.describe("Batch 01 final pass", () => {
     await waitForHydration(page, page.locator("main button, main a"));
     await page.locator('[data-note-card-more="nx-2"]').click();
     await page.getByRole("menuitem", { name: "نقل إلى مجلد" }).click();
-    await pick(page, '[data-move-folder="exams"]').click();
+    await pick(page, '[data-move-folder="notes-exams"]').click();
     await page.locator("[data-note-move-confirm]").click();
-    await page.locator('[data-note-folder-nav="exams"]').click();
+    await page.locator('[data-note-folder-nav="notes-exams"]').click();
     await expect(page.locator("[data-note-card]")).toHaveCount(1);
     // Favourites come from the shared collections demo store (Batch 05 seed: nx-1..nx-6).
     await expect(page.locator('[data-note-stat="star"]')).toHaveText("6");

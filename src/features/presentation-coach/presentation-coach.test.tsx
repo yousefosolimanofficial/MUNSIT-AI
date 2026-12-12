@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-li
 import { axe } from "jest-axe";
 import { NextIntlClientProvider } from "next-intl";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import type { ReactElement } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -454,7 +454,8 @@ describe("production isolation", () => {
   it("no production file imports the sample fixture", () => {
     const offenders = files(root)
       .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.(fixture|test)\.(ts|tsx)$/.test(f))
-      .filter((f) => !f.includes("/dev/"))
+      // Platform-independent (Q-6): `files()` returns native separators (`\` on Windows).
+      .filter((f) => !relative(root, f).split(sep).includes("dev"))
       .filter((f) => /coach\.fixture/.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
   });

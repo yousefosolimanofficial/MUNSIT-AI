@@ -19,7 +19,9 @@ export const PREFERENCE_OPTIONS = {
   style: ["steps", "examples", "quick"],
   quizMode: ["practice", "exam"],
   difficulty: ["easy", "medium", "hard", "mixed"],
-  summaryType: ["brief", "detailed", "keyPoints"],
+  // FC-02 (F-10): `short` is the canonical internal summary type (same as Summaries). Internal
+  // frontend decision only, not an API contract; legacy stored `brief` is read as `short`.
+  summaryType: ["short", "detailed", "keyPoints"],
 } as const;
 
 type Options = typeof PREFERENCE_OPTIONS;
@@ -32,10 +34,18 @@ export const DEFAULT_LEARNING_PREFERENCES: LearningPreferences = {
   style: "steps",
   quizMode: "practice",
   difficulty: "easy",
-  summaryType: "brief",
+  summaryType: "short",
 };
 
-/** Keeps only known keys with allowed values; anything else falls back to the default. */
+/** Values stored before FC-02, mapped to their canonical value when read. */
+const LEGACY_VALUES: {
+  readonly [K in keyof Options]?: Readonly<Record<string, Options[K][number]>>;
+} = { summaryType: { brief: "short" } };
+
+/**
+ * Keeps only known keys with allowed values (legacy values normalized, e.g. `brief` → `short`);
+ * anything else falls back to the default.
+ */
 export function parseLearningPreferences(raw: unknown): LearningPreferences {
   let value: unknown = raw;
   if (typeof raw === "string") {
@@ -49,7 +59,8 @@ export function parseLearningPreferences(raw: unknown): LearningPreferences {
     typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
   const result = { ...DEFAULT_LEARNING_PREFERENCES };
   for (const key of Object.keys(PREFERENCE_OPTIONS) as (keyof Options)[]) {
-    const candidate = source[key];
+    const raw = source[key];
+    const candidate = (typeof raw === "string" && LEGACY_VALUES[key]?.[raw]) || raw;
     if ((PREFERENCE_OPTIONS[key] as readonly unknown[]).includes(candidate)) {
       (result as Record<string, unknown>)[key] = candidate;
     }

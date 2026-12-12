@@ -107,7 +107,7 @@
     },
     "summaryType": "نوع الملخص الافتراضي",
     "summaryTypes": {
-      "brief": "مختصر",
+      "short": "مختصر",
       "detailed": "تفصيلي",
       "keyPoints": "نقاط أساسية"
     },

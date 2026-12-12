@@ -4,6 +4,12 @@
  * Font family comes from Tailwind preflight (`html { font-family: var(--font-sans) }`).
  */
 
+/*
+ * `light:` variant (FC-02, A-11): Light-only accessibility adjustments, so the Dark theme (the
+ * Figma source of truth) never changes. Use only where a Light contrast check fails.
+ */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
 @layer base {
   html {
     color-scheme: dark; /* overridden by [data-theme] in tokens.css */

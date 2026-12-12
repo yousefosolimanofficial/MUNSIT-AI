@@ -22,7 +22,11 @@ let cacheValue: CollectionsState = COLLECTIONS_SEED;
 function isState(v: unknown): v is CollectionsState {
   if (typeof v !== "object" || v === null) return false;
   const o = v as Record<string, unknown>;
-  return Array.isArray(o.favorites) && Array.isArray(o.folders);
+  return (
+    Array.isArray(o.favorites) &&
+    Array.isArray(o.folders) &&
+    (o.migrations === undefined || Array.isArray(o.migrations))
+  );
 }
 
 function read(): CollectionsState {
@@ -68,7 +72,9 @@ export const collectionsDemoStore = {
   /** Applies a pure update (see `collections.ts`) and returns the previous state (for undo). */
   update(fn: (s: CollectionsState) => CollectionsState): CollectionsState {
     const prev = read();
-    write(fn(prev));
+    const next = fn(prev);
+    // No-op updates (e.g. an already-applied migration) write nothing and notify nobody.
+    if (next !== prev) write(next);
     return prev;
   },
   replace(next: CollectionsState): void {

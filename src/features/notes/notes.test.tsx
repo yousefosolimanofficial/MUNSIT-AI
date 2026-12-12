@@ -9,21 +9,13 @@ import enCopy from "@/i18n/messages/en/notes.json";
 import { NotesPage } from "./components/NotesPage";
 import {
   DEFAULT_NOTE_QUERY,
-  deriveFolderCounts,
   deriveNotesStats,
   filterNotes,
-  noteFolder,
   queryNotes,
   resolveNotesLibrary,
   UNAVAILABLE_NOTES_SOURCE,
-  withFolder,
 } from "./model/library";
-import {
-  NOTE_FOLDER_COUNTS_FIXTURE,
-  NOTE_TAGS_FIXTURE,
-  NOTES_FIXTURE,
-  NOTES_STATS_FIXTURE,
-} from "./model/notes.fixture";
+import { NOTES_FIXTURE } from "./model/notes.fixture";
 
 /* Phase 16 (Batch 01): My Notes library. */
 
@@ -35,13 +27,7 @@ function keysDeep(value: unknown, prefix = ""): string[] {
   return Object.entries(value).flatMap(([k, v]) => keysDeep(v, prefix ? `${prefix}.${k}` : k));
 }
 
-const READY = {
-  kind: "ready",
-  notes: NOTES_FIXTURE,
-  stats: NOTES_STATS_FIXTURE,
-  folderCounts: NOTE_FOLDER_COUNTS_FIXTURE,
-  tags: NOTE_TAGS_FIXTURE,
-} as const;
+const READY = { kind: "ready", notes: NOTES_FIXTURE } as const;
 
 describe("notes", () => {
   it("copy is verbatim and locales match", () => {
@@ -68,30 +54,20 @@ describe("notes", () => {
     const { container } = render(<NotesPage state={READY} copy={arCopy} locale="ar" />);
     expect((await axe(container, AXE_OPTIONS)).violations).toEqual([]);
   });
-  it("stats, folder counts and filters are derived from the current list", () => {
+  it("stats and filters are derived from the current list", () => {
     expect(deriveNotesStats(NOTES_FIXTURE)).toEqual({ total: 6, linked: 2, favorites: 2 });
-    expect(deriveFolderCounts(NOTES_FIXTURE)).toEqual({
-      all: 6,
-      lectures: 2,
-      personal: 4,
-      exams: 0,
-    });
     const q = DEFAULT_NOTE_QUERY;
-    expect(queryNotes(NOTES_FIXTURE, { ...q, folder: "lectures" })).toHaveLength(2);
+    const folderOf = (id: string) => (id === "nx-1" || id === "nx-2" ? ["f-1"] : []);
+    expect(queryNotes(NOTES_FIXTURE, { ...q, folder: "f-1" }, folderOf)).toHaveLength(2);
+    expect(queryNotes(NOTES_FIXTURE, { ...q, folder: "f-1" })).toHaveLength(0);
     expect(queryNotes(NOTES_FIXTURE, { ...q, course: "none" }).map((n) => n.id)).toEqual(["nx-6"]);
     expect(queryNotes(NOTES_FIXTURE, { ...q, tag: "Exam" }).map((n) => n.id)).toEqual(["nx-4"]);
     expect(queryNotes(NOTES_FIXTURE, { ...q, sort: "oldest" })[0]?.id).toBe("nx-6");
   });
-  it("moving to a folder sets it; 'all' falls back to the derived folder", () => {
-    const note = NOTES_FIXTURE[0];
-    if (!note) throw new Error("fixture");
-    const moved = withFolder(note, "exams");
-    expect(noteFolder(moved)).toBe("exams");
-    expect(noteFolder(withFolder(moved, "all"))).toBe("lectures");
-  });
-  it("folder navigator filters the grid", () => {
+  it("without the shared folder model (production) the navigator shows only all notes", () => {
     const { container } = render(<NotesPage state={READY} copy={arCopy} locale="ar" />);
-    fireEvent.click(container.querySelector('[data-note-folder-nav="lectures"]') as HTMLElement);
-    expect(container.querySelectorAll("[data-note-card]")).toHaveLength(2);
+    const nav = container.querySelectorAll("[data-note-folder-nav]");
+    expect([...nav].map((b) => b.getAttribute("data-note-folder-nav"))).toEqual(["all"]);
+    expect(container.querySelectorAll("[data-note-card]")).toHaveLength(6);
   });
 });

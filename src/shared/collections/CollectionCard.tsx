@@ -30,10 +30,13 @@ export const TYPE_ICON: Record<CollectionType, "book" | "fileText" | "help" | "n
   note: "note",
 };
 
+// Light: lighter tints keep the accent label at >= 4.5:1 (FC-02, A-11). Dark is unchanged.
 const TYPE_CHIP: Record<CollectionType, string> = {
   lecture: "border-accent-electric-sky/26 bg-accent-electric-sky/12 text-accent-electric-sky",
-  summary: "border-accent-info-blue/26 bg-accent-info-blue/12 text-accent-info-blue",
-  questions: "border-accent-success-green/26 bg-accent-success-green/12 text-accent-success-green",
+  summary:
+    "border-accent-info-blue/26 bg-accent-info-blue/12 light:bg-accent-info-blue/5 text-accent-info-blue",
+  questions:
+    "border-accent-success-green/26 bg-accent-success-green/12 light:bg-accent-success-green/5 text-accent-success-green",
   note: "border-text-secondary/26 bg-text-primary/6 text-text-secondary",
 };
 

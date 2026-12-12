@@ -2,14 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getMessages } from "next-intl/server";
 import { notFound } from "next/navigation";
 
-import {
-  NOTE_FOLDER_COUNTS_FIXTURE,
-  NOTE_TAGS_FIXTURE,
-  NOTES_FIXTURE,
-  NOTES_STATS_FIXTURE,
-  NotesPage,
-  type NotesLibraryState,
-} from "@/features/notes";
+import { NOTES_FIXTURE, NotesPage, type NotesLibraryState } from "@/features/notes";
 import { ROUTES } from "@/i18n/routes";
 
 /*
@@ -34,21 +27,9 @@ const BANNER = {
 function stateFor(name: FixtureState): NotesLibraryState {
   switch (name) {
     case "default":
-      return {
-        kind: "ready",
-        notes: NOTES_FIXTURE,
-        stats: NOTES_STATS_FIXTURE,
-        folderCounts: NOTE_FOLDER_COUNTS_FIXTURE,
-        tags: NOTE_TAGS_FIXTURE,
-      };
+      return { kind: "ready", notes: NOTES_FIXTURE };
     case "empty":
-      return {
-        kind: "ready",
-        notes: [],
-        stats: { total: 0, linked: 0, favorites: 0 },
-        folderCounts: { all: 0, lectures: 0, personal: 0, exams: 0 },
-        tags: [],
-      };
+      return { kind: "ready", notes: [] };
     case "loading":
     case "error":
     case "unavailable":

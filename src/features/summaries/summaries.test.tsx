@@ -15,7 +15,7 @@ import {
   resolveSummaryLibrary,
   UNAVAILABLE_SUMMARY_SOURCE,
 } from "./model/library";
-import { SUMMARIES_FIXTURE, SUMMARY_STATS_FIXTURE } from "./model/summaries.fixture";
+import { SUMMARIES_FIXTURE } from "./model/summaries.fixture";
 
 /* Phase 14 (Batch 01): My Summaries library. */
 
@@ -27,11 +27,7 @@ function keysDeep(value: unknown, prefix = ""): string[] {
   return Object.entries(value).flatMap(([k, v]) => keysDeep(v, prefix ? `${prefix}.${k}` : k));
 }
 
-const READY = {
-  kind: "ready",
-  summaries: SUMMARIES_FIXTURE,
-  stats: SUMMARY_STATS_FIXTURE,
-} as const;
+const READY = { kind: "ready", summaries: SUMMARIES_FIXTURE } as const;
 
 describe("summaries", () => {
   it("copy is verbatim and locales match", () => {
@@ -56,13 +52,7 @@ describe("summaries", () => {
     expect(container.querySelectorAll("[data-summary-card]")).toHaveLength(6);
   });
   it("an empty library shows the Figma empty state", () => {
-    render(
-      <SummariesPage
-        state={{ kind: "ready", summaries: [], stats: { total: 0, courses: 0, saved: 0 } }}
-        copy={arCopy}
-        locale="ar"
-      />,
-    );
+    render(<SummariesPage state={{ kind: "ready", summaries: [] }} copy={arCopy} locale="ar" />);
     expect(screen.getByText(arCopy.empty.title)).toBeTruthy();
   });
   it("has no axe violations", async () => {

@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import {
   SUMMARIES_FIXTURE,
   SUMMARY_CREATE_LECTURES_FIXTURE,
-  SUMMARY_STATS_FIXTURE,
   SummariesPage,
   type SummaryLibraryState,
 } from "@/features/summaries";
@@ -33,9 +32,9 @@ const BANNER = {
 function stateFor(name: FixtureState): SummaryLibraryState {
   switch (name) {
     case "default":
-      return { kind: "ready", summaries: SUMMARIES_FIXTURE, stats: SUMMARY_STATS_FIXTURE };
+      return { kind: "ready", summaries: SUMMARIES_FIXTURE };
     case "empty":
-      return { kind: "ready", summaries: [], stats: { total: 0, courses: 0, saved: 0 } };
+      return { kind: "ready", summaries: [] };
     case "loading":
     case "error":
     case "unavailable":
