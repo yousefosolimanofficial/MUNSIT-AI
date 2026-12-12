@@ -35,6 +35,7 @@ const APPROVED_INVENTORY = {
   "notes.editor": "/notes/[noteId]",
   favorites: "/favorites",
   folders: "/folders",
+  presentationCoach: "/presentation-coach",
   "folders.detail": "/folders/[folderId]",
   settings: "/settings",
   "settings.profile": "/settings/profile",
@@ -66,6 +67,7 @@ const APPROVED_INVENTORY = {
   "dev.favoritesFixture": "/dev/fixtures/favorites",
   "dev.foldersFixture": "/dev/fixtures/folders",
   "dev.folderFixture": "/dev/fixtures/folder",
+  "dev.presentationCoachFixture": "/dev/fixtures/presentation-coach",
 };
 
 describe("route constants (approved inventory)", () => {

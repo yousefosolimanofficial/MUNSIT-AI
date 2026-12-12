@@ -41,6 +41,7 @@ const TABLE: readonly [path: string, routeKey: RouteKey, destination: Destinatio
   ["/favorites", "favorites", "favorites"],
   ["/folders", "folders", "folders"],
   ["/folders/f2", "folders.detail", "folders"],
+  ["/presentation-coach", "presentationCoach", "presentationCoach"],
   ["/settings", "settings", null],
   ["/settings/profile", "settings.profile", null],
   ["/settings/preferences", "settings.preferences", null],
@@ -70,6 +71,7 @@ const TABLE: readonly [path: string, routeKey: RouteKey, destination: Destinatio
   ["/dev/fixtures/favorites", "dev.favoritesFixture", null],
   ["/dev/fixtures/folders", "dev.foldersFixture", null],
   ["/dev/fixtures/folder", "dev.folderFixture", null],
+  ["/dev/fixtures/presentation-coach", "dev.presentationCoachFixture", null],
 ];
 
 describe("route table", () => {
@@ -97,7 +99,7 @@ describe("route table", () => {
 describe("rules", () => {
   it("exactly one destination for every (app) and (focus) route except Settings", () => {
     const appRoutes = TABLE.filter(([, key]) => !/^(landing|auth|settings|dev)/.test(key));
-    expect(appRoutes).toHaveLength(19);
+    expect(appRoutes).toHaveLength(20);
     for (const [path] of appRoutes) {
       expect(resolveActiveDestination(path).destination, path).not.toBeNull();
     }

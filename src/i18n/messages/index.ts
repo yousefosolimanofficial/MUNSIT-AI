@@ -18,7 +18,8 @@
  * `summaries` (Phase 14) and `notes` (Phase 16) namespaces follow the same rule (Figma pages 08, 10), as do `questionBank` (Phase 15,
  * page 09) and `flashcards` (Phase 17, page 11), `liveRecording` (Phase 12, page 06) and `aiTutor`
  * (Phase 13, page 07), `settings` (Phase 20, page 14), and `collections` / `favorites` / `folders` (Phases 18-19,
- * pages 12-13; `collections` holds the copy both modules share).
+ * pages 12-13; `collections` holds the copy both modules share), and `presentationCoach` (Batch 06,
+ * page 15): Arabic verbatim from Figma where the design has it, the rest PROPOSED; English PROPOSED.
  */
 import arAuthentication from "./ar/authentication.json";
 import arCommon from "./ar/common.json";
@@ -34,6 +35,7 @@ import arSettings from "./ar/settings.json";
 import arCollections from "./ar/collections.json";
 import arFavorites from "./ar/favorites.json";
 import arFolders from "./ar/folders.json";
+import arPresentationCoach from "./ar/presentationCoach.json";
 import arNav from "./ar/nav.json";
 import arNotes from "./ar/notes.json";
 import arPages from "./ar/pages.json";
@@ -56,6 +58,7 @@ import enSettings from "./en/settings.json";
 import enCollections from "./en/collections.json";
 import enFavorites from "./en/favorites.json";
 import enFolders from "./en/folders.json";
+import enPresentationCoach from "./en/presentationCoach.json";
 import enNav from "./en/nav.json";
 import enNotes from "./en/notes.json";
 import enPages from "./en/pages.json";
@@ -74,6 +77,7 @@ export const MESSAGES = {
     dashboard: arDashboard,
     dev: arDev,
     nav: arNav,
+    presentationCoach: arPresentationCoach,
     pages: arPages,
     patterns: arPatterns,
     flashcards: arFlashcards,
@@ -98,6 +102,7 @@ export const MESSAGES = {
     dashboard: enDashboard,
     dev: enDev,
     nav: enNav,
+    presentationCoach: enPresentationCoach,
     pages: enPages,
     patterns: enPatterns,
     flashcards: enFlashcards,

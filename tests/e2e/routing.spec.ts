@@ -78,6 +78,7 @@ const NOT_PLACEHOLDERS = new Set([
   "favorites",
   "folders",
   "folders.detail",
+  "presentationCoach",
 ]);
 const PLACEHOLDERS = Object.entries(ROUTES)
   .filter(([key]) => !key.startsWith("dev.") && !NOT_PLACEHOLDERS.has(key))

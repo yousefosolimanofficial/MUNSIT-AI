@@ -62,6 +62,11 @@ export const ICON_MANIFEST = {
   lightbulb: { figmaNode: "2205:212", mirrorInLtr: false, usage: "Simplify / explain actions" },
   cards: { figmaNode: "2749:4836", mirrorInLtr: false, usage: "Nav البطاقات التعليمية" },
   slides: { figmaNode: "2278:291", mirrorInLtr: false, usage: "Lecture slides tab" },
+  camera: {
+    figmaNode: "3047:6",
+    mirrorInLtr: false,
+    usage: "Nav مدرب العروض التقديمية; Presentation Coach (page 15)",
+  },
 } as const satisfies Record<string, IconMeta>;
 
 export type IconName = keyof typeof ICON_MANIFEST;

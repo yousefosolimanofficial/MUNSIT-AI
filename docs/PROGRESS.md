@@ -7,6 +7,13 @@ Single resume point. A new session starts by reading this file, the latest phase
   Light, Dark and System (default) on the App Shell, shared components, Dashboard and Lecture
   Library. Light palette owner-approved after visual review (design-values §21). Landing and
   Authentication stay Dark-only. PR #123 (Local Upload) stays separate and unmerged.
+- **Batch 06 — AI Presentation Coach (`/presentation-coach`): IN REVIEW — DRAFT, NOT MERGED**
+  (branch `feat/batch-06-presentation-coach`, from `86c4d91`). UI-complete with genuine local
+  camera (permission, device choice, preview, timed session, pause/resume, end confirmation,
+  report, Practice again). **No CV engine, no scoring, no storage, no network**: a real session
+  shows every indicator as unavailable. Sample data exists only in the dev fixture route. Report:
+  [phases/batch-06-presentation-coach.md](phases/batch-06-presentation-coach.md). Do not merge
+  without owner approval; Product Polish has not started.
 - **Next: Frontend Completion mode** (owner direction 2026-12-10): page inventory prepared for owner
   review; no new pages before it is reviewed. Visual refinements, animations, micro-interactions
   and performance go to a later Product Polish phase.

@@ -21,7 +21,14 @@ const LOCALES = [
   { locale: "ar", dir: "rtl", prefix: "", nav: arNav, shell: arShell },
   { locale: "en", dir: "ltr", prefix: "/en", nav: enNav, shell: enShell },
 ] as const;
-const MORE_IDS = ["questions", "flashcards", "notes", "favorites", "folders"] as const;
+const MORE_IDS = [
+  "questions",
+  "flashcards",
+  "notes",
+  "favorites",
+  "folders",
+  "presentationCoach",
+] as const;
 const SKY: [number, number, number] = [99, 161, 255];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -86,10 +93,13 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
         await expect(rows.nth(0)).toHaveText(nav.destinations.questions);
         for (const [i, id] of MORE_IDS.entries()) {
           await expect(rows.nth(i)).toHaveText(nav.destinations[id]);
-          await expect(rows.nth(i)).toHaveAttribute("href", `${prefix}/${id}`);
+          await expect(rows.nth(i)).toHaveAttribute(
+            "href",
+            `${prefix}/${id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+          );
         }
-        await expect(rows.nth(5)).toHaveText(nav.moreExtras.accountSettings);
-        await expect(rows.nth(5)).toHaveAttribute("href", `${prefix}/settings`);
+        await expect(rows.nth(6)).toHaveText(nav.moreExtras.accountSettings);
+        await expect(rows.nth(6)).toHaveAttribute("href", `${prefix}/settings`);
         const upgrade = rows.last();
         await expect(upgrade).toHaveText(nav.moreExtras.upgradePlan);
         await expect(upgrade).toHaveAttribute("href", `${prefix}/settings/subscription`);

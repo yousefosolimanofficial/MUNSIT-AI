@@ -24,6 +24,7 @@ export const DESTINATION_IDS = [
   "notes",
   "favorites",
   "folders",
+  "presentationCoach",
 ] as const;
 
 export type DestinationId = (typeof DESTINATION_IDS)[number];
@@ -90,6 +91,13 @@ export const DESTINATIONS = [
     labelKey: "destinations.folders",
     icon: "folder",
     routeKey: "folders",
+    mobile: "more",
+  },
+  {
+    id: "presentationCoach",
+    labelKey: "destinations.presentationCoach",
+    icon: "camera",
+    routeKey: "presentationCoach",
     mobile: "more",
   },
 ] as const satisfies readonly Destination[];

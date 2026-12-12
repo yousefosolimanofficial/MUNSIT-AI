@@ -36,6 +36,7 @@ describe("canonical destinations", () => {
       "الملاحظات",
       "المفضلة",
       "المجلدات",
+      "مدرب العروض التقديمية",
     ]);
   });
 
@@ -49,12 +50,13 @@ describe("canonical destinations", () => {
       "Notes",
       "Favorites",
       "Folders",
+      "AI Presentation Coach",
     ]);
   });
 
   it("stable unique ids in the declared order", () => {
     expect(DESTINATIONS.map((d) => d.id)).toEqual([...DESTINATION_IDS]);
-    expect(new Set(DESTINATION_IDS).size).toBe(8);
+    expect(new Set(DESTINATION_IDS).size).toBe(9);
   });
 
   it("verified icons that exist in the icon manifest", () => {
@@ -67,6 +69,7 @@ describe("canonical destinations", () => {
       "note",
       "star",
       "folder",
+      "camera",
     ]);
     for (const d of DESTINATIONS) expect(ICON_MANIFEST).toHaveProperty(d.icon);
   });
@@ -74,7 +77,8 @@ describe("canonical destinations", () => {
   it("each destination's route is its own root route", () => {
     for (const d of DESTINATIONS) {
       expect(d.routeKey).toBe(d.id);
-      expect(ROUTES[d.routeKey]).toBe(`/${d.id}`);
+      // `presentationCoach` → `/presentation-coach` (kebab-case path, camelCase key).
+      expect(ROUTES[d.routeKey]).toBe(`/${d.id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`);
     }
   });
 });
@@ -94,13 +98,14 @@ describe("mobile navigation (Roadmap acceptance 3, D-R6)", () => {
     expect(ICON_MANIFEST).toHaveProperty(MORE_CONTROL.icon);
   });
 
-  it("More sheet: the five remaining destinations, then account settings and plan upgrade", () => {
+  it("More sheet: the six remaining destinations, then account settings and plan upgrade", () => {
     expect(MORE_SHEET_DESTINATIONS.map((d) => d.id)).toEqual([
       "questions",
       "flashcards",
       "notes",
       "favorites",
       "folders",
+      "presentationCoach",
     ]);
     expect(MORE_SHEET_EXTRAS.map((e) => message("ar", e.labelKey))).toEqual([
       "إعدادات الحساب",

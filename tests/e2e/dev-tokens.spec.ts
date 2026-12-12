@@ -135,12 +135,12 @@ for (const path of ["/dev/tokens", "/en/dev/tokens"]) {
       }
     });
 
-    test("keeps the logo (3 variants × 2 directions) and icon (40 × 2) sections", async ({
+    test("keeps the logo (3 variants × 2 directions) and icon (41 × 2) sections", async ({
       page,
     }) => {
       await expect(page.locator("img[data-logo]")).toHaveCount(6);
-      await expect(page.locator('[data-testid^="icon-rtl-"] svg')).toHaveCount(40);
-      await expect(page.locator('[data-testid^="icon-ltr-"] svg')).toHaveCount(40);
+      await expect(page.locator('[data-testid^="icon-rtl-"] svg')).toHaveCount(41);
+      await expect(page.locator('[data-testid^="icon-ltr-"] svg')).toHaveCount(41);
     });
   });
 }

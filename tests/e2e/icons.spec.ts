@@ -69,7 +69,7 @@ const fixture = (name: string): string =>
  * Measured 2026-11-13: 0.1–3.9 for 39 icons, 6.36 for `target` (three concentric circles = the
  * most anti-aliased edges; visually identical when magnified). Differences come from the two
  * rasterizers' anti-aliasing only. Identification tests below make the check meaningful: each
- * icon must also be clearly closest to its own reference among all 40.
+ * icon must also be clearly closest to its own reference among all 41.
  */
 const MAX_DIFF = 8;
 
@@ -199,7 +199,7 @@ test.describe("icons match Figma", () => {
     await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   });
 
-  test("all 40 icons match their Figma render and are identified as themselves", async ({
+  test("all 41 icons match their Figma render and are identified as themselves", async ({
     page,
   }) => {
     const shots: string[] = [];
@@ -325,7 +325,7 @@ for (const viewport of VIEWPORTS) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/dev/tokens");
     for (const dir of ["rtl", "ltr"] as const) {
-      await expect(page.locator(`[data-testid^="icon-${dir}-"] svg`)).toHaveCount(40);
+      await expect(page.locator(`[data-testid^="icon-${dir}-"] svg`)).toHaveCount(41);
     }
     const sizes = await page
       .locator('[data-testid^="icon-rtl-"] svg')
