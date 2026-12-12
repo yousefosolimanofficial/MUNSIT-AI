@@ -463,7 +463,7 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
       if (expected === "mobile") await expectItemsFit(page, width);
       // Every destination is reachable from the visible navigation.
       const visibleNavLinks = page.locator("nav a:visible");
-      await expect(visibleNavLinks).toHaveCount(expected === "mobile" ? 3 : 8);
+      await expect(visibleNavLinks).toHaveCount(expected === "mobile" ? 3 : 9);
     }
 
     for (const [width, expected] of [

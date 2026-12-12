@@ -32,6 +32,7 @@ const DESTINATION_IDS = [
   "notes",
   "favorites",
   "folders",
+  "presentationCoach",
 ] as const;
 const SKY: [number, number, number] = [99, 161, 255];
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -151,7 +152,10 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
       const navLinks = sidebar(page).getByRole("navigation", mainNav).getByRole("link");
       await expect(navLinks).toHaveText(labels);
       for (const [i, id] of DESTINATION_IDS.entries()) {
-        await expect(navLinks.nth(i)).toHaveAttribute("href", `${prefix}/${id}`);
+        await expect(navLinks.nth(i)).toHaveAttribute(
+          "href",
+          `${prefix}/${id.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+        );
       }
 
       const activeItem = navLinks.nth(0);
@@ -335,9 +339,9 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
       await expect(skip).toBeInViewport({ ratio: 1 });
       expect((await rect(skip)).height).toBe(44);
 
-      // Tab order from the skip link: 8 destinations → upgrade action.
+      // Tab order from the skip link: 9 destinations → upgrade action.
       const order: string[] = [];
-      for (let i = 0; i < 9; i += 1) {
+      for (let i = 0; i < 10; i += 1) {
         await page.keyboard.press("Tab");
         order.push(await page.evaluate(() => document.activeElement?.textContent ?? ""));
       }
@@ -387,7 +391,7 @@ for (const { locale, dir, prefix, nav, shell } of LOCALES) {
       else expect(box.x).toBe(0);
 
       const links = rail(page).getByRole("navigation", mainNav).getByRole("link");
-      await expect(links).toHaveCount(8);
+      await expect(links).toHaveCount(9);
       for (const [i, label] of labels.entries()) {
         await expect(links.nth(i)).toHaveAttribute("aria-label", label);
         const r = await rect(links.nth(i));
