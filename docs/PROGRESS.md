@@ -17,14 +17,18 @@ Single resume point. A new session starts by reading this file, the latest phase
   **Not production-ready.** Report:
   [phases/batch-06-presentation-coach.md](phases/batch-06-presentation-coach.md). Product Polish
   and Functional Consistency have not started.
-- **Functional Consistency — FC-01 Shared Collections & Data Consistency: IN REVIEW — DRAFT PR,
-  NOT MERGED** (branch `fix/fc-01-collections-consistency`, from `9306e17`). Fixes F-1, F-2, F-3,
-  F-4, F-6, F-7, F-8 and F-12 in the development demo (live collections catalog, deletion cleanup,
-  Summaries session store, Question Bank favourites, honest lecture links). Reproduced on the
-  baseline first (10 of 14 new e2e tests failed). Report:
-  [phases/fc-01-collections-consistency.md](phases/fc-01-collections-consistency.md). Consolidated
-  backlog (proposed): [MASTER_BACKLOG.md](MASTER_BACKLOG.md). Approved for later batches: F-5
-  (My Folders as the single folder source) and F-10 (`short` canonical summary type).
+- **Functional Consistency — FC-01 Shared Collections & Data Consistency: CLOSED** (owner
+  acceptance testing completed). PR #134 squash-merged as `75a1a0c` from the approved head
+  `f1f2ad5` (PR CI run 48965134021: check + e2e success). Fixed F-1, F-2, F-3, F-4, F-6, F-7, F-8
+  and F-12 in the development demo. Report:
+  [phases/fc-01-collections-consistency.md](phases/fc-01-collections-consistency.md). Backlog:
+  [MASTER_BACKLOG.md](MASTER_BACKLOG.md).
+- **Functional Consistency — FC-02 Unified Folders & Learning Preferences: IN REVIEW — DRAFT PR,
+  NOT MERGED** (branch `fix/fc-02-unified-folders-preferences`, from `75a1a0c`). Fixes F-5 (My
+  Folders is the single folder source for Notes; idempotent migration `notes-folders-v1`), F-9,
+  F-10 (`short` canonical, legacy `brief` read as `short`), F-11, A-11 and Q-6; F-16 regression
+  tests. Development demo only. Report:
+  [phases/fc-02-unified-folders-preferences.md](phases/fc-02-unified-folders-preferences.md).
 - **Next: Frontend Completion mode** (owner direction 2026-12-10): page inventory prepared for owner
   review; no new pages before it is reviewed. Visual refinements, animations, micro-interactions
   and performance go to a later Product Polish phase.
